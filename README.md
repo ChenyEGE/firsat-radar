@@ -87,6 +87,28 @@ node server/scan-once.mjs --market=n11 --query=kahve
 - **İkon:** `android/res/mipmap-*` altında PNG launcher ikonları (vektör ikon bazı eski launcher'larda görünmüyordu).
 - **Not:** Debug keystore ile imzalanmıştır (dağıtım için release keystore gerekir). İmzalı APK `apksigner verify`, `zipalign -c` ve `aapt2 dump badging` kontrollerinden geçer. Kurulum: `adb install -r firsat-radar.apk` veya dosyayı telefona kopyalayıp `Bilinmeyen kaynaklara izin ver` ile aç.
 
+## iOS arayüz, günün teması ve selamlama
+
+- **Arayüz:** iOS "liquid glass" dili — yüzen cam alt tab bar (Fırsatlar / Bildirim / Ayarlar), cam yüzeyler (`.glass`, `.ios-group`, `.ios-card`), iOS switch ve range slider, büyük yuvarlak köşeler, yumuşak basma animasyonu (`.press`).
+- **Günün saatine göre 5 tema** (`src/hooks/useDayTheme.ts`, `html[data-theme]`):
+  - `morning` 05–11 — gün doğumu (şeftali/krem, vurgu #FF6B35) · selamlama "Günaydın"
+  - `day` 11–14 — berrak gökyüzü (açık mavi, vurgu #007AFF) · "Merhaba"
+  - `afternoon` 14–18 — altın ışık (kehribar, vurgu #E8590C) · "Tünaydın"
+  - `evening` 18–22 — alacakaranlık (mor/gül, vurgu #FFA26B) · "İyi akşamlar"
+  - `night` 22–05 — yıldızlı gece (koyu lacivert, vurgu #B8F24A) · "İyi geceler"
+  Tema 30 sn'de bir saatle birlikte güncellenir; grafik renkleri de aktif temanın CSS değişkenlerinden okunur. Ayarlar > Günün teması bölümünden sabit tema seçilebilir veya "Otomatik"te kalır.
+- **Selamlama:** Başlıkta `Günaydın, Ceyhan` gibi kişisel selamlama gösterilir (isim Ayarlar > Selamlama'dan değiştirilebilir, varsayılan "Ceyhan"). Önizleme için `?theme=morning` gibi parametre kullanılabilir.
+
+## Arka plan bildirimleri (Android)
+
+Uygulama kapalıyken de telefon bildirimi gönderilir:
+
+- **`android/.../NotifyService.java`** — ön plan servisi; Ayarlar'daki aralıkla (5/10/15/30/60 dk) `live.json` + `state.json`'ı indirir, yeni düşüş olaylarını kullanıcı eşikleriyle karşılaştırır ve sistem bildirimi atar. Bildirime dokununca uygulama o ürünün detayını açar.
+- **Eşikler (Ayarlar → Bildirim sekmesi):** arka plan bildirimleri aç/kapa, en az indirim yüzdesi (0–80, adım 5), en az TL düşüş (0–1000, adım 25), sadece gerçek fırsatlar (switch). Test bildirimi butonu.
+- **Köprü:** `MainActivity` içindeki `window.Android` JavaScript arayüzü (`savePrefs`, `getPrefs`, `hasNotificationPermission`, `requestNotificationPermission`, `syncService`, `testNotification`) ayarları `SharedPreferences("firsat")`'a yazar; web ön yüzü ile native servis aynı tercihleri paylaşır.
+- **İzinler:** `POST_NOTIFICATIONS` (Android 13+ ilk açılışta istenir), `FOREGROUND_SERVICE`, `FOREGROUND_SERVICE_DATA_SYNC` / `FOREGROUND_SERVICE_SPECIAL_USE` (Android 14+ `specialUse`), `RECEIVE_BOOT_COMPLETED` + `BootReceiver`.
+- İlk çalıştırmada mevcut olaylar "görüldü" sayılır (geçmiş için bildirim yağmuru olmaz). Bazı üreticiler (Xiaomi/Samsung/Huawei) pil optimizasyonuyla arka plan servisini durdurabilir; bu durumda telefon ayarlarından uygulamaya "Kısıtlama yok / Otomatik başlatma" izni verilmelidir.
+
 ## Responsive
 
 320–1440 px arası tüm genişliklerde yatay taşma yoktur. Mobilde: filtre sekmeleri yatay kaydırılır, select'ler 2 sütun grid, detay başlığı ve grafik etiketleri daraltılır (medyan etiketi gizlenir, grafik 300 px), tablolar yatay kaydırılabilir, sunucu ayarı diyalogu tam genişlikte açılır.
