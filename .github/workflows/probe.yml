@@ -1,0 +1,31 @@
+name: Probe (manual debug)
+
+on:
+  workflow_dispatch:
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci
+      - name: Chromium kur
+        run: npx playwright-core install --with-deps chromium
+      - name: Akakce erisim testi
+        run: |
+          node -e "
+          (async () => {
+            const { comparePrices } = await import('./server/price-compare.mjs');
+            const names = ['Flormar Sheer Up Yarı Transparan & Parlak Bitişli Nemlendirici Ruj - 018 Enchanted Kiss','Philips 5400 Serisi LatteGo Tam Otomatik Espresso Makinesi'];
+            for (const n of names) {
+              const t = Date.now();
+              const r = await comparePrices(n, 399);
+              console.log('RESULT', Date.now() - t, 'ms', r ? (r.best.seller + ' ' + r.best.total + ' sellers=' + r.all.length + ' match=' + r.akakce?.matchScore) : 'null', '|', n.slice(0, 40));
+            }
+            process.exit(0);
+          })();
+          "
