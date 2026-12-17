@@ -55,12 +55,32 @@ function runScan() {
 
 let lastNtfy = Math.floor(Date.now() / 1000)
 
+/** Promise'e sert zaman aşımı ekler (fetch/undici bazı ağ hatalarında asılı kalabilir) */
+function withTimeout(promise, ms, label) {
+  let timer
+  const timeout = new Promise((_, reject) => {
+    timer = setTimeout(() => reject(new Error(`${label} zaman aşımı`)), ms)
+  })
+  return Promise.race([promise, timeout]).finally(() => clearTimeout(timer))
+}
+
+let ntfyFails = 0
+
 async function checkTrigger() {
   if (!NTFY) return false
   try {
-    const res = await fetch(`${NTFY}/json?poll=1&since=${lastNtfy}`, { signal: AbortSignal.timeout(8000) })
-    if (!res.ok) return false
-    const text = await res.text()
+    const res = await withTimeout(
+      fetch(`${NTFY}/json?poll=1&since=${lastNtfy}`, { signal: AbortSignal.timeout(7000) }),
+      8000,
+      'ntfy',
+    )
+    if (!res.ok) {
+      ntfyFails++
+      if (ntfyFails === 1 || ntfyFails % 20 === 0) log('ntfy yanıt', res.status)
+      return false
+    }
+    const text = await withTimeout(res.text(), 7000, 'ntfy-body')
+    ntfyFails = 0
     let hit = false
     for (const line of text.split('\n')) {
       if (!line.trim()) continue
@@ -75,7 +95,9 @@ async function checkTrigger() {
     // mesajı tekrar tekrar döndürür (sonsuz tetikleme). Bu yüzden "şimdi"ye ilerlet.
     if (hit || text.length > 0) lastNtfy = Math.floor(Date.now() / 1000)
     return hit
-  } catch {
+  } catch (e) {
+    ntfyFails++
+    if (ntfyFails === 1 || ntfyFails % 20 === 0) log('ntfy erişilemedi:', String(e?.message || e).slice(0, 80))
     return false
   }
 }
