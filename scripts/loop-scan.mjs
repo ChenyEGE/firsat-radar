@@ -9,6 +9,8 @@
  * ömürlü job içinde döngü + kendini yeniden tetikleme ile 7/24 ~2 dk'lık taze veri sağlanır.
  */
 import { spawnSync } from 'node:child_process'
+import { scanAll, closeEngineBrowser, MARKETPLACES } from '../server/engine.mjs'
+import { exportMobileData } from './export-mobile-data.mjs'
 import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
@@ -44,30 +46,33 @@ function publish() {
 }
 
 let cycle = 0
+const SLOW_MARKETS = new Set(['pttavm', 'teknosa'])
 
-function runScan() {
+async function runScan() {
   const t0 = Date.now()
   cycle++
   // Yavaş (tarayıcı gerektiren) pazar yerleri her 3 turda bir taranır
   const includeSlow = cycle % 3 === 1
-  const scanEnv = {
-    ...process.env,
-    INCLUDE_SLOW: includeSlow ? '1' : '0',
-    MAX_SCAN_MS: includeSlow ? '150000' : '75000',
-  }
-  const r = spawnSync(process.execPath, ['server/scan-once.mjs'], { cwd: root, stdio: 'inherit', env: scanEnv })
-  if (r.status !== 0) log('scan hata kodu', r.status)
-  // Akakçe tüm satıcılar karşılaştırması: her turda bir grup ürün (paralel, süre sınırlı)
-  const c = spawnSync(process.execPath, ['scripts/update-compares.mjs', process.env.COMPARE_BATCH || '12', '90000'], {
+  const markets = includeSlow ? MARKETPLACES : MARKETPLACES.filter((m) => !SLOW_MARKETS.has(m))
+  const r = await scanAll(
+    (evt) => log(`DÜŞÜŞ ${evt.productId} ${evt.oldPrice} → ${evt.price} (%${evt.discountPct})`),
+    null,
+    { markets, maxMs: includeSlow ? 150_000 : 75_000 },
+  )
+  log(`tarama: ${r.found} ürün, ${r.failed} hata, ${Math.round(r.durationMs / 1000)} sn`)
+  await exportMobileData()
+  publish()
+  log('yayınlandı', Math.round((Date.now() - t0) / 1000) + 'sn')
+  // Akakçe karşılaştırması yayından SONRA ayrı süreçte çalışır; yayını bloklamaz
+  const c = spawnSync(process.execPath, ['scripts/update-compares.mjs', process.env.COMPARE_BATCH || '12', '60000'], {
     cwd: root,
     stdio: 'inherit',
     env: process.env,
   })
   if (c.status !== 0) log('compare hata kodu', c.status)
-  const e = spawnSync(process.execPath, ['scripts/export-mobile-data.mjs'], { cwd: root, stdio: 'inherit', env: process.env })
-  if (e.status !== 0) log('export hata kodu', e.status)
+  // update-compares sonrası veri değişmiş olabilir: yeniden dışa aktar + yayınla
+  await exportMobileData()
   publish()
-  log('tarama yayınlandı', Math.round((Date.now() - t0) / 1000) + 'sn')
 }
 
 let lastNtfy = Math.floor(Date.now() / 1000)
@@ -134,7 +139,7 @@ async function main() {
       if (triggered) log('ntfy tetiklemesi alındı')
       const scanStart = Date.now()
       try {
-        runScan()
+        await runScan()
       } catch (e) {
         log('tarama istisnası:', String(e))
       }
@@ -146,7 +151,7 @@ async function main() {
       await new Promise((r) => setTimeout(r, 6000))
     }
   }
-  // Sonraki çalışmayı workflow'un son adımı (curl) başlatır — çift dispatch olmasın
+  await closeEngineBrowser()
   log('döngü süresi doldu')
 }
 

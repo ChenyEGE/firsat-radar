@@ -478,19 +478,59 @@ function upsertProduct(state, market, query, item, now, onEvent) {
  * hepsiburada 12 → ~8 sn, trendyol 12 → ~5 sn, n11 12 → ~5 sn, amazon 8 → ~10 sn.
  */
 const MARKET_CONCURRENCY_MAP = {
-  trendyol: Number(process.env.TRENDYOL_CONCURRENCY || 10),
-  hepsiburada: Number(process.env.HEPSIBURADA_CONCURRENCY || 12),
-  n11: Number(process.env.N11_CONCURRENCY || 8),
+  trendyol: Number(process.env.TRENDYOL_CONCURRENCY || 16),
+  hepsiburada: Number(process.env.HEPSIBURADA_CONCURRENCY || 10),
+  n11: Number(process.env.N11_CONCURRENCY || 12),
   amazon: Number(process.env.AMAZON_CONCURRENCY || 10),
-  pazarama: Number(process.env.PAZARAMA_CONCURRENCY || 8),
-  mediamarkt: Number(process.env.MEDIAMARKT_CONCURRENCY || 6),
-  defacto: Number(process.env.DEFACTO_CONCURRENCY || 3),
+  pazarama: Number(process.env.PAZARAMA_CONCURRENCY || 12),
+  mediamarkt: Number(process.env.MEDIAMARKT_CONCURRENCY || 12),
+  defacto: Number(process.env.DEFACTO_CONCURRENCY || 12),
   pttavm: Number(process.env.PTTAVM_CONCURRENCY || 5),
   teknosa: Number(process.env.TEKNOSA_CONCURRENCY || 5),
 }
 
 /** Tarayıcı DOM'u gerektiren (Cloudflare / JS) pazar yerleri */
 const BROWSER_MARKETS = new Set(['trendyol', 'pttavm', 'teknosa'])
+/**
+ * Cloudflare'siz, SSR HTML dönen pazar yerleri: Node'un kendi fetch'i (undici) kullanılır.
+ * Kazanç: brotli/gzip otomatik açılır, keep-alive bağlantı havuzu paylaşılır, tarayıcı
+ * başlatma/yönlendirme maliyeti yok. Amazon 503'leri bu yolla büyük ölçüde kayboluyor.
+ */
+const NATIVE_MARKETS = new Set(['hepsiburada', 'amazon', 'pazarama', 'mediamarkt', 'defacto'])
+
+/** Native fetch ile HTML indir (zaman aşımı + HTTP kodu kontrolü) */
+async function fetchHtmlNative(url, timeoutMs = 9_000) {
+  const ctrl = new AbortController()
+  const timer = setTimeout(() => ctrl.abort(), timeoutMs)
+  try {
+    const res = await fetch(url, { headers: HTTP_HEADERS, signal: ctrl.signal, redirect: 'follow' })
+    if (res.status >= 400) throw new Error(`HTTP ${res.status}`)
+    return await res.text()
+  } catch (err) {
+    if (err?.name === 'AbortError') throw new Error('zaman aşımı')
+    throw err
+  } finally {
+    clearTimeout(timer)
+  }
+}
+
+/** Uzun ömürlü süreçte (döngü) tarayıcıyı paylaş: her turda yeniden başlatma maliyeti olmaz */
+let sharedEngineBrowser = null
+async function getEngineBrowser() {
+  if (!sharedEngineBrowser || !sharedEngineBrowser.isConnected()) {
+    sharedEngineBrowser = await chromium.launch({ executablePath: findChrome(), headless: true })
+  }
+  return sharedEngineBrowser
+}
+
+export async function closeEngineBrowser() {
+  try {
+    if (sharedEngineBrowser) await sharedEngineBrowser.close()
+  } catch {
+    /* ignore */
+  }
+  sharedEngineBrowser = null
+}
 /** Bir arama sonucundan alınacak en fazla ürün */
 const PRODUCTS_PER_QUERY = Number(process.env.PRODUCTS_PER_QUERY || 3)
 /** Tek taramanın sert süre sınırı (ms) — yavaş ağda döngünün kilitlenmemesi için */
@@ -635,7 +675,7 @@ export async function scanAll(onEvent, onProgress, options = {}) {
     return accepted
   }
 
-  const browser = await chromium.launch({ executablePath: findChrome(), headless: true })
+  const browser = await getEngineBrowser()
   try {
     const context = await browser.newContext({
       locale: 'tr-TR',
@@ -724,7 +764,12 @@ export async function scanAll(onEvent, onProgress, options = {}) {
                       await page.waitForTimeout(1_200)
                     }
                     items = await timeoutOf(BROWSER_EXTRACTORS[market](page), 6_000, 'zaman aşımı')
+                  } else if (NATIVE_MARKETS.has(market)) {
+                    // Cloudflare'siz siteler: Node fetch (hızlı, sıkıştırma açık, keep-alive)
+                    const html = await timeoutOf(fetchHtmlNative(SEARCH_URL[market](query.q), 11_000), 12_000, 'zaman aşımı')
+                    items = HTML_EXTRACTORS[market](html)
                   } else {
+                    // N11: Cloudflare native fetch'i engelliyor; Playwright istek bağlamı gerekli
                     const res = await timeoutOf(
                       context.request.get(SEARCH_URL[market](query.q), {
                         headers: HTTP_HEADERS,
@@ -782,7 +827,7 @@ export async function scanAll(onEvent, onProgress, options = {}) {
     clearTimeout(capTimer)
     if (timedOut) errors.push(`süre sınırına ulaşıldı (${Math.round((options.maxMs ?? MAX_SCAN_MS) / 1000)} sn)`)
   } finally {
-    await Promise.race([browser.close().catch(() => {}), new Promise((r) => setTimeout(r, 3_000))])
+    // Tarayıcıyı kapatma: sonraki taramada sıcak başlasın (süreç bitince closeEngineBrowser çağrılır)
   }
 
   state.lastScanAt = Date.now()

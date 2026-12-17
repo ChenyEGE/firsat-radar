@@ -1,5 +1,5 @@
 /** Tek seferlik tarama: `npm run scan` */
-import { buildSnapshot, loadState, saveState, scanAll, QUERIES, MARKETPLACES } from './engine.mjs'
+import { buildSnapshot, loadState, saveState, scanAll, closeEngineBrowser, QUERIES, MARKETPLACES } from './engine.mjs'
 
 const args = process.argv.slice(2)
 const onlyMarket = args.find((a) => a.startsWith('--market='))?.split('=')[1]
@@ -35,3 +35,5 @@ const state = loadState()
 console.log(`Kayıtlı ürün: ${Object.keys(state.products).length}`)
 saveState(state)
 void buildSnapshot
+await closeEngineBrowser()
+process.exit(0)

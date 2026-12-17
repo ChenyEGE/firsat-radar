@@ -12,6 +12,9 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const outDir = path.join(root, 'public', 'data')
 const outFile = path.join(outDir, 'state.json')
 
+import { pathToFileURL } from 'node:url'
+
+export async function exportMobileData() {
 const state = loadState()
 const productCount = Object.keys(state.products).length
 if (productCount === 0) {
@@ -74,3 +77,9 @@ const liveKb = Math.max(1, Math.round(fs.statSync(liveFile).size / 1024))
 console.log(
   `[mobile-data] ${outFile} — ${pruned.products.length} ürün, ${pruned.events.length} olay, ${kb} KB · live.json ${liveKb} KB`,
 )
+
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  await exportMobileData()
+}
