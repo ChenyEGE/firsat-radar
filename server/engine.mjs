@@ -472,8 +472,8 @@ function upsertProduct(state, market, query, item, now, onEvent) {
  */
 const MARKET_CONCURRENCY_MAP = {
   trendyol: Number(process.env.TRENDYOL_CONCURRENCY || 10),
-  hepsiburada: Number(process.env.HEPSIBURADA_CONCURRENCY || 16),
-  n11: Number(process.env.N11_CONCURRENCY || 16),
+  hepsiburada: Number(process.env.HEPSIBURADA_CONCURRENCY || 12),
+  n11: Number(process.env.N11_CONCURRENCY || 8),
   amazon: Number(process.env.AMAZON_CONCURRENCY || 10),
 }
 /** Bir arama sonucundan alınacak en fazla ürün */
