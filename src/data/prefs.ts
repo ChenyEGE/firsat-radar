@@ -22,8 +22,8 @@ export interface Prefs {
   notify: NotifyConfig
 }
 
-export const REFRESH_OPTIONS = [5, 10, 15, 30, 60] as const
-export const DEFAULT_REFRESH_MIN = 5
+export const REFRESH_OPTIONS = [2, 5, 10, 15, 30, 60] as const
+export const DEFAULT_REFRESH_MIN = 2
 export const DEFAULT_NAME = 'Ceyhan'
 
 export const DEFAULT_NOTIFY: NotifyConfig = {

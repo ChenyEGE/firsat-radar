@@ -1,30 +1,33 @@
-# Fırsat Radarı — otomatik tarama ve canlı veri yayını
-# 15 dakikada bir Trendyol / Hepsiburada / N11 / Amazon TR taranır; sonuç GitHub Pages'e
-# yayınlanır (state.json + live.json). APK bu adresten veriyi kendisi çeker.
+# Fırsat Radarı — sürekli tarama ve canlı veri yayını
+#
+# Tek uzun ömürlü job içinde döngü çalışır: ~2 dakikada bir Trendyol / Hepsiburada /
+# N11 / Amazon TR taranır, sonuç gh-pages dalına yazılır (GitHub Pages oradan yayınlar).
+# Uygulamadan "Yenile"ye basılınca ntfy.sh tetikleme konusu dinlendiği için tarama hemen
+# başlar. Job bitmeden (~5.5 saat) bir sonraki çalışma API ile kendini tetikler.
 name: Scan & Publish
 
 on:
   schedule:
-    # 5 dakikada bir tarama (hızlı motor: 35 arama × 4 pazar yeri ≈ 10-15 sn)
-    - cron: '*/5 * * * *'
+    - cron: '*/15 * * * *'
   workflow_dispatch:
+    inputs:
+      loop_minutes:
+        description: 'Bu çalışmanın döngü süresi (dk)'
+        required: false
+        default: '335'
 
 permissions:
   contents: write
-  pages: write
-  id-token: write
+  actions: write
 
 concurrency:
   group: firsat-scan
   cancel-in-progress: false
 
 jobs:
-  scan:
+  loop:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+    timeout-minutes: 355
     steps:
       - uses: actions/checkout@v4
 
@@ -47,13 +50,24 @@ jobs:
       - name: Chromium kur
         run: npx playwright-core install --with-deps chromium
 
-      - name: Pazar yerlerini tara
-        run: node server/scan-once.mjs
-        env:
-          PRODUCTS_PER_QUERY: '3'
+      - name: gh-pages veri deposunu hazırla
+        run: |
+          git config --global user.name "firsat-radar-bot"
+          git config --global user.email "bot@users.noreply.github.com"
+          rm -rf "$RUNNER_TEMP/gh-pages-wt"
+          git clone --quiet --branch gh-pages --single-branch \
+            "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" \
+            "$RUNNER_TEMP/gh-pages-wt"
 
-      - name: Veriyi dışa aktar (state.json + live.json)
-        run: node scripts/export-mobile-data.mjs
+      - name: Sürekli tarama döngüsü (2 dk aralık + anında tetikleme)
+        env:
+          LOOP_MINUTES: ${{ github.event.inputs.loop_minutes || '335' }}
+          SCAN_EVERY_MS: '120000'
+          GH_PAGES_DIR: ${{ runner.temp }}/gh-pages-wt
+          TRIGGER_TOPIC: 'firsat-radar-f45cbb6c7a9e4d73'
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_WORKFLOW_FILE: scan.yml
+        run: node scripts/loop-scan.mjs
 
       - name: Tarama durumunu kaydet
         if: always()
@@ -62,24 +76,12 @@ jobs:
           path: server/data/state.json
           key: firsat-state-${{ github.run_id }}
 
-      - name: Repo canlılık damgası (zamanlanmış işlerin kapanmaması için)
+      - name: Sonraki çalışmayı başlat (zincir)
+        if: always()
         run: |
-          git config user.name "firsat-radar-bot"
-          git config user.email "bot@users.noreply.github.com"
-          date -u +"%Y-%m-%dT%H:%M:%SZ" > .heartbeat
-          git add .heartbeat
-          git diff --cached --quiet || git commit -m "chore: heartbeat $(date -u +%Y-%m-%dT%H:%MZ)"
-          git pull --rebase --autostash || true
-          git push || true
-
-      - name: Pages'i hazırla
-        uses: actions/configure-pages@v5
-
-      - name: Veriyi Pages'e yükle
-        uses: actions/upload-pages-artifact@v3
-        with:
-          path: public/data
-
-      - name: Pages'e yayınla
-        id: deployment
-        uses: actions/deploy-pages@v4
+          curl -s -X POST \
+            -H "Authorization: Bearer ${{ secrets.GITHUB_TOKEN }}" \
+            -H "Accept: application/vnd.github+json" \
+            -H "User-Agent: firsat-radar-loop" \
+            "https://api.github.com/repos/${{ github.repository }}/actions/workflows/scan.yml/dispatches" \
+            -d '{"ref":"main"}' || true

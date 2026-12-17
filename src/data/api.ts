@@ -10,6 +10,27 @@ const APP_PORT = '8123'
  */
 export const REMOTE_BASE = 'https://chenyege.github.io/firsat-radar'
 
+/**
+ * Anında tarama tetikleme: GitHub Actions içindeki sürekli döngü bu ntfy.sh konusunu
+ * dinler; uygulama "scan" mesajı gönderince tarama ~10 sn içinde başlar, sonuç
+ * genelde 40-70 sn içinde yayınlanır. Kimlik doğrulama gerektirmez.
+ */
+export const TRIGGER_TOPIC = 'firsat-radar-f45cbb6c7a9e4d73'
+
+export async function requestRemoteScan(): Promise<boolean> {
+  try {
+    await fetch(`https://ntfy.sh/${TRIGGER_TOPIC}`, {
+      method: 'POST',
+      mode: 'no-cors',
+      body: 'scan',
+      signal: AbortSignal.timeout(6000),
+    })
+    return true
+  } catch {
+    return false
+  }
+}
+
 /** APK/WebView kabuğu içinde miyiz? (yerel assets http://localhost:8123 ile sunulur) */
 export function isAppShell(): boolean {
   if (typeof window === 'undefined') return false

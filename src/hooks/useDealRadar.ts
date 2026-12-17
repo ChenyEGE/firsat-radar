@@ -1,5 +1,12 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { fetchLive, fetchState, getMode, subscribeStream, triggerScan as triggerServerScan } from '@/data/api'
+import {
+  fetchLive,
+  fetchState,
+  getMode,
+  requestRemoteScan,
+  subscribeStream,
+  triggerScan as triggerServerScan,
+} from '@/data/api'
 import { getRefreshMinutes } from '@/data/prefs'
 import {
   eventToDeal,
@@ -289,8 +296,22 @@ export function useDealRadar() {
 
   const triggerScan = useCallback(async () => {
     if (getMode() === 'remote') {
+      const before = snapshotRef.current?.status?.lastScanAt ?? 0
+      // Sunucudaki sürekli döngüye "şimdi tara" sinyali gönder
+      await requestRemoteScan()
+      // Tarama (~20 sn) + Pages yayını (~30-50 sn) tamamlanana kadar bekle
+      const deadline = Date.now() + 150_000
+      let started = false
+      while (Date.now() < deadline) {
+        await new Promise((r) => setTimeout(r, 6000))
+        const live = await fetchLive()
+        if (live && live.lastScanAt > before) {
+          started = true
+          break
+        }
+      }
       await refresh()
-      return { started: false }
+      return { started }
     }
     return triggerServerScan()
   }, [refresh])

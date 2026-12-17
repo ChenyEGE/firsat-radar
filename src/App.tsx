@@ -288,8 +288,9 @@ export default function App() {
                     <button
                       type="button"
                       onClick={() => void handleRefresh()}
-                      aria-label="Yenile"
-                      className="glass press flex size-9 items-center justify-center rounded-full"
+                      disabled={refreshing}
+                      aria-label="Yenile ve tara"
+                      className="glass press flex size-9 items-center justify-center rounded-full disabled:opacity-60"
                     >
                       <RefreshCw className={cn('size-4', refreshing && 'animate-spin')} style={{ color: 'var(--signal)' }} />
                     </button>
@@ -311,7 +312,9 @@ export default function App() {
                       {greeting}
                     </h1>
                     <p className="mt-1.5 text-[12px] text-ink">
-                      {products.length} ürün{scanInfo ? ` · ${scanInfo}` : ''}
+                      {refreshing && autoLive
+                        ? 'Tarama başlatıldı, sonuç bekleniyor…'
+                        : `${products.length} ürün${scanInfo ? ` · ${scanInfo}` : ''}`}
                     </p>
                   </div>
                 </div>
@@ -769,7 +772,7 @@ function AlertsTab({
             <IosSwitch on={n.enabled} onChange={(v) => onChange({ enabled: v })} label="Arka plan bildirimleri" />
           </SettingRow>
           <p className="border-t border-border pt-3 text-[12px] leading-relaxed text-ink">
-            Sunucu verisi 5 dakikada bir güncellenir. Telefon arka planda {prefs.refreshMin} dakika aralıkla
+            Sunucu verisi GitHub'da ~2 dakikada bir taranıp güncellenir. Telefon arka planda {prefs.refreshMin} dakika aralıkla
             kontrol eder; aşağıdaki eşikleri geçen <strong className="font-semibold text-foreground">yeni</strong> fiyat
             düşüşleri için bildirim gönderir. İlk kurulumda geçmiş fırsatlar için bildirim atılmaz.
           </p>
@@ -1032,7 +1035,7 @@ function SettingsTab({
             {embedded
               ? 'Şu an gömülü veri gösteriliyor (internet yok). Bağlantı gelince otomatik canlıya döner.'
               : autoLive
-                ? 'Otomatik canlı: veriler GitHub Actions tarafından 5 dakikada bir taranıp yayınlanır. Hiçbir ayar gerekmez.'
+                ? "Otomatik canlı: veriler GitHub'da ~2 dakikada bir taranıp yayınlanır; Yenile taramayı hemen başlatır. Hiçbir ayar gerekmez."
                 : 'Kendi sunucuna bağlısın. Alanı boşaltırsan otomatik canlı moda dönersin.'}
           </p>
           <div className="mt-3 flex gap-2">
