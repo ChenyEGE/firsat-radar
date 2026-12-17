@@ -4,11 +4,16 @@ const STORAGE_KEY = 'firsat.apiBase'
 const APP_PORT = '8123'
 
 /**
- * Otomatik canlı veri kaynağı: GitHub Actions 15 dakikada bir tarar ve
- * sonucu GitHub Pages'e yayınlar (repo: ChenyEGE/firsat-radar).
- * APK'da kullanıcı hiçbir adres girmez; uygulama bu adresi kendisi kullanır.
+ * Otomatik canlı veri kaynakları (repo: ChenyEGE/firsat-radar).
+ * GitHub Actions sürekli döngüsü sonucu `gh-pages` dalına yazar. GitHub Pages'in
+ * dal-derleme hız sınırı nedeniyle önce raw.githubusercontent.com denenir; o
+ * erişilemezse Pages adresine düşülür.
  */
-export const REMOTE_BASE = 'https://chenyege.github.io/firsat-radar'
+export const REMOTE_BASES = [
+  'https://raw.githubusercontent.com/ChenyEGE/firsat-radar/gh-pages',
+  'https://chenyege.github.io/firsat-radar',
+] as const
+export const REMOTE_BASE = REMOTE_BASES[0]
 
 /**
  * Anında tarama tetikleme: GitHub Actions içindeki sürekli döngü bu ntfy.sh konusunu
@@ -84,29 +89,35 @@ export async function fetchEmbeddedState(): Promise<Snapshot> {
   }
 }
 
-/** GitHub Pages'teki otomatik canlı görüntü */
+/** GitHub'dan otomatik canlı görüntü (birden fazla kaynak dener) */
 export async function fetchRemoteState(): Promise<Snapshot> {
-  const t = timeoutSignal(12_000)
-  try {
-    const res = await fetch(`${REMOTE_BASE}/state.json?t=${Date.now()}`, { cache: 'no-store', signal: t.signal })
-    if (!res.ok) throw new Error(`Canlı veri ${res.status}`)
-    const snap = (await res.json()) as Snapshot
-    return {
-      ...snap,
-      status: {
-        ...snap.status,
-        scanning: false,
-        progress: '',
-        nextScanAt: 0,
-        intervalMs: 0,
-        standalone: false,
-        fallback: false,
-        remote: true,
-      },
+  let lastErr: unknown = null
+  for (const base of REMOTE_BASES) {
+    const t = timeoutSignal(12_000)
+    try {
+      const res = await fetch(`${base}/state.json?t=${Date.now()}`, { cache: 'no-store', signal: t.signal })
+      if (!res.ok) throw new Error(`Canlı veri ${res.status}`)
+      const snap = (await res.json()) as Snapshot
+      return {
+        ...snap,
+        status: {
+          ...snap.status,
+          scanning: false,
+          progress: '',
+          nextScanAt: 0,
+          intervalMs: 0,
+          standalone: false,
+          fallback: false,
+          remote: true,
+        },
+      }
+    } catch (err) {
+      lastErr = err
+    } finally {
+      t.done()
     }
-  } finally {
-    t.done()
   }
+  throw lastErr instanceof Error ? lastErr : new Error('Canlı veri kaynaklarına ulaşılamadı')
 }
 
 export interface LiveInfo {
@@ -116,20 +127,23 @@ export interface LiveInfo {
   events: DropEvent[]
 }
 
-/** Hafif canlı dosya: yeni düşüş var mı diye sık sık kontrol edilir (~5-10 KB) */
+/** Hafif canlı dosya: yeni düşüş var mı diye sık sık kontrol edilir (~5 KB) */
 export async function fetchLive(): Promise<LiveInfo | null> {
-  try {
-    const t = timeoutSignal(8000)
+  for (const base of REMOTE_BASES) {
     try {
-      const res = await fetch(`${REMOTE_BASE}/live.json?t=${Date.now()}`, { cache: 'no-store', signal: t.signal })
-      if (!res.ok) return null
-      return (await res.json()) as LiveInfo
-    } finally {
-      t.done()
+      const t = timeoutSignal(8000)
+      try {
+        const res = await fetch(`${base}/live.json?t=${Date.now()}`, { cache: 'no-store', signal: t.signal })
+        if (!res.ok) continue
+        return (await res.json()) as LiveInfo
+      } finally {
+        t.done()
+      }
+    } catch {
+      /* sıradaki kaynağı dene */
     }
-  } catch {
-    return null
   }
+  return null
 }
 
 export async function fetchState(): Promise<Snapshot> {

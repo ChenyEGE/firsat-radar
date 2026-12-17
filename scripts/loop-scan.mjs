@@ -20,9 +20,6 @@ const SCAN_EVERY_MS = Number(process.env.SCAN_EVERY_MS || 2 * 60_000)
 const GH_PAGES_DIR = process.env.GH_PAGES_DIR || path.join(os.tmpdir(), 'firsat-gh-pages')
 const TRIGGER_TOPIC = process.env.TRIGGER_TOPIC || ''
 const NTFY = TRIGGER_TOPIC ? `https://ntfy.sh/${TRIGGER_TOPIC}` : ''
-const GH_TOKEN = process.env.GH_TOKEN || ''
-const REPO = process.env.GITHUB_REPOSITORY || 'ChenyEGE/firsat-radar'
-const WORKFLOW = process.env.GITHUB_WORKFLOW_FILE || 'scan.yml'
 
 const log = (...a) => console.log(`[loop ${new Date().toISOString().slice(11, 19)}]`, ...a)
 
@@ -69,36 +66,17 @@ async function checkTrigger() {
       if (!line.trim()) continue
       try {
         const j = JSON.parse(line)
-        if (j.event === 'message') {
-          lastNtfy = Math.max(lastNtfy, Number(j.time) || lastNtfy)
-          if (String(j.message || '').includes('scan')) hit = true
-        }
+        if (j.event === 'message' && String(j.message || '').includes('scan')) hit = true
       } catch {
         /* ignore */
       }
     }
+    // ÖNEMLİ: ntfy `since` kapsayıcıdır; mesajın kendi zamanını since yapmak aynı
+    // mesajı tekrar tekrar döndürür (sonsuz tetikleme). Bu yüzden "şimdi"ye ilerlet.
+    if (hit || text.length > 0) lastNtfy = Math.floor(Date.now() / 1000)
     return hit
   } catch {
     return false
-  }
-}
-
-async function dispatchNext() {
-  if (!GH_TOKEN) return
-  try {
-    const res = await fetch(`https://api.github.com/repos/${REPO}/actions/workflows/${WORKFLOW}/dispatches`, {
-      method: 'POST',
-      headers: {
-        Authorization: `Bearer ${GH_TOKEN}`,
-        Accept: 'application/vnd.github+json',
-        'Content-Type': 'application/json',
-        'User-Agent': 'firsat-radar-loop',
-      },
-      body: JSON.stringify({ ref: 'main', inputs: {} }),
-    })
-    log('sonraki çalışma tetiklendi:', res.status)
-  } catch (e) {
-    log('dispatch hata:', String(e))
   }
 }
 
@@ -125,8 +103,8 @@ async function main() {
       await new Promise((r) => setTimeout(r, 6000))
     }
   }
-  log('döngü süresi doldu, sonraki çalışma başlatılıyor')
-  await dispatchNext()
+  // Sonraki çalışmayı workflow'un son adımı (curl) başlatır — çift dispatch olmasın
+  log('döngü süresi doldu')
 }
 
 await main()
