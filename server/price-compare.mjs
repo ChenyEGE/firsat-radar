@@ -453,6 +453,7 @@ export async function comparePrices(productName, currentPrice) {
   if (!best) return null
 
   return {
+    v: 2,
     best: best
       ? { site: 'akakce', seller: best.seller, price: best.price, shipping: best.shipping || 0, total: best.total, url: ak?.url, name: ak?.name || best.productName }
       : { site: 'cimri', price: cm.price, url: cm.url, name: cm.name },

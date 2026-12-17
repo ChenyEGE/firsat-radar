@@ -679,7 +679,7 @@ export async function updatePriceComparisons(maxProducts = 30) {
   const now = Date.now()
   const STALE = 5 * 60 * 60_000 // 5 saat
   const products = Object.values(state.products)
-    .filter((p) => !p.priceCompare || now - (p.priceCompare.updatedAt || 0) > STALE)
+    .filter((p) => !p.priceCompare || p.priceCompare.v !== 2 || now - (p.priceCompare.updatedAt || 0) > STALE)
     // Önce hiç karşılaştırması olmayan, indirimi yüksek / yeni görülen ürünler
     .sort((a, b) => {
       const ac = a.priceCompare?.updatedAt || 0
