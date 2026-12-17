@@ -48,7 +48,7 @@ function runScan() {
   const r = spawnSync(process.execPath, ['server/scan-once.mjs'], { cwd: root, stdio: 'inherit', env: process.env })
   if (r.status !== 0) log('scan hata kodu', r.status)
   // Akakçe tüm satıcılar karşılaştırması: her turda bir grup ürün (paralel, süre sınırlı)
-  const c = spawnSync(process.execPath, ['scripts/update-compares.mjs', process.env.COMPARE_BATCH || '35', '80000'], {
+  const c = spawnSync(process.execPath, ['scripts/update-compares.mjs', process.env.COMPARE_BATCH || '12', '65000'], {
     cwd: root,
     stdio: 'inherit',
     env: process.env,

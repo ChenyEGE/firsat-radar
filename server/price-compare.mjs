@@ -19,6 +19,29 @@ const cache = new Map()
 const MAX_SELLERS = 8
 const ACCESSORY = /(k[ıi]l[ıi]f|filtre|yedek|uyumlu|apar|ba[şs]l[ıi][ğg]|f[ıi]r[çc]a|batarya|[şs]arj|kablo|ask[ıi]|stand|tutucu|po[şs]et|yede[ğg]i)/i
 
+/** Akakçe istekleri: aynı anda tek istek + istekler arası minimum aralık (429 önlemi) */
+const AKAKCE_GAP_MS = Number(process.env.AKAKCE_GAP_MS || 700)
+let akakceChain = Promise.resolve()
+let akakceLastAt = 0
+
+function akakceGet(ctx, url, timeout = 12_000) {
+  const run = async () => {
+    const wait = Math.max(0, akakceLastAt + AKAKCE_GAP_MS - Date.now())
+    if (wait > 0) await new Promise((r) => setTimeout(r, wait))
+    let res = await ctx.request.get(url, { headers: HTTP_HEADERS, timeout, failOnStatusCode: false })
+    if (res.status() === 429) {
+      await new Promise((r) => setTimeout(r, 3_000))
+      akakceLastAt = Date.now()
+      res = await ctx.request.get(url, { headers: HTTP_HEADERS, timeout, failOnStatusCode: false })
+    }
+    akakceLastAt = Date.now()
+    return res
+  }
+  const p = akakceChain.then(run, run)
+  akakceChain = p.then(() => {}, () => {})
+  return p
+}
+
 const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36'
 const HTTP_HEADERS = {
   'Accept': 'text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,*/*;q=0.8',
@@ -232,11 +255,7 @@ export async function fetchAkakce(query) {
   const ctx = await getContext()
   const t0 = Date.now()
   try {
-    const searchRes = await ctx.request.get(`https://www.akakce.com/arama/?q=${encodeURIComponent(query)}`, {
-      headers: HTTP_HEADERS,
-      timeout: 12_000,
-      failOnStatusCode: false,
-    })
+    const searchRes = await akakceGet(ctx, `https://www.akakce.com/arama/?q=${encodeURIComponent(query)}`)
     if (searchRes.status() !== 200) {
       const val = { error: `arama HTTP ${searchRes.status()}` }
       console.log('[akakce]', val.error, query.slice(0, 40))
@@ -252,12 +271,12 @@ export async function fetchAkakce(query) {
     // Varyant ayıklama: başlıkta görünmeyen renk/varyant kodu (ör. "018 Enchanted Kiss")
     // Akakçe ürün sayfasındaki "Renk seçenekleri" listesinde bulunur. İlk 5 adayın sayfası
     // paralel çekilir; sorguyla en iyi eşleşen (başlık + varyant listesi) kazanır.
-    const shortlist = candidates.filter((c) => c.score >= 0.4).slice(0, 5)
+    const shortlist = candidates.filter((c) => c.score >= 0.4).slice(0, 2)
     if (shortlist.length === 0) shortlist.push(candidates[0])
     const pages = await Promise.all(
       shortlist.map(async (c) => {
         try {
-          const r = await ctx.request.get(c.url, { headers: HTTP_HEADERS, timeout: 12_000, failOnStatusCode: false })
+          const r = await akakceGet(ctx, c.url)
           if (r.status() !== 200) return { c, html: null, score: c.score }
           const html = await r.text()
           const root = parseHtml(html)
@@ -324,7 +343,7 @@ export async function fetchAkakce(query) {
         }
         if (pickedVariant) {
           try {
-            const vr = await ctx.request.get(pickedVariant.url, { headers: HTTP_HEADERS, timeout: 12_000, failOnStatusCode: false })
+            const vr = await akakceGet(ctx, pickedVariant.url)
             if (vr.status() === 200) {
               const vh = await vr.text()
               if (vh.includes('id="PL"')) {
