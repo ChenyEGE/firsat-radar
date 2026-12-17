@@ -9,6 +9,9 @@ import {
   Database,
   History,
   Info,
+  LayoutGrid,
+  Columns2,
+  Grid2x2,
   Moon,
   Radar,
   RefreshCw,
@@ -38,6 +41,9 @@ import {
   THEME_OPTIONS,
   getPrefs,
   savePrefs,
+  getGridCols,
+  setGridCols,
+  type GridCols,
   type NotifyConfig,
   type Prefs,
   type ThemeKey,
@@ -113,6 +119,7 @@ export default function App() {
   const [sort, setSort] = useState<SortKey>('new')
   const [query, setQuery] = useState('')
   const [visibleCount, setVisibleCount] = useState(24)
+  const [gridCols, setGridColsState] = useState<GridCols>(() => getGridCols())
   const [refreshing, setRefreshing] = useState(false)
   const [perm, setPerm] = useState(() => notificationPermission())
   const [testMsg, setTestMsg] = useState<string | null>(null)
@@ -353,6 +360,20 @@ export default function App() {
                   </div>
                   <button
                     type="button"
+                    onClick={() => {
+                      const next: GridCols = gridCols === 1 ? 2 : gridCols === 2 ? 4 : 1
+                      setGridCols(next)
+                      setGridColsState(next)
+                    }}
+                    aria-label="Görünümü değiştir (tek sıra / 2 sütun / 4 sütun)"
+                    title={gridCols === 1 ? 'Tek sıra' : gridCols === 2 ? '2 sütun' : '4 sütun'}
+                    className="glass press flex h-11 shrink-0 items-center gap-1.5 rounded-full px-3.5 text-[12px] font-semibold"
+                  >
+                    {gridCols === 1 ? <LayoutGrid className="size-3.5 text-ink" /> : gridCols === 2 ? <Columns2 className="size-3.5 text-ink" /> : <Grid2x2 className="size-3.5 text-ink" />}
+                    <span className="hidden xs:inline sm:inline">{gridCols === 1 ? '1 sıra' : gridCols === 2 ? '2 sütun' : '4 sütun'}</span>
+                  </button>
+                  <button
+                    type="button"
                     onClick={() =>
                       setSort((s) => (s === 'new' ? 'discount' : s === 'discount' ? 'price' : 'new'))
                     }
@@ -460,12 +481,19 @@ export default function App() {
 
                 {snapshot && filtered.length > 0 && (
                   <>
-                    <div className="mt-4 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+                    <div
+                      className={cn(
+                        'mt-4 grid',
+                        gridCols === 1 && 'gap-4 grid-cols-1 sm:grid-cols-2 xl:grid-cols-3',
+                        gridCols === 2 && 'gap-3 grid-cols-2 sm:gap-4',
+                        gridCols === 4 && 'gap-1.5 grid-cols-4 sm:gap-3',
+                      )}
+                    >
                       {visibleDeals.map((deal) => {
                         const product = productMap.get(deal.productId)
                         if (!product) return null
                         return (
-                          <DealCard key={deal.id} deal={deal} product={product} now={now.getTime()} onOpen={openProduct} />
+                          <DealCard key={deal.id} deal={deal} product={product} now={now.getTime()} onOpen={openProduct} compact={gridCols === 4} dense={gridCols === 2} />
                         )
                       })}
                     </div>

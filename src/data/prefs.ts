@@ -24,6 +24,25 @@ export interface Prefs {
 
 export const REFRESH_OPTIONS = [2, 5, 10, 15, 30, 60] as const
 export const DEFAULT_REFRESH_MIN = 2
+
+/** Ürün listesi sütun sayısı (1 = tek sıra, 2 = iki sütun, 4 = dört sütun sıkı grid) */
+export type GridCols = 1 | 2 | 4
+export function getGridCols(): GridCols {
+  try {
+    const v = Number(localStorage.getItem('firsat.gridCols'))
+    if (v === 1 || v === 2 || v === 4) return v
+  } catch {
+    /* ignore */
+  }
+  return 1
+}
+export function setGridCols(v: GridCols) {
+  try {
+    localStorage.setItem('firsat.gridCols', String(v))
+  } catch {
+    /* ignore */
+  }
+}
 export const DEFAULT_NAME = 'Ceyhan'
 
 export const DEFAULT_NOTIFY: NotifyConfig = {

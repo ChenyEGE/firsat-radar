@@ -24,9 +24,32 @@ export interface Category {
   name: string
 }
 
+export interface CompareSeller {
+  site?: string
+  /** Satıcı / mağaza adı (Amazon Türkiye, n11, Hepsiburada...) */
+  seller?: string
+  price: number
+  shipping?: number
+  /** Kargo dahil toplam */
+  total?: number
+  freeShipping?: boolean
+  url?: string
+  name?: string
+}
+
 export interface PriceCompareResult {
-  best?: { site: 'akakce' | 'cimri'; price: number; url?: string; name?: string }
-  all?: { site: 'akakce' | 'cimri'; price: number; url?: string; name?: string }[]
+  best?: CompareSeller
+  all?: CompareSeller[]
+  akakce?: {
+    name?: string
+    pageTitle?: string
+    url?: string
+    discount?: number
+    matchScore?: number
+    /** Akakçe'deki toplam satıcı sayısı */
+    sellerCount?: number
+  } | null
+  query?: string
   updatedAt?: number
 }
 

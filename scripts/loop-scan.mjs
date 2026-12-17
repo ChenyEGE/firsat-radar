@@ -47,6 +47,13 @@ function runScan() {
   const t0 = Date.now()
   const r = spawnSync(process.execPath, ['server/scan-once.mjs'], { cwd: root, stdio: 'inherit', env: process.env })
   if (r.status !== 0) log('scan hata kodu', r.status)
+  // Akakçe tüm satıcılar karşılaştırması: her turda bir grup ürün (paralel, süre sınırlı)
+  const c = spawnSync(process.execPath, ['scripts/update-compares.mjs', process.env.COMPARE_BATCH || '35', '80000'], {
+    cwd: root,
+    stdio: 'inherit',
+    env: process.env,
+  })
+  if (c.status !== 0) log('compare hata kodu', c.status)
   const e = spawnSync(process.execPath, ['scripts/export-mobile-data.mjs'], { cwd: root, stdio: 'inherit', env: process.env })
   if (e.status !== 0) log('export hata kodu', e.status)
   publish()

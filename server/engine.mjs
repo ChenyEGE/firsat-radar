@@ -262,10 +262,12 @@ export function deriveProduct(p) {
     : fakeScore >= 42 || current > low90 * 1.03
       ? 'suspicious'
       : 'real'
-  // Akakçe/Cimri karşılaştırmasında daha ucuz fiyat varsa "gerçek fırsat" olamaz
-  const cheaper = p.priceCompare?.best && p.priceCompare.best.price < current * 0.99 ? p.priceCompare.best : null
+  // Akakçe karşılaştırmasında (kargo dahil toplam) daha ucuz satıcı varsa "gerçek fırsat" olamaz
+  const bestCmp = p.priceCompare?.best
+  const bestTotal = bestCmp ? Number(bestCmp.total ?? bestCmp.price) : null
+  const cheaper = bestCmp && bestTotal != null && bestTotal < current * 0.99 ? { ...bestCmp, total: bestTotal } : null
   if (cheaper) {
-    fakeScore = Math.max(fakeScore, Math.min(99, 45 + Math.round((1 - cheaper.price / current) * 100)))
+    fakeScore = Math.max(fakeScore, Math.min(99, 45 + Math.round((1 - cheaper.total / current) * 100)))
     verdict = 'suspicious'
   }
   return {
@@ -296,7 +298,7 @@ export function deriveProduct(p) {
     hasRealHistory: (p.realPoints ?? 1) >= 2,
     priceCompare: p.priceCompare ?? null,
     hook: cheaper
-      ? `${cheaper.site}.com'da ${new Intl.NumberFormat('tr-TR').format(Math.round(cheaper.price))} ₺ — ${new Intl.NumberFormat('tr-TR').format(Math.round(current - cheaper.price))} ₺ daha ucuz`
+      ? `${cheaper.seller || cheaper.site + '.com'} ${new Intl.NumberFormat('tr-TR').format(Math.round(cheaper.total))} ₺ — ${new Intl.NumberFormat('tr-TR').format(Math.round(current - cheaper.total))} ₺ daha ucuz`
       : verdict === 'unverified'
         ? 'Doğrulama için 2. tarama veya fiyat karşılaştırması bekleniyor'
         : p.claimedOldPrice && p.claimedOldPrice > current
@@ -671,29 +673,44 @@ export function resetState() {
   saveState(emptyState())
 }
 
-/** Fiyat karşılaştırma güncelleme (akakce + cimri) — her 6 saatte bir önerilir */
-export async function updatePriceComparisons(maxProducts = 50) {
+/** Fiyat karşılaştırma (akakce tüm satıcılar) — paralel, öncelikli ürünlerde */
+export async function updatePriceComparisons(maxProducts = 30) {
   const state = loadState()
+  const now = Date.now()
+  const STALE = 5 * 60 * 60_000 // 5 saat
   const products = Object.values(state.products)
-    .filter(p => !p.priceCompare || Date.now() - (p.priceCompare.updatedAt || 0) > 6 * 3600_000)
+    .filter((p) => !p.priceCompare || now - (p.priceCompare.updatedAt || 0) > STALE)
+    // Önce hiç karşılaştırması olmayan, indirimi yüksek / yeni görülen ürünler
+    .sort((a, b) => {
+      const ac = a.priceCompare?.updatedAt || 0
+      const bc = b.priceCompare?.updatedAt || 0
+      if (ac !== bc) return ac - bc
+      return (b.lastSeenAt || 0) - (a.lastSeenAt || 0)
+    })
     .slice(0, maxProducts)
 
   let updated = 0
-  for (const p of products) {
-    try {
-      const result = await comparePrices(p.name)
-      if (result) {
-        p.priceCompare = { best: result.best, all: result.all, updatedAt: Date.now() }
-        updated++
+  let checked = 0
+  const CONC = Number(process.env.COMPARE_CONCURRENCY || 4)
+  let cursor = 0
+  const worker = async () => {
+    while (cursor < products.length) {
+      const p = products[cursor++]
+      checked++
+      try {
+        const result = await comparePrices(p.name, p.currentPrice)
+        if (result) {
+          p.priceCompare = result
+          updated++
+        }
+      } catch {
+        /* ürün bazlı hata yoksay */
       }
-      // rate limit friendly
-      await new Promise(r => setTimeout(r, 300))
-    } catch {
-      /* ignore individual failures */
     }
   }
+  await Promise.all(Array.from({ length: Math.min(CONC, products.length) }, () => worker()))
   if (updated) saveState(state)
-  return { checked: products.length, updated }
+  return { checked, updated }
 }
 
 export function clearPriceCompareCache() {
@@ -711,7 +728,7 @@ export async function updatePriceComparisonFor(productId) {
     return null
   }
   const t0 = Date.now()
-  const result = await comparePrices(product.name)
+  const result = await comparePrices(product.name, product.currentPrice)
   console.log('[compare] comparePrices', product.name.slice(0, 40), Date.now() - t0, 'ms ->', result ? result.best?.site + ' ' + result.best?.price : 'null')
   if (!result) return null
   product.priceCompare = { best: result.best, all: result.all, updatedAt: Date.now() }

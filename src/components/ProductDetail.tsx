@@ -16,23 +16,18 @@ import {
   TrendingDown,
   TrendingUp,
   Zap,
-  Tag,
-  Globe,
-  RefreshCw,
-  AlertTriangle,
-  CheckCircle2,
 } from 'lucide-react'
 import {
   MARKETPLACES,
   VERDICT_META,
   categoryLabel,
   formatDate,
-  formatDateTime,
   formatTL,
   type Product,
 } from '@/data/types'
 import { getMode } from '@/data/api'
 import { PriceHistoryChart } from '@/components/PriceHistoryChart'
+import { CompareCard } from '@/components/CompareCard'
 import { ProductTile } from '@/components/ProductTile'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
@@ -56,7 +51,6 @@ export function ProductDetail({ product, onBack, theme }: ProductDetailProps) {
   const [compareError, setCompareError] = useState<string | null>(null)
   // Otomatik canlı modda yenileme butonu yok (veri GitHub Actions tarafından güncellenir)
   const standalone = getMode() === 'remote'
-  const compare = product.priceCompare
 
   const refreshCompare = async () => {
     if (standalone) {
@@ -378,11 +372,11 @@ export function ProductDetail({ product, onBack, theme }: ProductDetailProps) {
                 "İndirimli" fiyat, son 90 günün en düşük fiyatının{' '}
                 <span className="font-mono text-warn">%{Math.max(1, product.aboveLowPct)}</span> üzerinde
                 {product.priceCompare?.best &&
-                product.priceCompare.best.price < product.currentPrice ? (
+                Number(product.priceCompare.best.total ?? product.priceCompare.best.price) < product.currentPrice * 0.99 ? (
                   <>
-                    ; ayrıca <span className="font-mono text-warn">{product.priceCompare.best.site}.com</span>'da{' '}
-                    <span className="font-mono text-warn">{formatTL(product.priceCompare.best.price)}</span> gibi
-                    daha düşük bir fiyat bulundu
+                    ; ayrıca Akakçe'de <span className="font-mono text-warn">{product.priceCompare.best.seller || 'başka bir satıcı'}</span>{' '}
+                    <span className="font-mono text-warn">{formatTL(Number(product.priceCompare.best.total ?? product.priceCompare.best.price))}</span>{' '}
+                    (kargo dahil) gibi daha düşük bir fiyat bulundu
                   </>
                 ) : (
                   <>
@@ -400,7 +394,12 @@ export function ProductDetail({ product, onBack, theme }: ProductDetailProps) {
           <dl className="mt-5 grid grid-cols-2 gap-x-4 gap-y-3 text-sm">
             <Metric label="90 gün dibi" value={formatTL(product.low90)} accent={isReal} />
             {product.priceCompare?.best && (
-              <Metric label={`${product.priceCompare.best.site}.com en düşük`} value={formatTL(product.priceCompare.best.price)} accent={false} danger={product.priceCompare.best.price < product.currentPrice} />
+              <Metric
+                label={`Akakçe en düşük${product.priceCompare.best.seller ? ' · ' + product.priceCompare.best.seller : ''}`}
+                value={formatTL(Number(product.priceCompare.best.total ?? product.priceCompare.best.price))}
+                accent={false}
+                danger={Number(product.priceCompare.best.total ?? product.priceCompare.best.price) < product.currentPrice * 0.99}
+              />
             )}
             <Metric label="90 gün medyanı" value={formatTL(product.median90)} />
             <Metric label="180 gün dibi" value={formatTL(product.low180)} />
@@ -421,205 +420,18 @@ export function ProductDetail({ product, onBack, theme }: ProductDetailProps) {
         </div>
       </div>
 
-      {/* Fiyat karşılaştırma: akakce.com & cimri.com */}
       <motion.div
         initial={{ opacity: 0, y: 14 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.35, ease: [0.2, 0.8, 0.2, 1], delay: 0.1 }}
-        className="mt-5 min-w-0 overflow-hidden rounded-3xl border border-border bg-card p-4 sm:p-6"
       >
-        <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-          <div className="flex items-start gap-2.5">
-            <div className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-blue-500/15 text-blue-400">
-              <Globe className="size-4" />
-            </div>
-            <div>
-              <h2 className="text-base font-semibold tracking-tight">En düşük fiyat karşılaştırması</h2>
-              <p className="mt-0.5 text-xs text-ink">
-                akakce.com ve cimri.com'daki en düşük fiyatla karşılaştır
-                {compare?.updatedAt ? (
-                  <>
-                    {' · Son güncelleme: '}
-                    <span className="font-mono">{formatDateTime(compare.updatedAt)}</span>
-                  </>
-                ) : (
-                  ' · Henüz sorgulanmadı'
-                )}
-              </p>
-            </div>
-          </div>
-          {!standalone && (
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => void refreshCompare()}
-              disabled={comparing}
-              className="h-8 shrink-0 gap-1.5 border-border bg-transparent text-xs hover:bg-surface"
-            >
-              <RefreshCw className={cn('size-3.5', comparing && 'animate-spin')} />
-              {comparing ? 'Sorgulanıyor…' : compare ? 'Yenile' : 'Fiyatları sorgula'}
-            </Button>
-          )}
-        </div>
-
-        {compareError && (
-          <p className="mb-3 rounded-xl border border-hot/30 bg-hot/[0.06] px-3 py-2 text-xs text-hot">
-            Karşılaştırma alınamadı: {compareError}
-          </p>
-        )}
-
-        {compare?.best ? (
-          <>
-            <div
-              className={cn(
-                'mb-4 rounded-2xl border p-4',
-                compare.best.price < product.currentPrice
-                  ? 'border-warn/35 bg-warn/[0.06]'
-                  : 'border-signal/30 bg-signal/[0.04]',
-              )}
-            >
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <div className="flex items-center gap-2">
-                  {compare.best.price < product.currentPrice ? (
-                    <AlertTriangle className="size-4 text-warn" />
-                  ) : (
-                    <CheckCircle2 className="size-4 text-signal" />
-                  )}
-                  <span
-                    className={cn(
-                      'font-medium',
-                      compare.best.price < product.currentPrice ? 'text-warn' : 'text-signal',
-                    )}
-                  >
-                    {compare.best.price < product.currentPrice
-                      ? 'Daha düşük fiyat bulundu'
-                      : 'En düşük fiyat sende'}
-                  </span>
-                </div>
-                <span
-                  className={cn(
-                    'font-mono text-xl font-semibold',
-                    compare.best.price < product.currentPrice ? 'text-warn' : 'text-signal',
-                  )}
-                >
-                  {formatTL(compare.best.price)}
-                </span>
-              </div>
-              <div className="mt-2 flex flex-wrap items-center gap-2 text-xs text-ink">
-                <span
-                  className="inline-flex items-center gap-1 rounded-md px-2 py-1 font-medium"
-                  style={{
-                    background: compare.best.site === 'akakce' ? 'rgba(255,181,71,0.15)' : 'rgba(0,122,255,0.15)',
-                    color: compare.best.site === 'akakce' ? '#ffb547' : '#007aff',
-                  }}
-                >
-                  <Tag className="size-3" /> {compare.best.site}.com
-                </span>
-                {compare.best.url && (
-                  <a
-                    href={compare.best.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1 text-foreground/80 underline decoration-white/20 underline-offset-4 hover:text-foreground"
-                  >
-                    Ürüne git <ArrowUpRight className="size-3" />
-                  </a>
-                )}
-                {compare.best.name && (
-                  <span className="min-w-0 max-w-full flex-1 truncate text-ink/70 sm:max-w-sm">{compare.best.name}</span>
-                )}
-              </div>
-              <div className="mt-3 flex flex-wrap items-center gap-x-2 gap-y-1 border-t border-border pt-3 text-xs">
-                <span className="text-ink/70">
-                  Bu ürünün fiyatı: <span className="font-mono text-foreground/90">{formatTL(product.currentPrice)}</span>
-                </span>
-                {compare.best.price < product.currentPrice ? (
-                  <span className="font-mono text-warn">
-                    · {formatTL(product.currentPrice - compare.best.price)} (%{Math.round(((product.currentPrice - compare.best.price) / product.currentPrice) * 100)}) daha ucuz
-                  </span>
-                ) : (
-                  <span className="font-mono text-signal">· şu an en iyi fiyat</span>
-                )}
-              </div>
-            </div>
-
-            {compare.all && compare.all.length > 0 && (
-              <div className="overflow-x-auto rounded-xl border border-border bg-surface">
-                <table className="w-full min-w-[300px] text-sm">
-                  <thead className="bg-surface text-[11px] uppercase tracking-[0.1em] text-ink">
-                    <tr>
-                      <th className="px-4 py-2.5 text-left font-medium">Kaynak</th>
-                      <th className="px-4 py-2.5 text-right font-medium">En düşük fiyat</th>
-                      <th className="px-4 py-2.5 text-right font-medium">Fark</th>
-                      <th className="hidden px-4 py-2.5 text-left font-medium sm:table-cell">Eşleşen ürün</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    <tr className="border-t border-border bg-signal/[0.03]">
-                      <td className="px-4 py-2.5">
-                        <span
-                          className="inline-flex items-center gap-1.5 rounded-md px-2 py-1 font-medium"
-                          style={{ background: market.bg, color: market.color }}
-                        >
-                          {market.name}
-                        </span>
-                      </td>
-                      <td className="px-4 py-2.5 text-right font-mono tnum">{formatTL(product.currentPrice)}</td>
-                      <td className="px-4 py-2.5 text-right font-mono text-xs tnum text-ink">—</td>
-                      <td className="hidden px-4 py-2.5 text-left text-xs text-ink sm:table-cell">Bu sayfa</td>
-                    </tr>
-                    {compare.all.map((item) => (
-                      <tr key={item.site} className="border-t border-border">
-                        <td className="px-4 py-2.5">
-                          <span
-                            className="inline-flex items-center gap-1.5 rounded-md px-2 py-1 font-medium"
-                            style={{
-                              background: item.site === 'akakce' ? 'rgba(255,181,71,0.15)' : 'rgba(0,122,255,0.15)',
-                              color: item.site === 'akakce' ? '#ffb547' : '#007aff',
-                            }}
-                          >
-                            <Globe className="size-3" /> {item.site}.com
-                          </span>
-                        </td>
-                        <td className="px-4 py-2.5 text-right font-mono tnum">{formatTL(item.price)}</td>
-                        <td
-                          className={cn(
-                            'px-4 py-2.5 text-right font-mono text-xs tnum',
-                            item.price < product.currentPrice ? 'text-warn' : 'text-ink',
-                          )}
-                        >
-                          {item.price < product.currentPrice ? '−' : item.price > product.currentPrice ? '+' : '±'}
-                          {formatTL(Math.abs(item.price - product.currentPrice))}
-                        </td>
-                        <td className="hidden max-w-[260px] truncate px-4 py-2.5 text-left text-xs text-ink/70 sm:table-cell">
-                          {item.name || '—'}
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            )}
-          </>
-        ) : (
-          <div className="rounded-2xl border border-dashed border-border bg-surface-2 px-4 py-6 text-center">
-            <p className="text-sm text-foreground/80">Bu ürün için henüz fiyat karşılaştırması yok.</p>
-            <p className="mt-1 text-xs text-ink">
-              {standalone
-                ? 'Gömülü veri güncellendiğinde akakce.com / cimri.com karşılaştırması burada görünecek.'
-                : '"Fiyatları sorgula" ile akakce.com ve cimri.com\'dan en düşük fiyatı çek.'}
-            </p>
-          </div>
-        )}
-
-        <p className="mt-3 flex items-start gap-2 rounded-xl border border-border bg-surface-2 p-3.5 text-[11px] leading-relaxed text-ink">
-          <Info className="mt-0.5 size-3.5 shrink-0" />
-          <span>
-            Veriler akakce.com ve cimri.com arama sayfalarından çekilir; mağaza sayfalarındaki kampanya/kupon
-            fiyatları dahil olmayabilir. "Gerçek fırsat" kararı, bu karşılaştırmada daha ucuz fiyat bulunursa
-            otomatik olarak "şüpheli"ye döner.
-          </span>
-        </p>
+        <CompareCard
+          product={product}
+          standalone={standalone}
+          comparing={comparing}
+          compareError={compareError}
+          onRefresh={() => void refreshCompare()}
+        />
       </motion.div>
     </motion.div>
   )
