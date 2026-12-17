@@ -703,6 +703,8 @@ export async function updatePriceComparisons(maxProducts = 30) {
         if (result) {
           p.priceCompare = result
           updated++
+          // Her başarılı karşılaştırmada kaydet: süre sınırı dolsa bile veri kaybolmaz
+          saveState(state)
         } else {
           nulls++
         }
