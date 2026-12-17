@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { fetchLive, fetchState, getMode, subscribeStream, triggerScan as triggerServerScan } from '@/data/api'
+import { getRefreshMinutes } from '@/data/prefs'
 import {
   eventToDeal,
   productToDeal,
@@ -67,6 +68,7 @@ export function useDealRadar() {
         }
         return merged.slice(0, 60)
       })
+      if (snap.status.remote && snap.generatedAt) lastLiveGenRef.current = snap.generatedAt
       // İlk açılışta en yeni kayıtlı düşüşler kısa flash olarak gösterilir (uygulama canlı görünsün)
       if (!introDoneRef.current && snap.status.remote && snap.events.length > 0) {
         introDoneRef.current = true
@@ -102,13 +104,21 @@ export function useDealRadar() {
     return () => clearInterval(t)
   }, [mode, connected, refresh])
 
-  // OTOMATİK CANLI MOD: GitHub Pages'teki live.json'ı 45 sn'de bir yokla.
-  // Yeni düşüş olayı varsa flash kuyruğuna ekle ve tam görüntüyü tazele.
+  // OTOMATİK CANLI MOD: Ayarlardaki "tarama aralığı" (dk) kadar bekleyip GitHub Pages'teki
+  // live.json'ı yoklar. Yeni düşüş olayı varsa flash kuyruğuna ekler ve tam görüntüyü tazeler.
   useEffect(() => {
     if (mode !== 'remote') return
     let stopped = false
+    let timer: ReturnType<typeof setTimeout> | undefined
+    let lastPollAt = Date.now()
+
+    const schedule = (ms: number) => {
+      if (stopped) return
+      clearTimeout(timer)
+      timer = setTimeout(() => void tick(), ms)
+    }
+
     const poll = async () => {
-      if (stopped || (typeof document !== 'undefined' && document.hidden)) return
       const live = await fetchLive()
       if (!live || stopped) return
       // Gömülü veriden canlıya geçiş: ilk başarılı yoklamada tam görüntüyü çek
@@ -133,11 +143,43 @@ export function useDealRadar() {
       }
       if (live.generatedAt) lastLiveGenRef.current = live.generatedAt
     }
-    void poll()
-    const t = setInterval(poll, 45_000)
+
+    const tick = async () => {
+      if (stopped) return
+      if (typeof document !== 'undefined' && document.hidden) {
+        schedule(30_000)
+        return
+      }
+      if (!snapshotRef.current) {
+        schedule(3_000)
+        return
+      }
+      await poll()
+      lastPollAt = Date.now()
+      // İnternet yoksa (gömülü veri) 30 sn'de bir yeniden dene; bağlantı gelince canlıya dön
+      if (snapshotRef.current?.status?.fallback) schedule(30_000)
+      else schedule(getRefreshMinutes() * 60_000)
+    }
+
+    // İlk tarama refresh() ile zaten yapıldı; sonraki kontrol seçilen aralıktan sonra
+    schedule(getRefreshMinutes() * 60_000)
+
+    const onVisible = () => {
+      if (typeof document !== 'undefined' && !document.hidden && Date.now() - lastPollAt >= getRefreshMinutes() * 60_000) {
+        void tick()
+      }
+    }
+    const onPref = () => {
+      // Aralık değişti: yeni süreyle planla
+      schedule(getRefreshMinutes() * 60_000)
+    }
+    document.addEventListener('visibilitychange', onVisible)
+    window.addEventListener('firsat:prefchange', onPref)
     return () => {
       stopped = true
-      clearInterval(t)
+      clearTimeout(timer)
+      document.removeEventListener('visibilitychange', onVisible)
+      window.removeEventListener('firsat:prefchange', onPref)
     }
   }, [mode])
 

@@ -20,6 +20,24 @@ if (productCount === 0) {
 }
 
 const snap = buildSnapshot(state)
+
+// Mobil veri boyutu optimizasyonu:
+// - Fiyatlar tam liraya yuvarlanır (kuruşlar grafikte fark etmez)
+// - Geçmiş seyreltilir: son 30 gün günlük, öncesi 3 günde bir (180 günlük grafik için yeterli)
+const THIRTY_DAYS = 30 * 86_400_000
+function slimHistory(history) {
+  const last = history[history.length - 1]?.t ?? 0
+  const out = []
+  for (let i = 0; i < history.length; i++) {
+    const p = history[i]
+    const old = last - p.t > THIRTY_DAYS
+    if (old && i % 3 !== 0 && i !== history.length - 1) continue
+    out.push({ t: p.t, price: Math.round(p.price) })
+  }
+  return out
+}
+const products = snap.products.map((p) => ({ ...p, history: slimHistory(p.history) }))
+
 // Gömülü veri için gereksiz alanları kırp
 const pruned = {
   generatedAt: Date.now(),
@@ -33,7 +51,7 @@ const pruned = {
     queries: QUERIES.map((q) => q.q),
     marketplaces: MARKETPLACES,
   },
-  products: snap.products,
+  products,
   events: snap.events.slice(0, 40),
 }
 

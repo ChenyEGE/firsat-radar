@@ -1,8 +1,8 @@
 ﻿import { ArrowUpRight, Clock, ShieldAlert, ShieldQuestion, Zap } from 'lucide-react'
 import {
-  CATEGORIES,
   MARKETPLACES,
   VERDICT_META,
+  categoryLabel,
   formatTL,
   timeAgo,
   type Deal,
@@ -21,7 +21,7 @@ interface DealCardProps {
 
 export function DealCard({ deal, product, now, onOpen }: DealCardProps) {
   const market = MARKETPLACES[product.marketplace]
-  const category = CATEGORIES[product.category]
+  const category = { name: categoryLabel(product.category) }
   const isReal = deal.verdict === 'real'
   const isUnverified = deal.verdict === 'unverified'
   const verdictMeta = VERDICT_META[deal.verdict]

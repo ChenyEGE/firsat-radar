@@ -10,7 +10,6 @@ import {
   RefreshCw,
   Database,
   Search,
-  Server,
   Settings,
   ShieldAlert,
   ShieldQuestion,
@@ -22,12 +21,14 @@ import {
 } from 'lucide-react'
 import {
   MARKETPLACES,
+  categoryLabel,
   timeAgo,
   type Deal,
   type MarketplaceId,
   type Verdict,
 } from '@/data/types'
 import { getApiBase, setApiBase } from '@/data/api'
+import { REFRESH_OPTIONS, getRefreshMinutes, setRefreshMinutes } from '@/data/prefs'
 import { useDealRadar } from '@/hooks/useDealRadar'
 import { FlashDeal } from '@/components/FlashDeal'
 import { DealCard } from '@/components/DealCard'
@@ -74,15 +75,23 @@ export default function App() {
   const [selectedId, setSelectedId] = useState<string | null>(null)
   const [verdictFilter, setVerdictFilter] = useState<VerdictFilter>('all')
   const [marketFilter, setMarketFilter] = useState<MarketFilter>('all')
+  const [categoryFilter, setCategoryFilter] = useState<string>('all')
   const [sort, setSort] = useState<SortKey>('new')
   const [query, setQuery] = useState('')
+  const [visibleCount, setVisibleCount] = useState(48)
   const [showSettings, setShowSettings] = useState(false)
   const [apiInput, setApiInput] = useState(() => getApiBase())
+  const [refreshMin, setRefreshMinState] = useState(() => getRefreshMinutes())
 
   useEffect(() => {
     const id = setInterval(() => setNow(Date.now()), 15_000)
     return () => clearInterval(id)
   }, [])
+
+  // Filtreler değişince listeyi baştan göster
+  useEffect(() => {
+    setVisibleCount(48)
+  }, [query, verdictFilter, marketFilter, categoryFilter, sort])
 
   const stats = useMemo(() => {
     const real = products.filter((p) => p.verdict === 'real').length
@@ -93,6 +102,13 @@ export default function App() {
     return { real, suspicious, unverified, bestDiscount }
   }, [products])
 
+  // Kategoriler veriden türetilir (sınırsız): sunucu yeni kategori eklerse otomatik görünür
+  const categories = useMemo(() => {
+    const set = new Set<string>()
+    for (const p of products) set.add(categoryLabel(p.category))
+    return [...set].sort((a, b) => a.localeCompare(b, 'tr'))
+  }, [products])
+
   const filtered = useMemo(() => {
     const q = query.trim().toLocaleLowerCase('tr-TR')
     const list = feed.filter((deal) => {
@@ -100,8 +116,9 @@ export default function App() {
       if (!product) return false
       if (verdictFilter !== 'all' && deal.verdict !== verdictFilter) return false
       if (marketFilter !== 'all' && product.marketplace !== marketFilter) return false
+      if (categoryFilter !== 'all' && categoryLabel(product.category) !== categoryFilter) return false
       if (q) {
-        const hay = `${product.name} ${product.brand} ${product.query} ${product.hook}`.toLocaleLowerCase('tr-TR')
+        const hay = `${product.name} ${product.brand} ${product.query} ${product.hook} ${categoryLabel(product.category)}`.toLocaleLowerCase('tr-TR')
         if (!hay.includes(q)) return false
       }
       return true
@@ -111,7 +128,9 @@ export default function App() {
       if (sort === 'price') return a.price - b.price
       return b.at - a.at
     })
-  }, [feed, productMap, verdictFilter, marketFilter, query, sort])
+  }, [feed, productMap, verdictFilter, marketFilter, categoryFilter, query, sort])
+
+  const visibleDeals = useMemo(() => filtered.slice(0, visibleCount), [filtered, visibleCount])
 
   const activeProduct = active ? productMap.get(active.productId) : undefined
   const selectedProduct = selectedId ? productMap.get(selectedId) : undefined
@@ -124,11 +143,13 @@ export default function App() {
   const clearFilters = () => {
     setVerdictFilter('all')
     setMarketFilter('all')
+    setCategoryFilter('all')
     setQuery('')
     setSort('new')
   }
 
-  const hasFilters = verdictFilter !== 'all' || marketFilter !== 'all' || query.trim() !== ''
+  const hasFilters =
+    verdictFilter !== 'all' || marketFilter !== 'all' || categoryFilter !== 'all' || query.trim() !== ''
   const clock = new Intl.DateTimeFormat('tr-TR', {
     day: 'numeric',
     month: 'long',
@@ -136,8 +157,14 @@ export default function App() {
     minute: '2-digit',
   }).format(now)
 
-  const scanning = status.scanning
-  const nextScanIn = status.nextScanAt ? Math.max(0, Math.round((status.nextScanAt - now) / 60_000)) : null
+  // Tarama süresi saniye cinsinden gösterilir (tarama sırasında bar/ilerleme gösterilmez)
+  const scanSec =
+    status.lastScanDurationMs > 0
+      ? (status.lastScanDurationMs / 1000).toLocaleString('tr-TR', { maximumFractionDigits: 1 })
+      : null
+  const scanInfo = status.lastScanAt
+    ? `Son tarama ${timeAgo(status.lastScanAt, now)}${scanSec ? ` · ${scanSec} sn sürdü` : ''}`
+    : null
 
   return (
     <div className="relative min-h-svh">
@@ -199,63 +226,44 @@ export default function App() {
           <div className="ml-auto flex items-center gap-2">
             <span
               className="hidden items-center gap-2 rounded-full border border-white/[0.08] bg-white/[0.03] px-3 py-1.5 text-[11px] text-ink lg:inline-flex"
-              title={
-                embedded
-                  ? `Gömülü veri — internet yok${status.lastScanAt ? ` · son tarama: ${timeAgo(status.lastScanAt, now)}` : ''}`
-                  : autoLive
-                    ? `Otomatik canlı veri — GitHub'dan her ~15 dk'da bir güncellenir${status.lastScanAt ? ` · son güncelleme: ${timeAgo(status.lastScanAt, now)}` : ''}`
-                    : status.lastScanAt
-                      ? `Son tarama: ${timeAgo(status.lastScanAt, now)}`
-                      : undefined
-              }
+              title={scanInfo ? `${scanInfo} · aralık ${refreshMin} dk` : undefined}
             >
               {embedded ? (
                 <Database className="size-3.5 text-signal" />
               ) : (
-                <Radio className={cn('size-3.5', scanning ? 'text-warn' : connected ? 'text-signal' : 'text-ink')} />
+                <Radio className={cn('size-3.5', connected ? 'text-signal' : 'text-ink')} />
               )}
               <span className="relative flex size-1.5">
-                {!scanning && connected && (
+                {connected && (
                   <span className="radar-ping absolute inline-flex size-1.5 rounded-full text-signal" />
                 )}
                 <span
                   className={cn(
                     'relative inline-flex size-1.5 rounded-full',
-                    scanning ? 'bg-warn' : connected ? 'bg-signal' : 'bg-ink',
+                    connected ? 'bg-signal' : 'bg-ink',
                   )}
                 />
               </span>
-              {embedded
-                ? 'Gömülü veri'
-                : autoLive
-                  ? 'Otomatik canlı'
-                  : scanning
-                    ? 'Taranıyor…'
-                    : connected
-                      ? 'Canlı tarama'
-                      : 'Bağlanıyor…'}
+              {embedded ? 'Gömülü veri' : autoLive ? 'Otomatik canlı' : connected ? 'Canlı tarama' : 'Bağlanıyor…'}
             </span>
             <Button
               variant="outline"
               size="sm"
-              disabled={scanning || !connected}
+              disabled={!connected}
               onClick={() => void triggerScan()}
               className="h-8 gap-1.5 border-white/10 bg-white/[0.03] text-xs text-foreground hover:bg-white/[0.07]"
             >
-              <RefreshCw className={cn('size-3.5 text-signal', scanning && 'animate-spin')} />
-              <span className="hidden sm:inline">
-                {passiveRefresh ? 'Yenile' : scanning ? 'Taranıyor' : 'Şimdi tara'}
-              </span>
-              <span className="sm:hidden">
-                {passiveRefresh ? 'Yenile' : scanning ? '…' : 'Tara'}
-              </span>
+              <RefreshCw className="size-3.5 text-signal" />
+              <span className="hidden sm:inline">{passiveRefresh ? 'Yenile' : 'Şimdi tara'}</span>
+              <span className="sm:hidden">{passiveRefresh ? 'Yenile' : 'Tara'}</span>
             </Button>
             <Button
               variant="ghost"
               size="icon"
-              aria-label="Sunucu ayarları"
+              aria-label="Ayarlar"
               onClick={() => {
                 setApiInput(getApiBase())
+                setRefreshMinState(getRefreshMinutes())
                 setShowSettings(true)
               }}
               className="size-8 text-ink hover:bg-white/[0.06] hover:text-foreground"
@@ -264,13 +272,6 @@ export default function App() {
             </Button>
           </div>
         </div>
-
-        {/* Tarama ilerleme çizgisi */}
-        {scanning && (
-          <div className="relative h-[2px] overflow-hidden bg-white/[0.05]">
-            <div className="absolute inset-y-0 left-0 w-1/3 animate-[scan-slide_1.4s_ease-in-out_infinite] bg-gradient-to-r from-transparent via-signal to-transparent" />
-          </div>
-        )}
       </header>
 
       {/* Sunucu adresi ayarı (APK / uzak sunucu için) */}
@@ -288,7 +289,7 @@ export default function App() {
           >
             <div className="flex items-center justify-between">
               <h2 className="inline-flex items-center gap-2 text-base font-semibold">
-                <Server className="size-4 text-signal" /> Sunucu adresi
+                <Settings className="size-4 text-signal" /> Ayarlar
               </h2>
               <button
                 type="button"
@@ -309,9 +310,8 @@ export default function App() {
               ) : autoLive ? (
                 <>
                   Uygulama <strong className="text-foreground/85">otomatik canlı modda</strong>: hiçbir ayar
-                  yapmana gerek yok. Fiyatlar GitHub Actions üzerinde 15 dakikada bir taranır ve buraya
-                  yayınlanır; yeni düşüşler telefonda anlık bildirim olarak belirir. İnternet yoksa gömülü
-                  veriye düşer.
+                  yapmana gerek yok. Tarama GitHub'da otomatik yapılır ve sonuçlar buraya yayınlanır; yeni
+                  düşüşler flash bildirim olarak belirir. İnternet yoksa gömülü veriye düşer.
                 </>
               ) : (
                 <>
@@ -320,16 +320,43 @@ export default function App() {
                 </>
               )}
             </p>
-            <p className="mt-2 text-[11px] text-ink/80">
-              Gelişmiş: kendi sunucunu kullanmak istersen <code className="rounded bg-black/40 px-1">http://192.168.1.20:8787/api</code>{' '}
-              · Boş bırakırsan otomatik canlı mod kullanılır.
+
+            {/* Tarama / yenileme aralığı */}
+            <div className="mt-4 rounded-xl border border-white/[0.07] bg-black/20 p-3">
+              <p className="text-[11px] font-medium uppercase tracking-[0.14em] text-ink">Otomatik tarama aralığı</p>
+              <div className="mt-2 flex flex-wrap gap-1.5">
+                {REFRESH_OPTIONS.map((min) => (
+                  <button
+                    key={min}
+                    type="button"
+                    onClick={() => setRefreshMinState(min)}
+                    className={cn(
+                      'rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors',
+                      refreshMin === min
+                        ? 'border-signal/50 bg-signal/15 text-signal'
+                        : 'border-white/[0.08] bg-white/[0.02] text-ink hover:text-foreground',
+                    )}
+                  >
+                    {min} dk
+                  </button>
+                ))}
+              </div>
+              <p className="mt-2 text-[11px] leading-relaxed text-ink">
+                Uygulama yeni fiyatları ve düşüşleri bu aralıkla kontrol eder; en son taramanın kaç saniye
+                sürdüğü listede görünür. Sunucu tarafı 5 dakikada bir çalışır.
+              </p>
+            </div>
+
+            <p className="mt-4 text-[11px] text-ink/80">
+              Gelişmiş — kendi sunucun (isteğe bağlı): <code className="rounded bg-black/40 px-1">http://192.168.1.20:8787/api</code>{' '}
+              · boş bırakırsan otomatik canlı mod kullanılır.
             </p>
             <Input
               value={apiInput}
               onChange={(e) => setApiInput(e.target.value)}
-              placeholder="Boş = bağımsız mod"
+              placeholder="Boş = otomatik canlı mod"
               aria-label="API adresi"
-              className="mt-3 h-10 border-white/10 bg-black/30 font-mono text-xs"
+              className="mt-2 h-10 border-white/10 bg-black/30 font-mono text-xs"
             />
             <div className="mt-3 flex flex-wrap justify-end gap-2">
               <Button
@@ -337,6 +364,7 @@ export default function App() {
                 size="sm"
                 onClick={() => {
                   setApiInput(getApiBase())
+                  setRefreshMinState(getRefreshMinutes())
                   setShowSettings(false)
                 }}
               >
@@ -347,6 +375,7 @@ export default function App() {
                   variant="outline"
                   size="sm"
                   onClick={() => {
+                    setRefreshMinutes(refreshMin)
                     setApiBase('')
                     setApiInput('')
                     setShowSettings(false)
@@ -359,6 +388,7 @@ export default function App() {
               <Button
                 size="sm"
                 onClick={() => {
+                  setRefreshMinutes(refreshMin)
                   setApiBase(apiInput)
                   setShowSettings(false)
                 }}
@@ -382,14 +412,12 @@ export default function App() {
             <div className="grid gap-8 lg:grid-cols-[1.35fr_1fr] lg:items-end">
               <div>
                 <p className="inline-flex items-center gap-2 rounded-full border border-white/[0.08] bg-white/[0.03] px-3 py-1 font-mono text-[10px] uppercase tracking-[0.18em] text-ink">
-                  <span className={cn('size-1.5 rounded-full', scanning ? 'bg-warn' : 'bg-signal')} />
-                  {scanning
-                    ? `Taranıyor: ${status.progress || '…'}`
-                    : embedded
-                      ? 'Gömülü veri · anlık fiyat düşüşü radarı'
-                      : autoLive
-                        ? 'Otomatik canlı · anlık fiyat düşüşü radarı'
-                        : 'Anlık fiyat düşüşü radarı'}
+                  <span className="size-1.5 rounded-full bg-signal" />
+                  {embedded
+                    ? 'Gömülü veri · anlık fiyat düşüşü radarı'
+                    : autoLive
+                      ? 'Otomatik canlı · anlık fiyat düşüşü radarı'
+                      : 'Anlık fiyat düşüşü radarı'}
                 </p>
                 <h1 className="mt-5 break-words text-balance text-[30px] font-semibold leading-[1.06] tracking-[-0.03em] sm:text-5xl lg:text-[56px]">
                   İndirim mi, şişirme mi?
@@ -401,11 +429,29 @@ export default function App() {
                   eski fiyatını tarih tarih görür, tek tıkla tam o ürünün mağaza sayfasına gidersin.
                 </p>
                 <div className="mt-5 flex flex-wrap gap-2 text-[11px] text-ink">
-                  {status.queries.map((q) => (
-                    <span key={q} className="rounded-full border border-white/[0.07] bg-white/[0.02] px-2.5 py-1">
-                      {q}
-                    </span>
+                  {categories.slice(0, 10).map((cat) => (
+                    <button
+                      key={cat}
+                      type="button"
+                      onClick={() => setCategoryFilter(cat === categoryFilter ? 'all' : cat)}
+                      className={cn(
+                        'rounded-full border px-2.5 py-1 transition-colors',
+                        categoryFilter === cat
+                          ? 'border-signal/50 bg-signal/15 text-signal'
+                          : 'border-white/[0.07] bg-white/[0.02] hover:text-foreground',
+                      )}
+                    >
+                      {cat}
+                    </button>
                   ))}
+                  {categories.length > 10 && (
+                    <span className="rounded-full border border-white/[0.07] bg-white/[0.02] px-2.5 py-1">
+                      +{categories.length - 10} kategori
+                    </span>
+                  )}
+                  <span className="rounded-full border border-white/[0.07] bg-white/[0.02] px-2.5 py-1 text-ink/70">
+                    {status.queries.length} arama · {categories.length} kategori
+                  </span>
                 </div>
               </div>
 
@@ -447,15 +493,8 @@ export default function App() {
                 </h2>
                 <p className="mt-1 text-sm text-ink">
                   {filtered.length} fırsat · {products.length} ürün
-                  {embedded
-                    ? status.lastScanAt > 0
-                      ? ` · gömülü veri (son tarama ${timeAgo(status.lastScanAt, now)})`
-                      : ' · gömülü veri'
-                    : autoLive
-                      ? ` · otomatik canlı veri${status.lastScanAt > 0 ? ` · son güncelleme ${timeAgo(status.lastScanAt, now)}` : ''}`
-                      : ` tarandı${status.lastScanAt > 0 ? ` · son tarama ${timeAgo(status.lastScanAt, now)}` : ''}${
-                          !scanning && nextScanIn !== null ? ` · otomatik tarama ~${nextScanIn} dk sonra` : ''
-                        }`}
+                  {embedded ? ' · gömülü veri' : autoLive ? ' · otomatik canlı' : ''}
+                  {scanInfo ? ` · ${scanInfo}` : ''}
                 </p>
               </div>
               <div className="flex items-center gap-2 text-[11px] text-ink">
@@ -506,18 +545,6 @@ export default function App() {
                 <Button variant="outline" size="sm" onClick={() => void refresh()} className="gap-1.5 border-white/10 bg-transparent">
                   <RefreshCw className="size-3.5" /> Tekrar dene
                 </Button>
-              </div>
-            )}
-
-            {scanning && products.length === 0 && (
-              <div className="mb-5 flex items-center gap-3 rounded-2xl border border-signal/25 bg-signal/[0.05] p-4 text-sm">
-                <RefreshCw className="size-4 animate-spin text-signal" />
-                <div>
-                  <p className="font-medium">İlk tarama sürüyor</p>
-                  <p className="text-xs text-ink">
-                    {status.progress || 'Pazar yerleri taranıyor'} · 32 arama × ~12 sn ≈ 4-5 dk
-                  </p>
-                </div>
               </div>
             )}
 
@@ -577,6 +604,23 @@ export default function App() {
                   </div>
 
                   <div className="grid min-w-0 grid-cols-2 items-center gap-2 lg:flex lg:flex-1 lg:flex-wrap lg:justify-end">
+                    <Select value={categoryFilter} onValueChange={setCategoryFilter}>
+                      <SelectTrigger
+                        aria-label="Kategori"
+                        className="col-span-2 h-10 w-full min-w-0 border-white/[0.08] bg-black/25 text-xs focus-visible:border-signal/50 sm:h-9 lg:col-span-1 lg:w-[170px]"
+                      >
+                        <SelectValue placeholder="Kategori" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="all">Tüm kategoriler</SelectItem>
+                        {categories.map((cat) => (
+                          <SelectItem key={cat} value={cat}>
+                            {cat}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+
                     <Select value={marketFilter} onValueChange={(v) => setMarketFilter(v as MarketFilter)}>
                       <SelectTrigger
                         aria-label="Pazar yeri"
@@ -623,16 +667,29 @@ export default function App() {
                 </div>
 
                 {filtered.length > 0 ? (
-                  <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-                    {filtered.map((deal) => {
-                      const product = productMap.get(deal.productId)
-                      if (!product) return null
-                      return (
-                        <DealCard key={deal.id} deal={deal} product={product} now={now} onOpen={openProduct} />
-                      )
-                    })}
-                  </div>
-                ) : products.length === 0 && scanning ? null : (
+                  <>
+                    <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+                      {visibleDeals.map((deal) => {
+                        const product = productMap.get(deal.productId)
+                        if (!product) return null
+                        return (
+                          <DealCard key={deal.id} deal={deal} product={product} now={now} onOpen={openProduct} />
+                        )
+                      })}
+                    </div>
+                    {visibleDeals.length < filtered.length && (
+                      <div className="mt-7 flex justify-center">
+                        <Button
+                          variant="outline"
+                          onClick={() => setVisibleCount((c) => c + 48)}
+                          className="gap-1.5 border-white/10 bg-white/[0.03]"
+                        >
+                          Daha fazla göster · {filtered.length - visibleDeals.length} ürün kaldı
+                        </Button>
+                      </div>
+                    )}
+                  </>
+                ) : (
                   <div className="flex flex-col items-center justify-center rounded-3xl border border-dashed border-white/10 bg-card/50 px-6 py-16 text-center">
                     <div className="flex size-12 items-center justify-center rounded-2xl bg-white/[0.04] text-ink">
                       <Search className="size-5" />
@@ -664,7 +721,7 @@ export default function App() {
                   index="01"
                   icon={<Radar className="size-5" />}
                   title="Gerçekten tara"
-                  text="Tarama motoru 4 pazar yerinde 8 ürün grubunu arar; ürün adı, güncel fiyat, görsel ve ürünün kendi sayfa bağlantısını toplar. Her 15 dakikada bir otomatik, istersen 'Şimdi tara' ile elle çalışır."
+                  text="Tarama motoru 4 pazar yerinde 35 arama (10+ kategori) yapar; ürün adı, güncel fiyat, görsel ve ürünün kendi sayfa bağlantısını toplar. Kategori listesi sınırsızdır: sunucuya yeni arama eklemek yeni kategori ekler. Tarama birkaç saniye sürer; sıklığı Ayarlar'dan seçilir."
                 />
                 <HowCard
                   index="02"
@@ -707,7 +764,7 @@ export default function App() {
             <div className="mx-auto flex w-full max-w-6xl flex-col gap-3 px-4 py-8 text-xs text-ink sm:flex-row sm:items-center sm:justify-between sm:px-6">
               <p className="inline-flex items-center gap-2">
                 <Radar className="size-4 text-signal" />
-                <span className="font-medium text-foreground/80">Fırsat Radarı</span> · canlı tarama
+                <span className="font-medium text-foreground/80">Fırsat Radarı</span> · otomatik canlı veri
               </p>
               <p className="max-w-xl leading-relaxed">
                 Ürün adları, fiyatlar, görseller ve bağlantılar Trendyol, Hepsiburada, Amazon TR ve N11 arama

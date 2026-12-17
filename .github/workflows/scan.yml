@@ -5,7 +5,8 @@ name: Scan & Publish
 
 on:
   schedule:
-    - cron: '*/15 * * * *'
+    # 5 dakikada bir tarama (hızlı motor: 35 arama × 4 pazar yeri ≈ 10-15 sn)
+    - cron: '*/5 * * * *'
   workflow_dispatch:
 
 permissions:
@@ -49,7 +50,7 @@ jobs:
       - name: Pazar yerlerini tara
         run: node server/scan-once.mjs
         env:
-          SCAN_CONCURRENCY: '6'
+          PRODUCTS_PER_QUERY: '3'
 
       - name: Veriyi dışa aktar (state.json + live.json)
         run: node scripts/export-mobile-data.mjs

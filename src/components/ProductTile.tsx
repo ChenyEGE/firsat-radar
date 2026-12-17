@@ -2,16 +2,31 @@ import { useState } from 'react'
 import {
   Armchair,
   Baby,
+  Backpack,
+  BatteryCharging,
+  BedDouble,
+  Bike,
   Blocks,
+  BookOpen,
   Bot,
   Coffee,
   CookingPot,
   CupSoda,
   Droplets,
+  Dumbbell,
   Footprints,
   Headphones,
+  Lamp,
+  Laptop,
+  Package,
+  Puzzle,
   Shirt,
+  Smartphone,
+  Speaker,
   Sparkles,
+  SprayCan,
+  Tent,
+  Tv,
   Watch,
   Wind,
   Wine,
@@ -20,7 +35,7 @@ import {
 import type { Product } from '@/data/types'
 import { cn } from '@/lib/utils'
 
-const ICONS: Record<Product['icon'], LucideIcon> = {
+const ICONS: Record<string, LucideIcon> = {
   coffee: Coffee,
   headphones: Headphones,
   vacuum: Wind,
@@ -28,6 +43,7 @@ const ICONS: Record<Product['icon'], LucideIcon> = {
   shoe: Footprints,
   dropper: Droplets,
   toy: Blocks,
+  blocks: Blocks,
   pan: CookingPot,
   shirt: Shirt,
   earbuds: Headphones,
@@ -37,6 +53,22 @@ const ICONS: Record<Product['icon'], LucideIcon> = {
   watch: Watch,
   glass: Wine,
   jacket: Armchair,
+  smartphone: Smartphone,
+  laptop: Laptop,
+  tv: Tv,
+  speaker: Speaker,
+  battery: BatteryCharging,
+  cup: Coffee,
+  bed: BedDouble,
+  lamp: Lamp,
+  backpack: Backpack,
+  bike: Bike,
+  tent: Tent,
+  dumbbell: Dumbbell,
+  spray: SprayCan,
+  puzzle: Puzzle,
+  book: BookOpen,
+  package: Package,
 }
 
 interface ProductTileProps {
@@ -55,8 +87,10 @@ interface ProductTileProps {
  */
 export function ProductTile({ product, className, iconClassName, imageClassName, children }: ProductTileProps) {
   const [broken, setBroken] = useState(false)
-  const Icon = ICONS[product.icon]
+  const Icon = ICONS[product.icon] ?? Package
   const showImage = Boolean(product.image) && !broken
+
+
 
   return (
     <div

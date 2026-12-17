@@ -1,31 +1,9 @@
 export type Verdict = 'real' | 'suspicious' | 'unverified'
 export type MarketplaceId = 'trendyol' | 'hepsiburada' | 'amazon' | 'n11'
-export type CategoryId =
-  | 'elektronik'
-  | 'ev'
-  | 'moda'
-  | 'kozmetik'
-  | 'bebek'
-  | 'spor'
-  | 'oyuncak'
-
-export type IconKey =
-  | 'coffee'
-  | 'headphones'
-  | 'vacuum'
-  | 'blender'
-  | 'shoe'
-  | 'dropper'
-  | 'toy'
-  | 'pan'
-  | 'shirt'
-  | 'earbuds'
-  | 'baby'
-  | 'hair'
-  | 'robot'
-  | 'watch'
-  | 'glass'
-  | 'jacket'
+/** Kategori listesi sınırsızdır: sunucu kategori etiketini serbest metin olarak üretir */
+export type CategoryId = string
+/** İkon anahtarı serbesttir; bilinmeyen ikonlar için yedek ikon kullanılır */
+export type IconKey = string
 
 export interface PricePoint {
   t: number
@@ -142,14 +120,19 @@ export const MARKETPLACES: Record<MarketplaceId, Marketplace> = {
   n11: { id: 'n11', name: 'N11', short: 'N11', color: '#d06bff', bg: 'rgba(208,107,255,0.14)', domain: 'n11.com' },
 }
 
-export const CATEGORIES: Record<CategoryId, Category> = {
-  elektronik: { id: 'elektronik', name: 'Elektronik' },
-  ev: { id: 'ev', name: 'Ev & Yaşam' },
-  moda: { id: 'moda', name: 'Moda' },
-  kozmetik: { id: 'kozmetik', name: 'Kozmetik' },
-  bebek: { id: 'bebek', name: 'Bebek' },
-  spor: { id: 'spor', name: 'Spor' },
-  oyuncak: { id: 'oyuncak', name: 'Oyuncak' },
+/** Eski kayıtlardaki kısa kategori kimliklerini görünen ada çevirir; yeni etiketler olduğu gibi döner */
+const LEGACY_CATEGORY_LABELS: Record<string, string> = {
+  elektronik: 'Elektronik',
+  ev: 'Ev & Yaşam',
+  moda: 'Moda',
+  kozmetik: 'Kozmetik',
+  bebek: 'Bebek',
+  spor: 'Spor',
+  oyuncak: 'Oyuncak',
+}
+
+export function categoryLabel(category: string): string {
+  return LEGACY_CATEGORY_LABELS[category] || category
 }
 
 export function productToDeal(product: Product): Deal {

@@ -23,9 +23,9 @@ import {
   CheckCircle2,
 } from 'lucide-react'
 import {
-  CATEGORIES,
   MARKETPLACES,
   VERDICT_META,
+  categoryLabel,
   formatDate,
   formatDateTime,
   formatTL,
@@ -75,7 +75,7 @@ export function ProductDetail({ product, onBack }: ProductDetailProps) {
     }
   }
   const market = MARKETPLACES[product.marketplace]
-  const category = CATEGORIES[product.category]
+  const category = { name: categoryLabel(product.category) }
   const isReal = product.verdict === 'real'
   const isUnverified = product.verdict === 'unverified'
   const verdictMeta = VERDICT_META[product.verdict]

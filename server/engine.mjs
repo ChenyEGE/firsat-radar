@@ -9,6 +9,7 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { chromium } from 'playwright-core'
 import { comparePrices } from './price-compare.mjs'
+import { extractHepsiburadaHtml, extractN11Html, extractAmazonHtml } from './fast-extract.mjs'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 export const DATA_DIR = path.join(__dirname, 'data')
@@ -19,16 +20,80 @@ const DAY = 86_400_000
 
 export const MARKETPLACES = ['trendyol', 'hepsiburada', 'amazon', 'n11']
 
-/** Aranacak ürün grupları — her biri kategori/ikon/renk ile eşleşir */
+/**
+ * Aranacak ürün grupları — kategori listesi sınırsızdır: buraya yeni bir satır
+ * eklemek yeni bir kategori/arama ekler (kategori etiketi doğrudan gösterilir).
+ */
+const ELECTRONIK = 'Elektronik'
+const EV = 'Ev & Yaşam'
+const MODA = 'Moda'
+const SPOR = 'Spor'
+const KOZMETIK = 'Kozmetik'
+const BEBEK = 'Bebek'
+const OYUNCAK = 'Oyuncak'
+const SUPERMARKET = 'Süpermarket'
+const EVCIL = 'Evcil Hayvan'
+const KITAP = 'Kitap & Hobi'
+
+const Q = (q, category, icon, tone) => ({ q, category, icon, tone })
+
+/** Eski kısa kategori kimliklerini görünen etikete çevir (geriye dönük uyumluluk) */
+const CATEGORY_LABELS = {
+  elektronik: 'Elektronik',
+  ev: 'Ev & Yaşam',
+  moda: 'Moda',
+  kozmetik: 'Kozmetik',
+  bebek: 'Bebek',
+  spor: 'Spor',
+  oyuncak: 'Oyuncak',
+}
+
 export const QUERIES = [
-  { q: 'kahve makinesi', category: 'ev', icon: 'coffee', tone: ['#2b2218', '#5c4326'] },
-  { q: 'kablosuz kulaklık', category: 'elektronik', icon: 'headphones', tone: ['#16202e', '#2a3f5e'] },
-  { q: 'robot süpürge', category: 'ev', icon: 'robot', tone: ['#141b22', '#274355'] },
-  { q: 'erkek mont', category: 'moda', icon: 'jacket', tone: ['#1c1c22', '#3c3c52'] },
-  { q: 'koşu ayakkabısı', category: 'spor', icon: 'shoe', tone: ['#12241c', '#1f5c44'] },
-  { q: 'bebek bezi', category: 'bebek', icon: 'baby', tone: ['#1a232e', '#33566e'] },
-  { q: 'yüz serumu', category: 'kozmetik', icon: 'dropper', tone: ['#1b2224', '#3b5a5e'] },
-  { q: 'lego', category: 'oyuncak', icon: 'toy', tone: ['#2a2410', '#6e5a1d'] },
+  // Elektronik
+  Q('cep telefonu', ELECTRONIK, 'smartphone', ['#141a2b', '#2b3a6b']),
+  Q('dizüstü bilgisayar', ELECTRONIK, 'laptop', ['#161c24', '#2e4054']),
+  Q('akıllı saat', ELECTRONIK, 'watch', ['#101f1a', '#1d5a45']),
+  Q('kablosuz kulaklık', ELECTRONIK, 'headphones', ['#16202e', '#2a3f5e']),
+  Q('televizyon', ELECTRONIK, 'tv', ['#17171f', '#35355a']),
+  Q('bluetooth hoparlör', ELECTRONIK, 'speaker', ['#241a2b', '#50326b']),
+  Q('powerbank', ELECTRONIK, 'battery', ['#1b2318', '#3d5a2c']),
+  // Ev & Yaşam
+  Q('kahve makinesi', EV, 'coffee', ['#2b2218', '#5c4326']),
+  Q('robot süpürge', EV, 'robot', ['#141b22', '#274355']),
+  Q('çay makinesi', EV, 'cup', ['#2e1515', '#6b2a2a']),
+  Q('airfryer', EV, 'pan', ['#261414', '#5a2b2b']),
+  Q('tencere seti', EV, 'pan', ['#1c2426', '#3a5257']),
+  Q('nevresim takımı', EV, 'bed', ['#1d2230', '#3b4a74']),
+  Q('masa lambası', EV, 'lamp', ['#2b2412', '#6a5a22']),
+  // Moda
+  Q('erkek mont', MODA, 'jacket', ['#1c1c22', '#3c3c52']),
+  Q('kadın kaban', MODA, 'shirt', ['#2a1c20', '#5e3a46']),
+  Q('erkek gömlek', MODA, 'shirt', ['#16202b', '#2c4a66']),
+  Q('kadın elbise', MODA, 'shirt', ['#2a1826', '#63355a']),
+  Q('sırt çantası', MODA, 'backpack', ['#1f1c14', '#4a4126']),
+  // Spor
+  Q('koşu ayakkabısı', SPOR, 'shoe', ['#12241c', '#1f5c44']),
+  Q('bisiklet', SPOR, 'bike', ['#1a1e24', '#33485c']),
+  Q('kamp çadırı', SPOR, 'tent', ['#14221a', '#2a5a3a']),
+  Q('dambıl', SPOR, 'dumbbell', ['#1c1c1e', '#40404a']),
+  // Kozmetik
+  Q('yüz serumu', KOZMETIK, 'dropper', ['#1b2224', '#3b5a5e']),
+  Q('parfüm', KOZMETIK, 'spray', ['#241a2a', '#55356b']),
+  Q('ruj', KOZMETIK, 'sparkles', ['#2b1520', '#6b2e4a']),
+  Q('güneş kremi', KOZMETIK, 'droplets', ['#1d2326', '#3f5a66']),
+  // Bebek
+  Q('bebek bezi', BEBEK, 'baby', ['#1a232e', '#33566e']),
+  Q('bebek arabası', BEBEK, 'baby', ['#20222c', '#464a66']),
+  // Oyuncak
+  Q('lego', OYUNCAK, 'blocks', ['#2a2410', '#6e5a1d']),
+  Q('puzzle', OYUNCAK, 'puzzle', ['#1b2430', '#355073']),
+  // Süpermarket
+  Q('deterjan', SUPERMARKET, 'spray', ['#16242a', '#2e5a66']),
+  Q('protein tozu', SUPERMARKET, 'cup', ['#1f1a14', '#4a3a22']),
+  // Evcil Hayvan
+  Q('kedi maması', EVCIL, 'package', ['#211c14', '#4c3f24']),
+  // Kitap & Hobi
+  Q('kitap', KITAP, 'book', ['#1b1f2a', '#36466b']),
 ]
 
 const USER_AGENT =
@@ -207,7 +272,7 @@ export function deriveProduct(p) {
     id: p.id,
     name: p.name,
     brand: p.brand,
-    category: p.category,
+    category: CATEGORY_LABELS[p.category] || p.category,
     marketplace: p.marketplace,
     icon: p.icon,
     tone: p.tone,
@@ -300,126 +365,6 @@ async function extractTrendyol(page) {
   })
 }
 
-async function extractHepsiburada(page) {
-  return page.evaluate(() => {
-    const out = []
-    for (const a of document.querySelectorAll('a[href*="-p-"]')) {
-      const img = a.querySelector('img')
-      if (!img) continue
-      const href = a.getAttribute('href') || ''
-      const pm = href.match(/-p-([A-Za-z0-9]+)/)
-      if (!pm) continue
-      let card = a
-      for (let i = 0; i < 7 && card; i++) {
-        if (card.querySelector('[data-test-id^="final-price"]') || /TL/.test(card.innerText || '')) break
-        card = card.parentElement
-      }
-      if (!card) continue
-      const priceEl = card.querySelector('[data-test-id^="final-price"]')
-      const price = priceEl?.textContent?.trim() || ''
-      const nameEl = card.querySelector('[data-test-id^="title"]')
-      const name = (nameEl?.textContent || img.alt || '').replace(/\s+/g, ' ').trim()
-      if (!name || !price) continue
-      const oldEl = card.querySelector('[data-test-id^="price-increase"], .price-increase')
-      out.push({
-        extId: pm[1],
-        name,
-        brand: '',
-        price,
-        oldPrice: oldEl?.textContent?.trim() || '',
-        image: (img.currentSrc || img.src || img.getAttribute('data-src') || '').replace('/s/777/90-90/', '/s/777/500-500/').replace('/s/777/222-222/', '/s/777/500-500/'),
-        url: new URL(href, 'https://www.hepsiburada.com').href,
-      })
-    }
-    return out
-  })
-}
-
-async function extractAmazon(page) {
-  return page.evaluate(() => {
-    const out = []
-    for (const card of document.querySelectorAll('[data-component-type="s-search-result"]')) {
-      const asin = card.getAttribute('data-asin')
-      if (!asin) continue
-      // Moda ürünlerinde h2 yalnızca markayı içerir; tam başlık title-recipe veya görsel alt'ındadır
-      const recipe = card.querySelector('[data-cy="title-recipe"]')?.innerText || ''
-      const titleEl = card.querySelector('h2')?.innerText || ''
-      const alt = card.querySelector('img.s-image')?.alt || ''
-      let name = (recipe || titleEl || alt).replace(/\s+/g, ' ').trim()
-      if (alt.length > name.length && !recipe) name = alt
-      if (recipe && alt.length > recipe.length && alt.toLowerCase().includes(recipe.toLowerCase().slice(0, 12))) name = alt
-      const price = card.querySelector('.a-price .a-offscreen')?.textContent?.trim() || ''
-      const oldPrice = card.querySelector('.a-price.a-text-price .a-offscreen')?.textContent?.trim() || ''
-      const img = card.querySelector('img.s-image')?.src || ''
-      if (!name || !price || !img) continue
-      out.push({
-        extId: asin,
-        name,
-        brand: '',
-        price,
-        oldPrice,
-        image: img,
-        url: `https://www.amazon.com.tr/dp/${asin}`,
-      })
-    }
-    return out
-  })
-}
-
-async function extractN11(page) {
-  return page.evaluate(() => {
-    const out = []
-    const seen = new Set()
-    for (const a of document.querySelectorAll('a[href*="/urun/"]')) {
-      const href = a.getAttribute('href') || ''
-      const hrefAbs = href.startsWith('http') ? href : new URL(href, 'https://www.n11.com').href
-      const m = hrefAbs.match(/-(\d+)(?:$|\?)/)
-      if (!m) continue
-      // Ana ürün kartı: içinde listing-items-image bulunan en yakın kapsayıcı
-      let card = a
-      let img = null
-      for (let i = 0; i < 6 && card; i++) {
-        img = card.querySelector('img.listing-items-image:not(.swiper-lazy)') || null
-        if (img) break
-        card = card.parentElement
-      }
-      if (!img) continue
-      if (seen.has(m[1])) continue
-      seen.add(m[1])
-      const text = (card.innerText || a.innerText || '').replace(/\s+/g, ' ').trim()
-      const priceMatch = text.match(/([\d]{1,3}(?:\.[\d]{3})*(?:,\d{2})?|\d+(?:,\d{2})?)\s*TL/)
-      // Başlık: fiyattan hemen önce gelen metin (alt bilgisi güvenilmez)
-      const idx = text.search(/([\d]{1,3}(?:\.[\d]{3})*(?:,\d{2})?|\d+(?:,\d{2})?)\s*TL/)
-      let name = idx > 0 ? text.slice(0, idx) : text.slice(0, 140)
-      name = name
-        .replace(/ÜCRETSİZ KARGO|Kargo Bedava|SEPETTE.*$/gi, '')
-        .replace(/^\s*( sponsorlu|reklam)\s*/i, '')
-        .replace(/\s*\(\d+\)\s*$/, '')
-        .replace(/\s+/g, ' ')
-        .trim()
-      if (!name || !priceMatch) continue
-      // Birden fazla satıcı linki aynı karta işaret edebilir; ilk (en iyi) fiyatı koru
-      if (out.some((o) => o.extId === m[1])) continue
-      out.push({
-        extId: m[1],
-        name,
-        brand: '',
-        price: priceMatch[0],
-        oldPrice: '',
-        image: img.getAttribute('data-src') || img.currentSrc || img.src || '',
-        url: hrefAbs.split('?')[0],
-      })
-    }
-    return out
-  })
-}
-
-const EXTRACTORS = {
-  trendyol: extractTrendyol,
-  hepsiburada: extractHepsiburada,
-  amazon: extractAmazon,
-  n11: extractN11,
-}
 
 const SEARCH_URL = {
   trendyol: (q) => `https://www.trendyol.com/sr?q=${encodeURIComponent(q)}`,
@@ -451,6 +396,11 @@ function upsertProduct(state, market, query, item, now, onEvent) {
     existing.image = item.image || existing.image
     existing.url = item.url || existing.url
     existing.name = cleanName(item.name) || existing.name
+    // Eski kayıtlardaki kategori/ikon/renk bilgisini yeni şemaya taşı
+    if (query.category) existing.category = query.category
+    if (query.icon) existing.icon = query.icon
+    if (query.tone) existing.tone = query.tone
+    if (query.q) existing.query = query.q
     if (item.oldPrice) existing.claimedOldPrice = parsePrice(item.oldPrice) || existing.claimedOldPrice
     if (Math.abs(price - prev) >= 0.005) {
       const lastPoint = existing.history[existing.history.length - 1]
@@ -516,13 +466,45 @@ function upsertProduct(state, market, query, item, now, onEvent) {
  * @param {(evt: object) => void} onEvent  yeni fiyat düşüşü olduğunda çağrılır
  * @param {(msg: string) => void} onProgress ilerleme metni
  */
-/** Tarama eşzamanlılığı: aynı anda kaç sayfa taranacak */
-const SCAN_CONCURRENCY = Number(process.env.SCAN_CONCURRENCY || 8)
-/** Aynı pazar yerine aynı anda gönderilecek en fazla istek (bot korumasına yakalanmamak için) */
-const MARKET_CONCURRENCY = Number(process.env.MARKET_CONCURRENCY || 2)
-/** Pazar yeri bazlı özel eşzamanlılık: Amazon agresif 503 döndüğü için tek tek */
-const MARKET_CONCURRENCY_MAP = { amazon: 1 }
+/**
+ * Pazar yeri başına eşzamanlı istek sayısı. Bench sonuçları (35 sorgu):
+ * hepsiburada 12 → ~8 sn, trendyol 12 → ~5 sn, n11 12 → ~5 sn, amazon 8 → ~10 sn.
+ */
+const MARKET_CONCURRENCY_MAP = {
+  trendyol: Number(process.env.TRENDYOL_CONCURRENCY || 10),
+  hepsiburada: Number(process.env.HEPSIBURADA_CONCURRENCY || 16),
+  n11: Number(process.env.N11_CONCURRENCY || 16),
+  amazon: Number(process.env.AMAZON_CONCURRENCY || 10),
+}
+/** Bir arama sonucundan alınacak en fazla ürün */
+const PRODUCTS_PER_QUERY = Number(process.env.PRODUCTS_PER_QUERY || 3)
 
+/** Tarayıcı isteği için tam tarayıcı benzeri başlıklar (Hepsiburada/N11/Amazon HTTP isteğini kabul eder) */
+const HTTP_HEADERS = {
+  Accept: 'text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,*/*;q=0.8',
+  'Accept-Language': 'tr-TR,tr;q=0.9,en;q=0.8',
+  'sec-ch-ua': '"Chromium";v="124", "Google Chrome";v="124", "Not-A.Brand";v="99"',
+  'sec-ch-ua-mobile': '?0',
+  'sec-ch-ua-platform': '"Windows"',
+  'sec-fetch-dest': 'document',
+  'sec-fetch-mode': 'navigate',
+  'sec-fetch-site': 'none',
+  'sec-fetch-user': '?1',
+  'upgrade-insecure-requests': '1',
+}
+
+const HTML_EXTRACTORS = {
+  hepsiburada: extractHepsiburadaHtml,
+  n11: extractN11Html,
+  amazon: extractAmazonHtml,
+}
+
+/**
+ * Hızlı tam tarama: her pazar yeri kendi eşzamanlılık sınırıyla paralel çalışır.
+ * - Trendyol: sayfa (JS kapalı) + DOM'dan çıkarım (istek API'si 403 veriyor)
+ * - Hepsiburada / N11 / Amazon: HTTP isteği + ham HTML ayrıştırma (render yok)
+ * Bench: 35 sorgu × 4 pazar yeri ≈ 8–12 sn.
+ */
 export async function scanAll(onEvent, onProgress, options = {}) {
   const state = loadState()
   const startedAt = Date.now()
@@ -533,25 +515,21 @@ export async function scanAll(onEvent, onProgress, options = {}) {
   let failed = 0
   const errors = []
 
-  // Görev listesi: her (pazar, sorgu) çifti bir iş
-  const tasks = []
-  for (const query of queries) {
-    for (const market of markets) tasks.push({ query, market })
-  }
-
-  // Pazar yeri başına eşzamanlılık kapısı (baton passing)
-  const slots = new Map(markets.map((m) => [m, { active: 0, queue: [] }]))
-  const withMarketSlot = async (market, fn) => {
-    const limit = MARKET_CONCURRENCY_MAP[market] ?? MARKET_CONCURRENCY
-    const s = slots.get(market)
-    if (s.active >= limit) await new Promise((resolve) => s.queue.push(resolve))
-    s.active++
-    try {
-      return await fn()
-    } finally {
-      s.active--
-      if (s.queue.length) s.queue.shift()()
+  const acceptItems = (market, query, items) => {
+    const seen = new Set()
+    let accepted = 0
+    const now = Date.now()
+    for (const item of items) {
+      if (seen.has(item.extId)) continue
+      seen.add(item.extId)
+      if (!item.name || item.name.length < 12) continue
+      if (upsertProduct(state, market, query, item, now, onEvent)) {
+        accepted++
+        found++
+      }
+      if (accepted >= PRODUCTS_PER_QUERY) break
     }
+    return accepted
   }
 
   const browser = await chromium.launch({ executablePath: findChrome(), headless: true })
@@ -562,80 +540,74 @@ export async function scanAll(onEvent, onProgress, options = {}) {
       viewport: { width: 1366, height: 900 },
       extraHTTPHeaders: { 'Accept-Language': 'tr-TR,tr;q=0.9' },
     })
-    // font/css indirme; görseller Trendyol'da lazy-load ile atanıyor, bu yüzden görsel istekleri serbest
+    // Trendyol sayfaları için script/görsel/css/font indirme (SSR HTML yeterli)
     await context.route('**/*', (route) => {
       const type = route.request().resourceType()
-      if (type === 'font' || type === 'media' || type === 'stylesheet') return route.abort()
+      if (type === 'script' || type === 'image' || type === 'font' || type === 'media' || type === 'stylesheet') {
+        return route.abort()
+      }
       return route.continue()
     })
 
-    const scanOne = async (page, market, query, attempt) => {
-      const res = await page.goto(SEARCH_URL[market](query.q), { waitUntil: 'domcontentloaded', timeout: 22_000 })
-      if (!res || res.status() >= 400) throw new Error(`HTTP ${res?.status()}`)
-      // Ürün kartlarının gelmesini bekle (sabit bekleme yerine akıllı bekleme)
-      await page
-        .waitForSelector('a[href*="-p-"], a[href*="/urun/"], [data-component-type="s-search-result"]', { timeout: 5000 })
-        .catch(() => {})
-      await page.waitForTimeout(attempt === 1 ? 400 : 900)
-      await page.mouse.wheel(0, 700).catch(() => {})
-      await page.waitForTimeout(250)
-      const items = await EXTRACTORS[market](page)
-      const seen = new Set()
-      let accepted = 0
-      const now = Date.now()
-      for (const item of items) {
-        if (seen.has(item.extId)) continue
-        seen.add(item.extId)
-        if (!item.name || item.name.length < 12) continue
-        if (upsertProduct(state, market, query, item, now, onEvent)) {
-          accepted++
-          found++
+    const runMarket = async (market) => {
+      const limit = MARKET_CONCURRENCY_MAP[market] ?? 10
+      let cursor = 0
+      const worker = async () => {
+        let page = null
+        if (market === 'trendyol') {
+          page = await context.newPage()
+          page.setDefaultTimeout(15_000)
         }
-        if (accepted >= 4) break
-      }
-      return accepted
-    }
-
-    let cursor = 0
-    const worker = async () => {
-      const page = await context.newPage()
-      page.setDefaultTimeout(22_000)
-      try {
-        while (cursor < tasks.length) {
-          const { query, market } = tasks[cursor++]
-          scanned++
-          onProgress?.(`${market} · ${query.q}`)
-          try {
-            let accepted = 0
-            let lastErr = null
-            // 2 deneme: navigasyon kesintisi / geçici 503 gibi hatalarda tekrar dene
-            for (let attempt = 1; attempt <= 2; attempt++) {
-              try {
-                accepted = await withMarketSlot(market, () => scanOne(page, market, query, attempt))
-                lastErr = null
-                break
-              } catch (err) {
-                lastErr = err
-                if (attempt < 2) await page.waitForTimeout(500).catch(() => {})
+        try {
+          while (cursor < queries.length) {
+            const query = queries[cursor++]
+            scanned++
+            onProgress?.(`${market} · ${query.q}`)
+            try {
+              let items = null
+              let lastErr = null
+              for (let attempt = 1; attempt <= 2; attempt++) {
+                try {
+                  if (market === 'trendyol') {
+                    const res = await page.goto(SEARCH_URL.trendyol(query.q), { waitUntil: 'domcontentloaded', timeout: 15_000 })
+                    if (!res || res.status() >= 400) throw new Error(`HTTP ${res?.status()}`)
+                    items = await extractTrendyol(page)
+                  } else {
+                    const res = await context.request.get(SEARCH_URL[market](query.q), {
+                      headers: HTTP_HEADERS,
+                      timeout: 12_000,
+                      failOnStatusCode: false,
+                    })
+                    if (res.status() >= 400) throw new Error(`HTTP ${res.status()}`)
+                    items = HTML_EXTRACTORS[market](await res.text())
+                  }
+                  lastErr = null
+                  break
+                } catch (err) {
+                  lastErr = err
+                  if (attempt < 2) await new Promise((r) => setTimeout(r, 150))
+                }
               }
-            }
-            if (lastErr) throw lastErr
-            if (accepted === 0) {
+              if (lastErr) throw lastErr
+              const accepted = acceptItems(market, query, items || [])
+              if (accepted === 0) {
+                failed++
+                errors.push(`${market}/${query.q}: sonuç yok`)
+              }
+            } catch (err) {
               failed++
-              errors.push(`${market}/${query.q}: sonuç yok`)
+              const msg = `${market}/${query.q}: ${String(err?.message || err).slice(0, 120)}`
+              errors.push(msg)
             }
-          } catch (err) {
-            failed++
-            const msg = `${market}/${query.q}: ${String(err?.message || err).slice(0, 120)}`
-            errors.push(msg)
           }
+        } finally {
+          if (page) await page.close().catch(() => {})
         }
-      } finally {
-        await page.close().catch(() => {})
       }
+      await Promise.all(Array.from({ length: Math.min(limit, queries.length) }, () => worker()))
     }
 
-    await Promise.all(Array.from({ length: Math.min(SCAN_CONCURRENCY, tasks.length) }, () => worker()))
+    await Promise.all(markets.map((m) => runMarket(m)))
   } finally {
     await browser.close().catch(() => {})
   }
