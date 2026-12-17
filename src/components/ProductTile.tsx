@@ -94,12 +94,20 @@ export function ProductTile({ product, className, iconClassName, imageClassName,
 
   return (
     <div
-      className={cn('relative isolate flex items-center justify-center overflow-hidden', className)}
-      style={{
-        background: showImage
-          ? 'radial-gradient(ellipse at 50% 35%, #ffffff 0%, #eef0f2 55%, #dfe3e8 100%)'
-          : `linear-gradient(140deg, ${product.tone[0]} 0%, ${product.tone[1]} 100%)`,
-      }}
+      className={cn(
+        'relative isolate flex items-center justify-center overflow-hidden',
+        showImage ? 'tile-soft' : 'tile-fallback',
+        className,
+      )}
+      style={
+        {
+          '--tone-0': product.tone[0],
+          '--tone-1': product.tone[1],
+          ...(showImage
+            ? {}
+            : { background: `linear-gradient(140deg, ${product.tone[0]} 0%, ${product.tone[1]} 100%)` }),
+        } as React.CSSProperties
+      }
     >
       {showImage ? (
         <img

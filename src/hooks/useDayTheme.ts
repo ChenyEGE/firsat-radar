@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { getPrefs, type ThemeKey, type ThemeMode } from '@/data/prefs'
+import { syncSystemBars } from '@/data/notify'
 
 export interface DayInfo {
   key: ThemeKey
@@ -52,14 +53,30 @@ export function useDayTheme() {
   const hour = now.getHours()
   const dayInfo = dayInfoForHour(hour)
   const theme: ThemeKey = validForced || resolveTheme(themeMode, hour)
-  const isDark = theme === 'evening' || theme === 'night'
+  const isDark = theme === 'night'
 
   useEffect(() => {
     const root = document.documentElement
     root.dataset.theme = theme
     root.classList.toggle('dark', isDark)
     const meta = document.querySelector('meta[name="theme-color"]')
-    if (meta) meta.setAttribute('content', theme === 'night' ? '#050811' : theme === 'evening' ? '#130e26' : theme === 'morning' ? '#fff3ea' : theme === 'day' ? '#eef6ff' : '#fff4df')
+    const skyTop: Record<ThemeKey, string> = {
+      morning: '#ff9d6c',
+      day: '#7fbdf8',
+      afternoon: '#ffb765',
+      evening: '#6a5ae0',
+      night: '#070a1e',
+    }
+    if (meta) meta.setAttribute('content', skyTop[theme])
+    // Android: durum çubuğu gökyüzünün üst rengi, gezinme çubuğu sayfa zemini
+    const bg: Record<ThemeKey, string> = {
+      morning: '#FDF4EE',
+      day: '#F3F4F7',
+      afternoon: '#FBF5EC',
+      evening: '#F8F2F9',
+      night: '#0B0D1B',
+    }
+    syncSystemBars(skyTop[theme], bg[theme], !isDark, !isDark)
   }, [theme, isDark])
 
   return { now, dayInfo, theme, themeMode, isDark }

@@ -13,6 +13,10 @@ export interface NotifyConfig {
   onlyReal: boolean
   /** Bildirim için en az TL düşüş */
   minDrop: number
+  /** Özel "Fırsat" bildirim sesi çalsın mı */
+  sound: boolean
+  /** Ada (Dynamic Island) tarzı kompakt anlık düşüş bildirimi */
+  island: boolean
 }
 
 export interface Prefs {
@@ -45,11 +49,31 @@ export function setGridCols(v: GridCols) {
 }
 export const DEFAULT_NAME = 'Ceyhan'
 
+/** Kaydedilen (kalp) ürün kimlikleri */
+export function getFavs(): string[] {
+  try {
+    const raw = JSON.parse(localStorage.getItem('firsat.favs') || '[]')
+    return Array.isArray(raw) ? raw.filter((x) => typeof x === 'string') : []
+  } catch {
+    return []
+  }
+}
+export function saveFavs(ids: string[]) {
+  try {
+    localStorage.setItem('firsat.favs', JSON.stringify(ids.slice(0, 200)))
+  } catch {
+    /* ignore */
+  }
+  window.dispatchEvent(new CustomEvent('firsat:favchange'))
+}
+
 export const DEFAULT_NOTIFY: NotifyConfig = {
   enabled: true,
   minDiscount: 15,
   onlyReal: true,
   minDrop: 0,
+  sound: true,
+  island: true,
 }
 
 const DEFAULTS: Prefs = {
@@ -77,6 +101,8 @@ function readRaw(): Prefs {
         minDiscount: clampNum(n.minDiscount, 0, 90, DEFAULTS.notify.minDiscount),
         onlyReal: n.onlyReal ?? DEFAULTS.notify.onlyReal,
         minDrop: clampNum(n.minDrop, 0, 10000, DEFAULTS.notify.minDrop),
+        sound: n.sound ?? DEFAULTS.notify.sound,
+        island: n.island ?? DEFAULTS.notify.island,
       },
     }
   } catch {

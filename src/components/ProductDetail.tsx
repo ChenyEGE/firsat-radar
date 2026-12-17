@@ -6,9 +6,7 @@ import {
   Bell,
   BellRing,
   ChartLine,
-  CircleAlert,
   Clock,
-  ExternalLink,
   History,
   Info,
   ShieldAlert,
@@ -29,13 +27,15 @@ import { getMode } from '@/data/api'
 import { PriceHistoryChart } from '@/components/PriceHistoryChart'
 import { CompareCard } from '@/components/CompareCard'
 import { ProductTile } from '@/components/ProductTile'
-import { Button } from '@/components/ui/button'
+import { FavButton } from '@/components/DealCard'
 import { cn } from '@/lib/utils'
 
 interface ProductDetailProps {
   product: Product
   onBack: () => void
   theme?: string
+  saved?: boolean
+  onToggleSave?: (productId: string) => void
 }
 
 const RANGES = [
@@ -44,7 +44,13 @@ const RANGES = [
   { days: 180 as const, label: '180 gün' },
 ]
 
-export function ProductDetail({ product, onBack, theme }: ProductDetailProps) {
+const VERDICT_COLOR = {
+  real: 'var(--signal)',
+  suspicious: 'var(--warn)',
+  unverified: 'var(--info)',
+} as const
+
+export function ProductDetail({ product, onBack, theme, saved, onToggleSave }: ProductDetailProps) {
   const [range, setRange] = useState<30 | 90 | 180>(90)
   const [alarmOn, setAlarmOn] = useState(false)
   const [comparing, setComparing] = useState(false)
@@ -69,16 +75,14 @@ export function ProductDetail({ product, onBack, theme }: ProductDetailProps) {
       setComparing(false)
     }
   }
+
   const market = MARKETPLACES[product.marketplace]
   const category = { name: categoryLabel(product.category) }
   const isReal = product.verdict === 'real'
   const isUnverified = product.verdict === 'unverified'
   const verdictMeta = VERDICT_META[product.verdict]
-  const vText = isUnverified ? 'text-[#7fb8ff]' : isReal ? 'text-signal' : 'text-warn'
-  const vBorder = isUnverified ? 'border-[#7fb8ff]/25 bg-[#7fb8ff]/[0.045]' : isReal ? 'border-signal/25 bg-signal/[0.045]' : 'border-warn/25 bg-warn/[0.045]'
-  const vIconBg = isUnverified ? 'bg-[#7fb8ff]/15 text-[#7fb8ff]' : isReal ? 'bg-signal/15 text-signal' : 'bg-warn/15 text-warn'
-  const vBadge = isUnverified ? 'bg-[#7fb8ff] text-black' : isReal ? 'bg-signal text-primary-foreground' : 'bg-warn text-black'
-  const vBorderChip = isUnverified ? 'border-[#7fb8ff]/30 bg-black/40 text-[#7fb8ff]' : isReal ? 'border-signal/30 bg-black/40 text-signal' : 'border-warn/30 bg-black/40 text-warn'
+  const vColor = VERDICT_COLOR[product.verdict]
+  const VerdictIcon = isUnverified ? ShieldQuestion : isReal ? Zap : ShieldAlert
 
   const changes = useMemo(() => {
     const rows: { t: number; price: number; delta: number; pct: number }[] = []
@@ -107,342 +111,349 @@ export function ProductDetail({ product, onBack, theme }: ProductDetailProps) {
     }
   }, [product.history])
 
+  const bestTotal = product.priceCompare?.best ? Number(product.priceCompare.best.total ?? product.priceCompare.best.price) : null
+  const cheaperElsewhere = bestTotal != null && bestTotal < product.currentPrice * 0.99
+
   return (
     <motion.div
       initial={{ opacity: 0, y: 14 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.35, ease: [0.2, 0.8, 0.2, 1] }}
-      className="mx-auto w-full min-w-0 max-w-6xl overflow-x-clip px-4 pb-28 sm:px-6"
+      className="relative min-h-svh overflow-x-clip pb-16"
     >
-      <div className="sticky top-0 z-30 -mx-4 mb-4 flex items-center justify-between bg-gradient-to-b from-background/90 to-transparent px-4 py-2 backdrop-blur-md sm:-mx-6 sm:px-6">
-        <button
-          type="button"
-          onClick={onBack}
-          className="glass press inline-flex items-center gap-1 rounded-full py-2 pl-2 pr-3.5 text-[13px] font-semibold text-foreground"
-        >
-          <ArrowLeft className="size-4" /> Fırsatlar
-        </button>
-        <span className="hidden font-mono text-[11px] text-ink/70 sm:inline">#{product.id}</span>
+      <div className="sky h-[300px] md:h-[420px]" aria-hidden>
+        <span className="sky-stars" />
+        <span className="sky-cloud left-[-8%] top-[10%] h-[70px] w-[240px] opacity-60" />
+        <span className="sky-cloud right-[-6%] top-[34%] h-[90px] w-[300px] opacity-45" style={{ animationDelay: '-11s' }} />
       </div>
 
-      {/* Üst: ürün + fiyat kararı */}
-      <div className="grid gap-5 lg:grid-cols-[minmax(0,1.12fr)_minmax(0,1fr)]">
-        <div className="min-w-0 overflow-hidden rounded-3xl border border-border bg-card">
-          <div className="relative">
-            <ProductTile product={product} className="h-52 w-full sm:h-64" iconClassName="size-24" imageClassName="p-4 sm:p-6" />
-            <span
-              className={cn(
-                'absolute left-4 top-4 rounded-xl px-3 py-1.5 font-mono text-lg font-bold leading-none shadow-xl',
-                vBadge,
-              )}
-            >
-              %{product.discountPct} indirim
+      <div className="relative z-10 mx-auto w-full max-w-6xl px-4 md:px-6">
+        {/* Üst bar */}
+        <div className="flex items-center justify-between gap-2 py-4 md:py-5">
+          <button
+            type="button"
+            onClick={onBack}
+            className="press inline-flex items-center gap-1.5 rounded-full bg-white/85 py-2.5 pl-2.5 pr-4 text-[13px] font-bold text-[#1b1a24] shadow-[0_10px_24px_-14px_rgba(20,20,60,0.55)] ring-1 ring-white/70 backdrop-blur-md"
+          >
+            <span className="flex size-7 items-center justify-center rounded-full bg-[#f1eff4]">
+              <ArrowLeft className="size-4" strokeWidth={2.4} />
             </span>
-            <span
-              className={cn(
-                'absolute right-4 top-4 inline-flex items-center gap-1.5 rounded-xl border px-2.5 py-1.5 text-[11px] font-semibold uppercase tracking-[0.1em] backdrop-blur-md',
-                vBorderChip,
-              )}
-            >
-              {isUnverified ? <ShieldQuestion className="size-3.5" /> : isReal ? <Zap className="size-3.5" /> : <ShieldAlert className="size-3.5" />}
+            Fırsatlar
+          </button>
+          <div className="flex items-center gap-2">
+            <span className="sky-glass hidden items-center gap-1.5 rounded-full px-3.5 py-2 text-[12px] font-semibold sm:inline-flex" style={{ color: 'var(--on-sky)' }}>
+              <VerdictIcon className="size-3.5" />
               {verdictMeta.label}
             </span>
-          </div>
-          <div className="p-5 sm:p-6">
-            <div className="mb-3 flex flex-wrap items-center gap-2 text-[11px] text-ink">
-              <span
-                className="inline-flex items-center gap-1.5 rounded-md px-2 py-1 font-medium"
-                style={{ color: market.color, background: market.bg }}
-              >
-                <span className="size-1.5 rounded-full" style={{ background: market.color }} />
-                {market.name}
-              </span>
-              <span className="rounded-md bg-surface px-2 py-1">{category.name}</span>
-              <span className="rounded-md bg-surface px-2 py-1">{product.brand}</span>
-              <span className="ml-auto inline-flex items-center gap-1">
-                <Clock className="size-3" /> {formatDate(product.appearsAt, { day: '2-digit', month: 'long', hour: '2-digit', minute: '2-digit' })}
-              </span>
-            </div>
-            <h1 className="break-words text-balance text-xl font-semibold leading-tight tracking-tight sm:text-2xl md:text-[28px]">
-              {product.name}
-            </h1>
-            <p className="mt-2 text-sm text-ink">{product.hook}</p>
+            {onToggleSave && (
+              <FavButton
+                saved={Boolean(saved)}
+                onToggle={() => onToggleSave(product.id)}
+                productName={product.name}
+                className="size-10 [&_svg]:size-[18px]"
+              />
+            )}
           </div>
         </div>
 
-        <div className="flex min-w-0 flex-col gap-4">
-          <div className={cn('min-w-0 rounded-2xl border p-4 sm:p-6', vBorder)}>
-            <div className="flex items-start justify-between gap-4">
-              <div>
-                <p className="text-[11px] font-medium uppercase tracking-[0.16em] text-ink">Güncel fiyat</p>
-                <div className="mt-1.5 flex flex-wrap items-baseline gap-x-3 gap-y-1">
-                  <span
-                    className={cn(
-                      'font-mono text-[34px] font-semibold leading-none tracking-tight sm:text-[40px]',
-                      vText,
-                    )}
-                  >
-                    {formatTL(product.currentPrice)}
-                  </span>
-                  <span className="text-sm text-ink line-through tnum">{formatTL(product.oldPrice)}</span>
-                </div>
-                <p className="mt-2 text-xs text-ink">
-                  Referans fiyat {formatTL(product.oldPrice)} · 90 gün dibi{' '}
-                  <span className="font-mono text-foreground/80">{formatTL(product.low90)}</span>
-                </p>
-              </div>
-              <div
-                className={cn(
-                  'flex size-12 shrink-0 items-center justify-center rounded-2xl',
-                  vIconBg,
-                )}
-              >
-                {isUnverified ? <ShieldQuestion className="size-6" /> : isReal ? <Zap className="size-6" /> : <ShieldAlert className="size-6" />}
-              </div>
+        {/* Üst: görsel kartı + karar kartı */}
+        <div className="grid gap-4 lg:grid-cols-[minmax(0,1.06fr)_minmax(0,1fr)] lg:gap-5">
+          <div className="animate-rise ios-card min-w-0 overflow-hidden rounded-[32px] p-2.5">
+            <div className="relative">
+              <ProductTile
+                product={product}
+                className="aspect-[4/3] w-full rounded-[24px] lg:aspect-[5/4]"
+                iconClassName="size-24"
+                imageClassName="p-6 sm:p-10"
+              />
+              <span className="absolute left-3 top-3 rounded-full bg-coral px-3 py-1.5 text-[13px] font-bold leading-none text-coral-foreground shadow-[0_8px_20px_-8px_color-mix(in_srgb,var(--coral)_80%,transparent)]">
+                %{product.discountPct} indirim
+              </span>
+              {product.hasRealHistory && (
+                <span className="absolute bottom-3 left-3 inline-flex items-center gap-1.5 rounded-full bg-white/88 px-2.5 py-1 text-[10.5px] font-bold text-[#1b1a24] backdrop-blur-md">
+                  <span className="size-1.5 rounded-full bg-signal" /> gerçek tarama geçmişi
+                </span>
+              )}
             </div>
 
-            <div className="mt-5">
-              <div className="mb-1.5 flex items-center justify-between text-[11px]">
-                <span className="text-ink">Şişirme riski</span>
-                <span className={cn('font-mono font-semibold', vText)}>
+            <div className="px-2 pb-2 pt-4 md:px-3.5 md:pb-3.5">
+              <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[12px]">
+                <span className="inline-flex items-center gap-1.5 font-bold" style={{ color: market.color }}>
+                  <span className="size-2 rounded-full" style={{ background: market.color }} />
+                  {market.name}
+                </span>
+                <span className="text-ink/50">·</span>
+                <span className="text-ink">{category.name}</span>
+                {product.brand && (
+                  <>
+                    <span className="text-ink/50">·</span>
+                    <span className="text-ink">{product.brand}</span>
+                  </>
+                )}
+                <span className="ml-auto inline-flex items-center gap-1 text-ink">
+                  <Clock className="size-3" /> {formatDate(product.appearsAt, { day: '2-digit', month: 'long', hour: '2-digit', minute: '2-digit' })}
+                </span>
+              </div>
+
+              <h1 className="mt-2 break-words text-balance text-[22px] font-bold leading-[1.12] tracking-[-0.035em] md:text-[27px]">
+                {product.name}
+              </h1>
+              <p className="mt-1.5 text-[13px] leading-relaxed text-ink">{product.hook}</p>
+
+              <div className="mt-4 flex flex-wrap items-end gap-x-3 gap-y-1">
+                <span className="text-[40px] font-bold leading-none tracking-[-0.045em] tnum md:text-[46px]">{formatTL(product.currentPrice)}</span>
+                <span className="pb-1 text-[15px] text-ink line-through tnum">{formatTL(product.oldPrice)}</span>
+                <span className="mb-1 ml-auto rounded-full px-2.5 py-1 text-[12px] font-bold leading-none" style={{ color: vColor, background: `color-mix(in srgb, ${vColor} 12%, transparent)` }}>
+                  %{product.discountPct} · {verdictMeta.short}
+                </span>
+              </div>
+
+              <div className="mt-4 flex items-center gap-2">
+                <a
+                  href={product.url}
+                  target="_blank"
+                  rel="noopener noreferrer nofollow sponsored"
+                  className="press inline-flex h-[52px] flex-1 items-center justify-center gap-2 rounded-full bg-foreground px-5 text-[14px] font-bold text-background"
+                >
+                  Ürün sayfasını aç <ArrowUpRight className="size-4" strokeWidth={2.5} />
+                </a>
+                <button
+                  type="button"
+                  onClick={() => setAlarmOn((v) => !v)}
+                  aria-label={alarmOn ? 'Fiyat alarmını kaldır' : 'Fiyat alarmı kur'}
+                  aria-pressed={alarmOn}
+                  className={cn(
+                    'press flex size-[52px] shrink-0 items-center justify-center rounded-full transition-colors',
+                    alarmOn ? 'bg-signal text-signal-foreground' : 'bg-coral text-coral-foreground',
+                  )}
+                >
+                  {alarmOn ? <BellRing className="size-5" /> : <Bell className="size-5" />}
+                </button>
+              </div>
+              {alarmOn && (
+                <p className="mt-2.5 rounded-2xl bg-signal/10 px-3.5 py-2.5 text-[12px] font-medium leading-relaxed text-signal">
+                  {formatTL(product.currentPrice)} altına düşünce bildirim gönderilecek. (Demo — alarm yalnızca bu ekranda tutulur)
+                </p>
+              )}
+              <p className="mt-3 flex items-start gap-2 text-[11px] leading-relaxed text-ink/85">
+                <Info className="mt-0.5 size-3.5 shrink-0" />
+                Karar komisyona değil fiyat geçmişine dayanır. Bağlantılar satış ortaklığı içerebilir; bu, gösterilen fiyatı veya kararı etkilemez.
+              </p>
+            </div>
+          </div>
+
+          <div className="flex min-w-0 flex-col gap-4">
+            {/* Karar kartı */}
+            <div className="ios-card animate-rise min-w-0 rounded-[28px] p-5 md:p-6">
+              <div className="flex items-start gap-3">
+                <span className="flex size-12 shrink-0 items-center justify-center rounded-[16px]" style={{ color: vColor, background: `color-mix(in srgb, ${vColor} 13%, transparent)` }}>
+                  <VerdictIcon className="size-6" />
+                </span>
+                <div className="min-w-0">
+                  <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-ink">Fiyat kararı</p>
+                  <h2 className="mt-0.5 text-[22px] font-bold leading-tight tracking-[-0.03em]" style={{ color: vColor }}>
+                    {verdictMeta.label}
+                  </h2>
+                </div>
+                <span className="ml-auto rounded-full bg-surface px-2.5 py-1 text-[11px] font-bold text-ink tnum">
                   {isUnverified ? '—' : `${product.fakeScore}/100`}
                 </span>
               </div>
-              <div className="h-2 overflow-hidden rounded-full bg-surface-2">
-                <motion.div
-                  initial={{ width: 0 }}
-                  animate={{ width: isUnverified ? '0%' : `${Math.max(4, product.fakeScore)}%` }}
-                  transition={{ duration: 0.7, ease: [0.2, 0.8, 0.2, 1] }}
-                  className={cn('h-full rounded-full', isReal ? 'bg-signal' : isUnverified ? 'bg-[#7fb8ff]' : 'bg-warn')}
-                />
+
+              {cheaperElsewhere && bestTotal != null && (
+                <div className="mt-4 flex items-center justify-between gap-3 rounded-[20px] bg-warn/10 px-4 py-3">
+                  <div className="min-w-0">
+                    <p className="text-[11px] font-bold uppercase tracking-[0.08em] text-warn">Daha ucuz satıcı</p>
+                    <p className="truncate text-[13.5px] font-bold">{product.priceCompare?.best?.seller || 'Akakçe'}</p>
+                  </div>
+                  <div className="text-right">
+                    <p className="text-[20px] font-bold leading-none text-warn tnum">{formatTL(bestTotal)}</p>
+                    <p className="mt-1 text-[10.5px] text-ink">kargo dahil</p>
+                  </div>
+                </div>
+              )}
+
+              <div className="mt-5">
+                <div className="mb-1.5 flex items-center justify-between text-[11.5px]">
+                  <span className="font-medium text-ink">Şişirme riski</span>
+                  <span className="font-bold" style={{ color: vColor }}>
+                    {isUnverified ? 'Henüz ölçülmedi' : product.fakeScore >= 42 ? 'Yüksek risk' : product.fakeScore >= 20 ? 'Orta risk' : 'Düşük risk'}
+                  </span>
+                </div>
+                <div className="flex gap-1">
+                  {Array.from({ length: 5 }).map((_, i) => {
+                    const active = !isUnverified && product.fakeScore >= (i + 1) * 20
+                    return (
+                      <span
+                        key={i}
+                        className="h-2 flex-1 rounded-full transition-colors"
+                        style={{ background: active ? vColor : 'var(--surface-2)' }}
+                      />
+                    )
+                  })}
+                </div>
               </div>
-              <p className="mt-2 text-[11px] leading-relaxed text-ink">
+
+              <p className="mt-4 text-[13px] leading-relaxed text-ink">
                 {isUnverified
-                  ? 'Bu ürünün geçmişi henüz tek taramadan oluşuyor (geçmişin geri kalanı tahmini seri). Bir sonraki tarama veya akakce.com/cimri.com karşılaştırması sonrası karar verilecek.'
+                  ? 'Bu ürünün geçmişi henüz tek taramadan oluşuyor. Bir sonraki tarama veya Akakçe karşılaştırması sonrası karar verilecek.'
                   : isReal
-                    ? 'Fiyat son 90 günün dibinde; öncesinde şişirme izi yok.'
-                    : 'İndirimden önce fiyat yapay olarak yükseltilmiş görünüyor.'}
+                    ? 'Fiyat son 90 günün dibinde; öncesinde şişirme izi yok. Akakçe’deki satıcılar arasında daha ucuzu görünmüyor.'
+                    : 'İndirimden önce fiyat yapay olarak yükseltilmiş ya da başka satıcıda daha ucuz görünüyor.'}
               </p>
+
+              <dl className="mt-5 grid grid-cols-2 gap-2.5 text-sm">
+                <Metric label="90 gün dibi" value={formatTL(product.low90)} accent={isReal} />
+                <Metric label="90 gün medyanı" value={formatTL(product.median90)} />
+                <Metric label="180 gün dibi" value={formatTL(product.low180)} />
+                <Metric label="30 gün ortalaması" value={formatTL(product.avg30)} />
+              </dl>
             </div>
 
-            <div className="mt-5 flex flex-col gap-2 sm:flex-row">
-              <Button
-                asChild
-                className="h-10 flex-1 gap-2 bg-signal text-primary-foreground hover:bg-signal/90"
-              >
-                <a href={product.url} target="_blank" rel="noopener noreferrer nofollow sponsored">
-                  Ürün sayfasını aç <ArrowUpRight className="size-4" />
-                </a>
-              </Button>
-              <Button
-                variant="outline"
-                onClick={() => setAlarmOn((v) => !v)}
-                className={cn(
-                  'h-10 flex-1 gap-2 border-border bg-transparent hover:bg-surface',
-                  alarmOn && 'border-signal/50 text-signal hover:text-signal',
-                )}
-              >
-                {alarmOn ? <BellRing className="size-4" /> : <Bell className="size-4" />}
-                {alarmOn ? 'Alarm kuruldu' : 'Fiyat alarmı kur'}
-              </Button>
-            </div>
-            {alarmOn && (
-              <p className="mt-2.5 text-[11px] text-signal/90">
-                {formatTL(product.currentPrice)} altına düşünce bildirim gönderilecek. (Demo — alarm yalnızca bu ekranda tutulur)
-              </p>
-            )}
-            <p className="mt-3 truncate font-mono text-[10px] text-ink/70" title={product.url}>
-              {product.url}
-            </p>
-          </div>
-
-          <div className="rounded-2xl border border-border bg-card p-4">
-            <div className="flex items-start gap-2.5 text-xs leading-relaxed text-ink">
-              <Info className="mt-0.5 size-4 shrink-0 text-ink/70" />
-              <p>
-                Karar, komisyona değil fiyat geçmişine dayanır. Bağlantılar satış ortaklığı (affiliate)
-                içerebilir; bu, gösterilen fiyatı veya kararı etkilemez.
-              </p>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      {/* Orta: fiyat geçmişi grafiği */}
-      <div className="mt-5 rounded-3xl border border-border bg-card p-5 sm:p-6">
-        <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <div>
-            <h2 className="inline-flex items-center gap-2 text-base font-semibold tracking-tight">
-              <ChartLine className="size-4 text-signal" /> Tarih bazlı fiyat geçmişi
-            </h2>
-            <p className="mt-1 text-xs text-ink">
-              Son {range} gün · kesikli çizgiler dönem dibi ve medyanı gösterir ·{' '}
-              {product.hasRealHistory
-                ? 'gerçek tarama kayıtları'
-                : 'gerçek kayıtlar her taramada birikir; geçmişin kalanı ilk taramada tahminidir'}
-            </p>
-          </div>
-          <div className="inline-flex self-start rounded-xl border border-border bg-surface-2 p-1" role="tablist" aria-label="Zaman aralığı">
-            {RANGES.map((r) => (
-              <button
-                key={r.days}
-                type="button"
-                role="tab"
-                aria-selected={range === r.days}
-                onClick={() => setRange(r.days)}
-                className={cn(
-                  'rounded-lg px-3 py-1.5 text-xs font-medium transition-colors',
-                  range === r.days
-                    ? 'bg-white/[0.09] text-foreground'
-                    : 'text-ink hover:text-foreground',
-                )}
-              >
-                {r.label}
-              </button>
-            ))}
-          </div>
-        </div>
-        <PriceHistoryChart product={product} rangeDays={range} theme={theme} />
-      </div>
-
-      {/* Alt: değişim günlüğü + analiz */}
-      <div className="mt-5 grid gap-5 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]">
-        <div className="min-w-0 rounded-3xl border border-border bg-card p-4 sm:p-6">
-          <h2 className="inline-flex items-center gap-2 text-base font-semibold tracking-tight">
-            <History className="size-4 text-signal" /> Fiyat değişim günlüğü
-          </h2>
-          <p className="mt-1 text-xs text-ink">Son fiyat hareketleri, en yeniden eskiye</p>
-          <div className="mt-4 overflow-x-auto rounded-xl border border-border">
-            <table className="w-full min-w-[320px] text-left text-sm">
-              <thead className="bg-surface text-[11px] uppercase tracking-[0.1em] text-ink">
-                <tr>
-                  <th className="px-4 py-2.5 font-medium">Tarih</th>
-                  <th className="px-4 py-2.5 text-right font-medium">Fiyat</th>
-                  <th className="px-4 py-2.5 text-right font-medium">Değişim</th>
-                </tr>
-              </thead>
-              <tbody>
-                {changes.map((row) => (
-                  <tr key={row.t} className="border-t border-border">
-                    <td className="px-4 py-2.5 text-ink">{formatDate(row.t, { day: '2-digit', month: 'short', year: 'numeric' })}</td>
-                    <td className="px-4 py-2.5 text-right font-mono tnum">{formatTL(row.price)}</td>
-                    <td
-                      className={cn(
-                        'px-4 py-2.5 text-right font-mono text-xs tnum',
-                        row.delta < 0 ? 'text-signal' : 'text-hot',
-                      )}
-                    >
-                      <span className="inline-flex items-center gap-1">
-                        {row.delta < 0 ? <TrendingDown className="size-3.5" /> : <TrendingUp className="size-3.5" />}
-                        {row.delta < 0 ? '−' : '+'}
-                        {formatTL(Math.abs(row.delta))} (%{Math.abs(row.pct).toFixed(1)})
-                      </span>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </div>
-
-        <div className="min-w-0 rounded-3xl border border-border bg-card p-4 sm:p-6">
-          <h2 className="inline-flex items-center gap-2 text-base font-semibold tracking-tight">
-            {isUnverified ? <ShieldQuestion className="size-4 text-[#7fb8ff]" /> : isReal ? <Zap className="size-4 text-signal" /> : <CircleAlert className="size-4 text-warn" />}
-            Neden bu karar?
-          </h2>
-          <p className="mt-3 text-sm leading-relaxed text-foreground/85">
-            {isUnverified ? (
-              <>
-                Bu ürün için henüz yalnızca bir gerçek tarama kaydı var; geçmişin geri kalanı tahmini seri.
-                Bu yüzden "gerçek fırsat" ya da "şüpheli" demek için erken. İki durum kararı netleştirir:
-                ürünün bir sonraki taramada ikinci gerçek fiyatı, ya da aşağıdaki akakce.com / cimri.com
-                karşılaştırması.
-              </>
-            ) : isReal ? (
-              <>
-                Güncel fiyat, son 90 günün en düşük seviyesi olan{' '}
-                <span className="font-mono text-signal">{formatTL(product.low90)}</span> civarında. İndirimden
-                hemen önceki 20 günde belirgin bir fiyat şişirmesi yok; yani{' '}
-                <span className="font-mono">{formatTL(product.oldPrice)}</span> üzerinden yapılan{' '}
-                <span className="font-mono text-signal">%{product.discountPct}</span> indirim büyük ölçüde gerçek.
-                Akakce.com / cimri.com karşılaştırmasında daha ucuz fiyat yok.
-              </>
-            ) : (
-              <>
-                "İndirimli" fiyat, son 90 günün en düşük fiyatının{' '}
-                <span className="font-mono text-warn">%{Math.max(1, product.aboveLowPct)}</span> üzerinde
-                {product.priceCompare?.best &&
-                Number(product.priceCompare.best.total ?? product.priceCompare.best.price) < product.currentPrice * 0.99 ? (
+            {/* Neden bu karar */}
+            <div className="ios-card min-w-0 rounded-[28px] p-5 md:p-6">
+              <h2 className="inline-flex items-center gap-2 text-[18px] font-bold tracking-[-0.03em]">
+                <span className="flex size-8 items-center justify-center rounded-[11px]" style={{ color: vColor, background: `color-mix(in srgb, ${vColor} 13%, transparent)` }}>
+                  <VerdictIcon className="size-4" />
+                </span>
+                Neden bu karar?
+              </h2>
+              <p className="mt-3 text-[13.5px] leading-relaxed text-foreground/85">
+                {isUnverified ? (
                   <>
-                    ; ayrıca Akakçe'de <span className="font-mono text-warn">{product.priceCompare.best.seller || 'başka bir satıcı'}</span>{' '}
-                    <span className="font-mono text-warn">{formatTL(Number(product.priceCompare.best.total ?? product.priceCompare.best.price))}</span>{' '}
-                    (kargo dahil) gibi daha düşük bir fiyat bulundu
+                    Bu ürün için henüz yalnızca bir gerçek tarama kaydı var; geçmişin geri kalanı tahmini seri. Bu yüzden
+                    "gerçek fırsat" ya da "şüpheli" demek için erken. İki durum kararı netleştirir: ürünün bir sonraki
+                    taramada ikinci gerçek fiyatı, ya da aşağıdaki Akakçe karşılaştırması.
+                  </>
+                ) : isReal ? (
+                  <>
+                    Güncel fiyat, son 90 günün en düşük seviyesi olan <span className="font-semibold text-signal tnum">{formatTL(product.low90)}</span>{' '}
+                    civarında. İndirimden hemen önceki 20 günde belirgin bir fiyat şişirmesi yok; yani{' '}
+                    <span className="font-semibold tnum">{formatTL(product.oldPrice)}</span> üzerinden yapılan{' '}
+                    <span className="font-semibold text-signal tnum">%{product.discountPct}</span> indirim büyük ölçüde gerçek.
                   </>
                 ) : (
                   <>
-                    . Satıcı indirimden kısa süre önce fiyatı{' '}
-                    <span className="font-mono text-warn">{formatTL(metrics.recentPeak)}</span> seviyesine çıkarmış;
-                    gösterilen <span className="font-mono text-warn">%{product.discountPct}</span> indirim büyük
-                    ölçüde bu şişirilmiş referans fiyattan geliyor
+                    "İndirimli" fiyat, son 90 günün en düşük fiyatının <span className="font-semibold text-warn tnum">%{Math.max(1, product.aboveLowPct)}</span>{' '}
+                    üzerinde
+                    {cheaperElsewhere && bestTotal != null ? (
+                      <>
+                        ; ayrıca Akakçe'de <span className="font-semibold text-warn">{product.priceCompare?.best?.seller || 'başka bir satıcı'}</span>{' '}
+                        <span className="font-semibold text-warn tnum">{formatTL(bestTotal)}</span> (kargo dahil) gibi daha düşük bir fiyat bulundu
+                      </>
+                    ) : (
+                      <>
+                        . Satıcı indirimden kısa süre önce fiyatı <span className="font-semibold text-warn tnum">{formatTL(metrics.recentPeak)}</span>{' '}
+                        seviyesine çıkarmış; gösterilen <span className="font-semibold text-warn tnum">%{product.discountPct}</span> indirim büyük
+                        ölçüde bu şişirilmiş referans fiyattan geliyor
+                      </>
+                    )}
+                    . Almak için acele etme.
                   </>
                 )}
-                . Almak için acele etme.
-              </>
-            )}
-          </p>
-
-          <dl className="mt-5 grid grid-cols-2 gap-x-4 gap-y-3 text-sm">
-            <Metric label="90 gün dibi" value={formatTL(product.low90)} accent={isReal} />
-            {product.priceCompare?.best && (
-              <Metric
-                label={`Akakçe en düşük${product.priceCompare.best.seller ? ' · ' + product.priceCompare.best.seller : ''}`}
-                value={formatTL(Number(product.priceCompare.best.total ?? product.priceCompare.best.price))}
-                accent={false}
-                danger={Number(product.priceCompare.best.total ?? product.priceCompare.best.price) < product.currentPrice * 0.99}
-              />
-            )}
-            <Metric label="90 gün medyanı" value={formatTL(product.median90)} />
-            <Metric label="180 gün dibi" value={formatTL(product.low180)} />
-            <Metric label="30 gün ortalaması" value={formatTL(product.avg30)} />
-            <Metric label="10 gün dibi (referans)" value={formatTL(metrics.low10)} />
-            <Metric label="İndirim öncesi zirve" value={formatTL(metrics.recentPeak)} accent={!isReal} />
-          </dl>
-
-          <div className="mt-5 flex items-start gap-2.5 rounded-xl border border-border bg-surface-2 p-3.5 text-[11px] leading-relaxed text-ink">
-            <ExternalLink className="mt-0.5 size-3.5 shrink-0" />
-            <p>
-              Şişirme riski; güncel fiyatın 90 gün dibine ve medyanına uzaklığı ile indirim öncesi zirvenin
-              medyana oranından hesaplanır. 42 puan üzeri "şüpheli" sayılır. Fiyatlar ve bağlantılar canlı
-              taramadan gelir; ürün ilk kez görüldüğünde geçmişin geri kalanı tahminle doldurulur ve her
-              taramada gerçek kayıtlarla güncellenir.
-            </p>
+              </p>
+              <dl className="mt-4 grid grid-cols-2 gap-2.5 text-sm">
+                <Metric label="10 gün dibi (referans)" value={formatTL(metrics.low10)} />
+                <Metric label="İndirim öncesi zirve" value={formatTL(metrics.recentPeak)} accent={!isReal} />
+                {bestTotal != null && (
+                  <Metric
+                    label={`Akakçe en düşük${product.priceCompare?.best?.seller ? ' · ' + product.priceCompare.best.seller : ''}`}
+                    value={formatTL(bestTotal)}
+                    danger={cheaperElsewhere}
+                    wide
+                  />
+                )}
+              </dl>
+              <p className="mt-4 flex items-start gap-2 rounded-[18px] bg-surface p-3.5 text-[11px] leading-relaxed text-ink">
+                <Info className="mt-0.5 size-3.5 shrink-0 text-coral" />
+                Şişirme riski; güncel fiyatın 90 gün dibine ve medyanına uzaklığı ile indirim öncesi zirvenin medyana oranından
+                hesaplanır. 42 puan üzeri "şüpheli" sayılır. Fiyatlar canlı taramadan gelir; geçmiş her taramada gerçek
+                kayıtlarla güncellenir.
+              </p>
+            </div>
           </div>
         </div>
-      </div>
 
-      <motion.div
-        initial={{ opacity: 0, y: 14 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.35, ease: [0.2, 0.8, 0.2, 1], delay: 0.1 }}
-      >
-        <CompareCard
-          product={product}
-          standalone={standalone}
-          comparing={comparing}
-          compareError={compareError}
-          onRefresh={() => void refreshCompare()}
-        />
-      </motion.div>
+        {/* Fiyat geçmişi */}
+        <div className="ios-card mt-4 rounded-[28px] p-4 md:mt-5 md:p-6">
+          <div className="mb-3 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <div>
+              <h2 className="inline-flex items-center gap-2 text-[18px] font-bold tracking-[-0.03em] md:text-[20px]">
+                <span className="flex size-8 items-center justify-center rounded-[11px] bg-coral/10 text-coral">
+                  <ChartLine className="size-4" />
+                </span>
+                Tarih bazlı fiyat geçmişi
+              </h2>
+              <p className="mt-1 text-[12px] leading-relaxed text-ink">
+                Son {range} gün · kesikli çizgiler dönem dibi ve medyanı gösterir ·{' '}
+                {product.hasRealHistory ? 'gerçek tarama kayıtları' : 'gerçek kayıtlar her taramada birikir; geçmişin kalanı ilk taramada tahminidir'}
+              </p>
+            </div>
+            <div className="inline-flex self-start rounded-full bg-surface p-1" role="tablist" aria-label="Zaman aralığı">
+              {RANGES.map((r) => (
+                <button
+                  key={r.days}
+                  type="button"
+                  role="tab"
+                  aria-selected={range === r.days}
+                  onClick={() => setRange(r.days)}
+                  className={cn(
+                    'press rounded-full px-3.5 py-1.5 text-[12px] font-bold transition-colors',
+                    range === r.days ? 'bg-coral text-coral-foreground shadow-sm' : 'text-ink hover:text-foreground',
+                  )}
+                >
+                  {r.label}
+                </button>
+              ))}
+            </div>
+          </div>
+          <PriceHistoryChart product={product} rangeDays={range} theme={theme} />
+        </div>
+
+        {/* Satıcı karşılaştırması */}
+        <div className="mt-4 md:mt-5">
+          <CompareCard product={product} standalone={standalone} comparing={comparing} compareError={compareError} onRefresh={() => void refreshCompare()} />
+        </div>
+
+        {/* Fiyat değişim günlüğü */}
+        <div className="ios-card mt-4 min-w-0 rounded-[28px] p-4 md:mt-5 md:p-6">
+          <h2 className="inline-flex items-center gap-2 text-[18px] font-bold tracking-[-0.03em]">
+            <span className="flex size-8 items-center justify-center rounded-[11px] bg-coral/10 text-coral">
+              <History className="size-4" />
+            </span>
+            Fiyat değişim günlüğü
+          </h2>
+          <p className="mt-1 text-[12px] text-ink">Son fiyat hareketleri, en yeniden eskiye</p>
+          {changes.length > 0 ? (
+            <div className="mt-4 overflow-hidden rounded-[22px] bg-surface">
+              {changes.map((row, i) => (
+                <div key={row.t} className={cn('flex items-center justify-between gap-3 px-4 py-3', i > 0 && 'border-t border-border/60')}>
+                  <span className="text-[12.5px] font-medium text-ink">{formatDate(row.t, { day: '2-digit', month: 'short', year: 'numeric' })}</span>
+                  <span className="ml-auto text-[14px] font-bold tnum">{formatTL(row.price)}</span>
+                  <span className={cn('inline-flex w-[118px] shrink-0 items-center justify-end gap-1 text-[12px] font-bold tnum', row.delta < 0 ? 'text-signal' : 'text-hot')}>
+                    {row.delta < 0 ? <TrendingDown className="size-3.5" /> : <TrendingUp className="size-3.5" />}
+                    {row.delta < 0 ? '−' : '+'}
+                    {formatTL(Math.abs(row.delta))} (%{Math.abs(row.pct).toFixed(1)})
+                  </span>
+                </div>
+              ))}
+            </div>
+          ) : (
+            <p className="mt-4 rounded-[22px] bg-surface px-4 py-6 text-center text-[12.5px] text-ink">
+              Henüz kayıtlı bir fiyat değişimi yok. Ürün fiyatı değiştikçe burada listelenir.
+            </p>
+          )}
+        </div>
+      </div>
     </motion.div>
   )
 }
 
-function Metric({ label, value, accent, danger }: { label: string; value: string; accent?: boolean; danger?: boolean }) {
+function Metric({ label, value, accent, danger, wide }: { label: string; value: string; accent?: boolean; danger?: boolean; wide?: boolean }) {
   return (
-    <div className="rounded-xl border border-border bg-surface px-3 py-2.5">
-      <dt className="text-[11px] text-ink">{label}</dt>
-      <dd className={cn('mt-0.5 font-mono text-sm font-medium tnum', accent && 'text-signal', danger && 'text-warn')}>{value}</dd>
+    <div className={cn('rounded-[18px] bg-surface px-3.5 py-3', wide && 'col-span-2')}>
+      <dt className="truncate text-[11px] font-medium text-ink">{label}</dt>
+      <dd className={cn('mt-1 text-[16px] font-bold leading-none tracking-[-0.02em] tnum', accent && 'text-signal', danger && 'text-warn')}>{value}</dd>
     </div>
   )
 }
-

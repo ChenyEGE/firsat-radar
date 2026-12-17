@@ -10,6 +10,7 @@ interface AndroidBridge {
   syncService(): void
   testNotification(): void
   appVersion(): string
+  setSystemBars(statusHex: string, navHex: string, lightStatus: boolean, lightNav: boolean): void
 }
 
 declare global {
@@ -31,6 +32,15 @@ export function nativeVersion(): string | null {
 }
 
 /** Ayarları native tarafa yaz (bildirim servisi aynı SharedPreferences'ı okur) */
+/** Android durum/gezinme çubuğu renklerini aktif gökyüzü temasına uydur */
+export function syncSystemBars(statusHex: string, navHex: string, lightStatus: boolean, lightNav: boolean) {
+  try {
+    window.Android?.setSystemBars(statusHex, navHex, lightStatus, lightNav)
+  } catch {
+    /* ignore */
+  }
+}
+
 export function syncNativePrefs(p: Prefs) {
   try {
     if (!window.Android) return
@@ -42,6 +52,8 @@ export function syncNativePrefs(p: Prefs) {
         minDiscount: p.notify.minDiscount,
         onlyReal: p.notify.onlyReal,
         minDrop: p.notify.minDrop,
+        notifySound: p.notify.sound,
+        island: p.notify.island,
       }),
     )
   } catch {

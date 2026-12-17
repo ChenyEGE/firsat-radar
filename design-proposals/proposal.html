@@ -1,0 +1,534 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Fırsat Radarı — Tasarım Yönleri</title>
+<style>
+  :root { --pad: 28px; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: "Geist", "Segoe UI", system-ui, sans-serif; background: #0b0b0d; color: #f4f4f5; padding: 44px 40px 80px; }
+  h2.section-title { font-size: 15px; text-transform: uppercase; letter-spacing: .18em; opacity: .55; margin-bottom: 22px; font-weight: 600; }
+  .direction { margin-bottom: 76px; }
+  .dir-head { display: flex; align-items: flex-end; gap: 18px; margin-bottom: 26px; flex-wrap: wrap; }
+  .dir-num { font-size: 64px; font-weight: 800; line-height: .8; opacity: .18; letter-spacing: -.05em; }
+  .dir-title { font-size: 34px; font-weight: 750; letter-spacing: -.03em; }
+  .dir-sub { font-size: 14px; opacity: .62; max-width: 640px; line-height: 1.5; margin-top: 4px; }
+  .swatches { display: flex; gap: 8px; margin-left: auto; }
+  .sw { width: 34px; height: 34px; border-radius: 50%; border: 1px solid rgba(255,255,255,.18); }
+  .stage { display: grid; grid-template-columns: 390px 390px 1fr; gap: 28px; align-items: start; }
+  .screen-label { font-size: 11px; text-transform: uppercase; letter-spacing: .16em; opacity: .45; margin-bottom: 9px; font-weight: 600; }
+  .phone { width: 390px; height: 844px; border-radius: 52px; overflow: hidden; position: relative; box-shadow: 0 40px 80px -30px rgba(0,0,0,.7), 0 0 0 1px rgba(255,255,255,.08); flex-shrink: 0; }
+  .phone-inner { position: absolute; inset: 0; padding: 18px 20px 20px; display: flex; flex-direction: column; overflow: hidden; }
+  .web { border-radius: 20px; overflow: hidden; position: relative; height: 620px; box-shadow: 0 40px 80px -30px rgba(0,0,0,.7), 0 0 0 1px rgba(255,255,255,.08); }
+  .web-bar { height: 34px; display: flex; align-items: center; gap: 6px; padding: 0 14px; background: rgba(255,255,255,.05); border-bottom: 1px solid rgba(255,255,255,.08); }
+  .dot { width: 9px; height: 9px; border-radius: 50%; background: rgba(255,255,255,.22); }
+  .web-inner { padding: 18px 22px; height: calc(100% - 34px); overflow: hidden; }
+
+  /* ==== ORTAK MİNİ PARÇALAR ==== */
+  .statusbar { display: flex; justify-content: space-between; font-size: 12px; font-weight: 650; margin-bottom: 14px; letter-spacing: .01em; opacity: .85; }
+  .card { border-radius: 24px; padding: 14px; position: relative; overflow: hidden; }
+  .prod-img { aspect-ratio: 4/3; border-radius: 16px; display: flex; align-items: center; justify-content: center; font-size: 46px; }
+  .pill { display: inline-flex; align-items: center; gap: 5px; border-radius: 999px; padding: 4px 9px; font-size: 10px; font-weight: 700; }
+  .row { display: flex; align-items: center; gap: 8px; }
+  .between { display: flex; align-items: center; justify-content: space-between; }
+  .tabbar { position: absolute; left: 22px; right: 22px; bottom: 18px; height: 62px; border-radius: 31px; display: flex; align-items: center; justify-content: space-around; font-size: 10px; font-weight: 650; z-index: 5; }
+  .tab { display: flex; flex-direction: column; align-items: center; gap: 3px; opacity: .55; }
+  .tab.on { opacity: 1; }
+  .tab-ico { font-size: 18px; line-height: 1; }
+  .tnum { font-variant-numeric: tabular-nums; }
+  .badge { position: absolute; top: 10px; left: 10px; border-radius: 999px; padding: 4px 9px; font-size: 11px; font-weight: 800; }
+  .verdict { position: absolute; top: 10px; right: 10px; border-radius: 999px; padding: 4px 9px; font-size: 9.5px; font-weight: 700; letter-spacing: .03em; }
+
+  /* ================= 1. AURORA GLASS ================= */
+  .aurora { background: #071019; color: #eef6fa; }
+  .aurora::before { content: ""; position: absolute; inset: -40%; background: radial-gradient(circle at 22% 8%, #3ef0c6 0%, transparent 34%), radial-gradient(circle at 84% 4%, #7c5cff 0%, transparent 36%), radial-gradient(circle at 60% 96%, #ff7e6b 0%, transparent 32%); filter: blur(14px); opacity: .5; }
+  .aurora .phone-inner { position: relative; z-index: 1; }
+  .aurora .statusbar { color: #d9f3ee; }
+  .aurora .glass { background: rgba(16, 32, 44, .55); backdrop-filter: blur(22px) saturate(1.4); border: 1px solid rgba(196, 255, 240, .16); }
+  .aurora .greet { font-size: 30px; font-weight: 760; letter-spacing: -.04em; line-height: 1.02; }
+  .aurora .sub { font-size: 12px; color: #8fb3bd; margin-top: 4px; }
+  .aurora .search { height: 46px; border-radius: 23px; display: flex; align-items: center; padding: 0 16px; font-size: 13px; color: #93b8c4; }
+  .aurora .chiprow { display: flex; gap: 7px; margin-top: 220px; position: relative; z-index: 1; }
+  .aurora .chip { border-radius: 999px; padding: 7px 12px; font-size: 11px; font-weight: 650; background: rgba(16,32,44,.55); border: 1px solid rgba(196,255,240,.14); color: #a7c8d2; }
+  .aurora .chip.on { background: #3ef0c6; color: #04211a; border-color: transparent; }
+  .aurora .deal { margin-top: 12px; display: flex; gap: 11px; align-items: center; padding: 10px; border-radius: 22px; }
+  .aurora .deal .prod-img { width: 72px; height: 72px; aspect-ratio: auto; border-radius: 16px; font-size: 30px; flex-shrink: 0; }
+  .aurora .deal .name { font-size: 11.5px; font-weight: 650; line-height: 1.25; color: #e6f3f6; }
+  .aurora .deal .price { font-size: 19px; font-weight: 800; letter-spacing: -.03em; color: #3ef0c6; }
+  .aurora .deal .old { font-size: 10.5px; color: #7fa4b0; text-decoration: line-through; }
+  .aurora .tabbar { background: rgba(8, 22, 32, .72); backdrop-filter: blur(24px); border: 1px solid rgba(196,255,240,.15); }
+  .aurora .tab.on .tab-ico { color: #3ef0c6; }
+  .aurora .tab.on { color: #3ef0c6; }
+  .aurora-detail .big-img { height: 260px; border-radius: 28px; display: flex; align-items: center; justify-content: center; font-size: 92px; }
+  .aurora-detail .price-big { font-size: 44px; font-weight: 820; letter-spacing: -.05em; color: #3ef0c6; }
+  .aurora-detail .statrow { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; margin-top: 10px; }
+  .aurora-detail .stat { border-radius: 16px; padding: 9px 8px; text-align: center; }
+  .aurora-detail .stat b { display: block; font-size: 14px; font-weight: 750; }
+  .aurora-detail .stat span { font-size: 9px; color: #8fb3bd; }
+  .aurora-detail .chart { height: 150px; border-radius: 22px; margin-top: 12px; padding: 12px; }
+  .aurora-detail svg { width: 100%; height: 100%; }
+
+  /* ================= 2. PAZAR GAZETESİ ================= */
+  .paper { background: #f3ede1; color: #1a1612; }
+  .paper .statusbar { color: #1a1612; }
+  .paper .masthead { border-bottom: 3px solid #1a1612; padding-bottom: 10px; display: flex; justify-content: space-between; align-items: baseline; }
+  .paper .logo { font-family: Georgia, 'Times New Roman', serif; font-size: 26px; font-weight: 900; letter-spacing: -.045em; }
+  .paper .date { font-size: 10px; text-transform: uppercase; letter-spacing: .12em; opacity: .65; }
+  .paper .greet { font-family: Georgia, serif; font-size: 31px; font-weight: 900; letter-spacing: -.035em; line-height: 1; margin-top: 12px; }
+  .paper .sub { font-size: 11.5px; opacity: .65; margin-top: 5px; }
+  .paper .ticker { margin-top: 11px; background: #1a1612; color: #f3ede1; border-radius: 10px; padding: 8px 12px; font-family: Georgia, serif; font-size: 11px; display: flex; justify-content: space-between; align-items: center; }
+  .paper .ticker b { color: #ff5a36; }
+  .paper .lead { margin-top: 12px; border-radius: 18px; border: 1.5px solid #1a1612; overflow: hidden; display: grid; grid-template-columns: 128px 1fr; background: #fbf8f1; }
+  .paper .lead .prod-img { border-radius: 0; border-right: 1.5px solid #1a1612; font-size: 38px; aspect-ratio: auto; }
+  .paper .lead .body { padding: 10px 11px; }
+  .paper .kicker { font-size: 9px; letter-spacing: .16em; text-transform: uppercase; font-weight: 800; color: #c8371b; }
+  .paper .lead h3 { font-family: Georgia, serif; font-size: 14px; line-height: 1.12; margin-top: 4px; font-weight: 800; }
+  .paper .lead .price { font-family: Georgia, serif; font-size: 25px; font-weight: 900; margin-top: 7px; letter-spacing: -.03em; }
+  .paper .lead .old { font-size: 10.5px; text-decoration: line-through; opacity: .5; margin-left: 5px; font-family: Georgia, serif; }
+  .paper .stamp { display: inline-block; border: 1.5px solid #c8371b; color: #c8371b; border-radius: 4px; padding: 2px 5px; font-size: 9px; font-weight: 900; letter-spacing: .08em; transform: rotate(-2deg); }
+  .paper .list { margin-top: 12px; border-top: 1.5px solid #1a1612; }
+  .paper .lrow { display: flex; align-items: center; gap: 10px; padding: 9px 0; border-bottom: 1px solid rgba(26,22,18,.22); }
+  .paper .lrow .ic { width: 46px; height: 46px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 22px; flex-shrink: 0; }
+  .paper .lrow .t { font-size: 11.5px; font-weight: 700; line-height: 1.2; }
+  .paper .lrow .m { font-size: 9.5px; opacity: .6; margin-top: 2px; }
+  .paper .lrow .p { margin-left: auto; text-align: right; font-family: Georgia, serif; font-weight: 900; font-size: 15px; white-space: nowrap; }
+  .paper .lrow .p small { display: block; font-size: 9px; text-decoration: line-through; opacity: .5; font-weight: 500; }
+  .paper .tabbar { background: #1a1612; color: #f3ede1; border-radius: 18px; }
+  .paper .tab.on { color: #ff5a36; }
+  .paper-detail .masthead2 { display: flex; justify-content: space-between; align-items: center; border-bottom: 3px solid #1a1612; padding-bottom: 9px; }
+  .paper-detail .back { font-family: Georgia, serif; font-weight: 800; font-size: 14px; }
+  .paper-detail .hero { margin-top: 12px; border: 1.5px solid #1a1612; border-radius: 20px; overflow: hidden; background: #fbf8f1; }
+  .paper-detail .hero .prod-img { aspect-ratio: 16/9; font-size: 64px; border-bottom: 1.5px solid #1a1612; border-radius: 0; }
+  .paper-detail h1 { font-family: Georgia, serif; font-size: 22px; line-height: 1.06; font-weight: 900; letter-spacing: -.03em; padding: 12px 13px 0; }
+  .paper-detail .verdictbox { margin: 10px 13px 13px; display: flex; gap: 8px; align-items: center; }
+  .paper-detail .price-line { display: flex; align-items: baseline; gap: 8px; padding: 0 13px 13px; }
+  .paper-detail .price-line b { font-family: Georgia, serif; font-size: 36px; font-weight: 900; letter-spacing: -.04em; }
+  .paper-detail .price-line s { opacity: .5; font-family: Georgia, serif; }
+  .paper-detail .compare { margin-top: 12px; border: 1.5px solid #1a1612; border-radius: 18px; background: #fbf8f1; overflow: hidden; }
+  .paper-detail .chead { padding: 9px 12px; background: #1a1612; color: #f3ede1; font-size: 10px; letter-spacing: .14em; text-transform: uppercase; font-weight: 800; display: flex; justify-content: space-between; }
+  .paper-detail .crow { display: flex; align-items: center; padding: 9px 12px; border-bottom: 1px solid rgba(26,22,18,.18); font-size: 12px; }
+  .paper-detail .crow:last-child { border-bottom: 0; }
+  .paper-detail .crow .s { font-weight: 800; }
+  .paper-detail .crow .t { margin-left: auto; font-family: Georgia, serif; font-weight: 900; font-size: 15px; }
+  .paper-detail .crow.best { background: #ffe1d6; }
+  .paper-detail .crow.best .t { color: #c8371b; }
+
+  /* ================= 3. NEON RADAR ================= */
+  .neon { background: #08090b; color: #f2f5ee; }
+  .neon .statusbar { color: #c9d1c2; }
+  .neon .topline { display: flex; justify-content: space-between; align-items: center; font-size: 10px; letter-spacing: .14em; text-transform: uppercase; color: #7f8a7c; }
+  .neon .live { color: #c6ff3d; display: inline-flex; align-items: center; gap: 6px; }
+  .neon .live i { width: 7px; height: 7px; border-radius: 50%; background: #c6ff3d; box-shadow: 0 0 12px #c6ff3d; display: inline-block; }
+  .neon .greet { font-size: 33px; font-weight: 800; letter-spacing: -.045em; line-height: 1; margin-top: 10px; }
+  .neon .greet span { color: #c6ff3d; }
+  .neon .sub { font-family: ui-monospace, monospace; font-size: 10.5px; color: #7f8a7c; margin-top: 6px; letter-spacing: .02em; }
+  .neon .radar-strip { margin-top: 11px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+  .neon .kpi { border-radius: 12px; padding: 8px 7px; background: #0e1114; border: 1px solid #1e2428; }
+  .neon .kpi b { display: block; font-family: ui-monospace, monospace; font-size: 16px; letter-spacing: -.03em; }
+  .neon .kpi span { font-size: 8.5px; color: #7f8a7c; text-transform: uppercase; letter-spacing: .08em; }
+  .neon .alert { margin-top: 11px; border-radius: 16px; padding: 10px 11px; background: linear-gradient(135deg, rgba(198,255,61,.16), rgba(198,255,61,.03)); border: 1px solid rgba(198,255,61,.35); display: flex; gap: 10px; align-items: center; }
+  .neon .alert .prod-img { width: 54px; height: 54px; border-radius: 12px; aspect-ratio: auto; font-size: 26px; flex-shrink: 0; }
+  .neon .alert .n { font-size: 11px; font-weight: 650; line-height: 1.22; }
+  .neon .alert .p { font-family: ui-monospace, monospace; font-size: 18px; font-weight: 800; color: #c6ff3d; letter-spacing: -.03em; }
+  .neon .alert .p s { font-size: 10px; color: #7f8a7c; font-weight: 400; margin-left: 4px; }
+  .neon .tag { font-family: ui-monospace, monospace; font-size: 9px; color: #0a0c08; background: #c6ff3d; border-radius: 5px; padding: 2px 5px; font-weight: 800; }
+  .neon .tag.warn { background: #ffb020; }
+  .neon .tag.blue { background: #57b8ff; }
+  .neon .filterrow { display: flex; gap: 6px; margin-top: 12px; }
+  .neon .fchip { font-family: ui-monospace, monospace; font-size: 10px; border-radius: 8px; padding: 6px 9px; border: 1px solid #252c31; color: #97a394; }
+  .neon .fchip.on { background: #c6ff3d; color: #0a0c08; border-color: transparent; font-weight: 800; }
+  .neon .list { margin-top: 10px; display: flex; flex-direction: column; gap: 7px; }
+  .neon .item { display: flex; gap: 9px; align-items: center; border-radius: 14px; padding: 8px; background: #0e1114; border: 1px solid #1c2226; }
+  .neon .item .prod-img { width: 48px; height: 48px; border-radius: 10px; aspect-ratio: auto; font-size: 22px; flex-shrink: 0; }
+  .neon .item .n { font-size: 11px; font-weight: 650; line-height: 1.2; }
+  .neon .item .meta { font-family: ui-monospace, monospace; font-size: 9px; color: #7f8a7c; margin-top: 3px; }
+  .neon .item .p { margin-left: auto; text-align: right; font-family: ui-monospace, monospace; white-space: nowrap; }
+  .neon .item .p b { display: block; font-size: 14px; color: #f2f5ee; }
+  .neon .item .p s { font-size: 9px; color: #667065; }
+  .neon .tabbar { background: #0d1012; border: 1px solid #222a2e; border-radius: 18px; }
+  .neon .tab.on { color: #c6ff3d; }
+  .neon-detail .hero { height: 200px; border-radius: 18px; display: flex; align-items: center; justify-content: center; font-size: 74px; border: 1px solid #1e2428; }
+  .neon-detail .sym { font-family: ui-monospace, monospace; font-size: 10px; color: #7f8a7c; letter-spacing: .12em; margin-top: 12px; text-transform: uppercase; }
+  .neon-detail h2 { font-size: 20px; font-weight: 780; letter-spacing: -.03em; line-height: 1.1; margin-top: 4px; }
+  .neon-detail .big { font-family: ui-monospace, monospace; font-size: 40px; font-weight: 800; color: #c6ff3d; letter-spacing: -.05em; margin-top: 8px; }
+  .neon-detail .chart { margin-top: 10px; height: 140px; border-radius: 16px; background: #0d1013; border: 1px solid #1c2226; padding: 10px; }
+  .neon-detail .chart svg { width: 100%; height: 100%; }
+  .neon-detail .srow { display: flex; justify-content: space-between; padding: 8px 2px; border-bottom: 1px solid #1a2024; font-family: ui-monospace, monospace; font-size: 10.5px; }
+  .neon-detail .srow b { color: #c6ff3d; font-weight: 700; }
+  .neon-detail .srow:nth-child(2) b { color: #f2f5ee; }
+
+  /* ==== WEB MOCK'LAR ==== */
+  .web .web-inner { display: flex; flex-direction: column; gap: 14px; }
+  .web-top { display: flex; align-items: center; gap: 14px; }
+  .web-logo { font-weight: 800; font-size: 15px; letter-spacing: -.02em; }
+  .web-nav { display: flex; gap: 14px; font-size: 11px; opacity: .6; margin-left: 12px; }
+  .web-search { margin-left: auto; height: 34px; border-radius: 999px; padding: 0 14px; display: flex; align-items: center; font-size: 11px; min-width: 210px; }
+  .web-hero { display: grid; grid-template-columns: 1.2fr 1fr; gap: 14px; align-items: center; }
+  .web-h1 { font-size: 34px; font-weight: 820; letter-spacing: -.045em; line-height: 1.0; }
+  .web-sub { font-size: 11.5px; opacity: .6; margin-top: 7px; line-height: 1.45; max-width: 300px; }
+  .web-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  .web-card { border-radius: 18px; padding: 9px; }
+  .web-card .prod-img { font-size: 30px; aspect-ratio: 16/10; border-radius: 12px; }
+  .web-card .n { font-size: 10px; font-weight: 650; line-height: 1.2; margin-top: 7px; min-height: 24px; }
+  .web-card .p { font-size: 15px; font-weight: 800; margin-top: 3px; }
+  .web-side { display: flex; flex-direction: column; gap: 10px; }
+  .web-kpi { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .web-kpi .k { border-radius: 14px; padding: 10px; }
+  .web-kpi .k b { display: block; font-size: 20px; font-weight: 800; letter-spacing: -.03em; }
+  .web-kpi .k span { font-size: 9px; opacity: .55; text-transform: uppercase; letter-spacing: .1em; }
+
+  .aurora-web { background: #071019; color: #eef6fa; }
+  .aurora-web .web-inner { background: linear-gradient(135deg, rgba(62,240,198,.08), transparent 40%, rgba(124,92,255,.12)); }
+  .aurora-web .web-search { background: rgba(16,32,44,.6); border: 1px solid rgba(196,255,240,.14); color: #8fb3bd; }
+  .aurora-web .web-card { background: rgba(16,32,44,.55); border: 1px solid rgba(196,255,240,.14); }
+  .aurora-web .web-kpi .k { background: rgba(16,32,44,.55); border: 1px solid rgba(196,255,240,.14); }
+  .aurora-web .web-card .p { color: #3ef0c6; }
+  .aurora-web .web-h1 span { color: #3ef0c6; }
+  .aurora-web .web-sub { color: #9dbfc8; }
+
+  .paper-web { background: #f3ede1; color: #1a1612; }
+  .paper-web .web-bar { background: #e7dfd0; border-color: rgba(26,22,18,.15); }
+  .paper-web .dot { background: rgba(26,22,18,.25); }
+  .paper-web .web-search { background: #fbf8f1; border: 1.5px solid #1a1612; color: #6a6258; }
+  .paper-web .web-h1 { font-family: Georgia, serif; font-weight: 900; letter-spacing: -.04em; }
+  .paper-web .web-h1 span { color: #c8371b; font-style: italic; }
+  .paper-web .web-card { background: #fbf8f1; border: 1.5px solid #1a1612; }
+  .paper-web .web-card .p { font-family: Georgia, serif; font-weight: 900; }
+  .paper-web .web-kpi .k { background: #fbf8f1; border: 1.5px solid #1a1612; }
+  .paper-web .web-kpi .k b { font-family: Georgia, serif; }
+  .paper-web .web-nav { opacity: .75; }
+
+  .neon-web { background: #08090b; color: #f2f5ee; }
+  .neon-web .web-bar { background: #0e1114; border-color: #1e2428; }
+  .neon-web .web-search { background: #0e1114; border: 1px solid #222a2e; color: #7f8a7c; font-family: ui-monospace, monospace; }
+  .neon-web .web-h1 { letter-spacing: -.045em; }
+  .neon-web .web-h1 span { color: #c6ff3d; }
+  .neon-web .web-sub { color: #96a294; font-family: ui-monospace, monospace; font-size: 10.5px; }
+  .neon-web .web-card { background: #0e1114; border: 1px solid #1d2427; }
+  .neon-web .web-card .p { font-family: ui-monospace, monospace; color: #c6ff3d; }
+  .neon-web .web-kpi .k { background: #0e1114; border: 1px solid #1d2427; }
+  .neon-web .web-kpi .k b { font-family: ui-monospace, monospace; }
+</style>
+</head>
+<body>
+  <h2 class="section-title">Fırsat Radarı — 3 Tasarım Yönü · onay sonrası mobil + web uygulanacak</h2>
+
+  <!-- ============ 1 ============ -->
+  <section class="direction">
+    <div class="dir-head">
+      <div class="dir-num">01</div>
+      <div>
+        <div class="dir-title">Aurora Glass</div>
+        <div class="dir-sub">Apple iOS 26 / “Liquid Glass” UI kitinden ilham. Koyu derin deniz üzerinde aurora ışıkları, buzlu cam kartlar, büyük selamlama ve dinamik ada tarzı bildirim balonu. Sakin, pahalı, “native iOS” hissi.</div>
+      </div>
+      <div class="swatches"><span class="sw" style="background:#071019"></span><span class="sw" style="background:#3ef0c6"></span><span class="sw" style="background:#7c5cff"></span><span class="sw" style="background:#ff7e6b"></span><span class="sw" style="background:#eef6fa"></span></div>
+    </div>
+    <div class="stage">
+      <div>
+        <div class="screen-label">Mobil · Radar</div>
+        <div class="phone aurora">
+          <div class="phone-inner">
+            <div class="statusbar"><span>9:41</span><span>●●● ▮▮▮</span></div>
+            <div class="row between">
+              <span class="pill glass" style="color:#3ef0c6">◉ Fırsat Radarı</span>
+              <span class="pill glass" style="color:#bfd9df"><span style="width:6px;height:6px;border-radius:50%;background:#3ef0c6;display:inline-block"></span> Otomatik canlı</span>
+            </div>
+            <div style="margin-top:18px">
+              <div class="greet">İyi akşamlar,<br>Ceyhan</div>
+              <div class="sub">17 Aralık Çarşamba · 1.048 ürün · 12,1 sn</div>
+            </div>
+            <div class="search glass" style="margin-top:16px">⌕ &nbsp;Ürün, marka veya kategori ara</div>
+            <div class="chiprow"><span class="chip on">Tümü</span><span class="chip">Elektronik</span><span class="chip">Ev</span><span class="chip">Moda</span></div>
+            <div class="deal glass">
+              <div class="prod-img" style="background:linear-gradient(135deg,#20281f,#3b4a2a)">☕</div>
+              <div style="flex:1;min-width:0">
+                <div class="row"><span class="pill" style="background:rgba(62,240,198,.16);color:#3ef0c6">GERÇEK FIRSAT</span><span style="font-size:9px;color:#7fa4b0;margin-left:auto">Hepsiburada</span></div>
+                <div class="name" style="margin-top:4px">Philips 5400 LatteGo Tam Otomatik Espresso</div>
+                <div class="row" style="margin-top:3px"><span class="price">₺16.999</span><span class="old">₺24.999</span><span class="pill" style="background:#3ef0c6;color:#04211a;margin-left:auto">%32</span></div>
+              </div>
+            </div>
+            <div class="deal glass">
+              <div class="prod-img" style="background:linear-gradient(135deg,#2b1f2e,#4a2a4f)">💄</div>
+              <div style="flex:1;min-width:0">
+                <div class="row"><span class="pill" style="background:rgba(255,180,80,.18);color:#ffb450">ŞÜPHELİ</span><span style="font-size:9px;color:#7fa4b0;margin-left:auto">Hepsiburada</span></div>
+                <div class="name" style="margin-top:4px">Flormar Sheer Up Ruj 018 · Amazon’da ₺63 daha ucuz</div>
+                <div class="row" style="margin-top:3px"><span class="price">₺399</span><span class="old">₺449</span><span class="pill" style="background:#ffb450;color:#2a1600;margin-left:auto">%11</span></div>
+              </div>
+            </div>
+            <div class="tabbar">
+              <div class="tab on"><span class="tab-ico">◎</span>Fırsatlar</div>
+              <div class="tab"><span class="tab-ico">◔</span>Bildirim</div>
+              <div class="tab"><span class="tab-ico">⚙</span>Ayarlar</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div>
+        <div class="screen-label">Mobil · Ürün Detayı</div>
+        <div class="phone aurora aurora-detail">
+          <div class="phone-inner">
+            <div class="statusbar"><span>9:41</span><span>●●● ▮▮▮</span></div>
+            <div class="row between"><span class="pill glass" style="color:#bfd9df">← Fırsatlar</span><span class="pill glass" style="color:#3ef0c6">◉ Akakçe · 8 satıcı</span></div>
+            <div class="big-img glass" style="margin-top:12px;background:linear-gradient(135deg,#1c2b22,#31462f)">☕</div>
+            <div style="margin-top:12px">
+              <div style="font-size:10px;letter-spacing:.14em;color:#7fa4b0;text-transform:uppercase;font-weight:700">Hepsiburada · Ev & Yaşam</div>
+              <div style="font-size:21px;font-weight:780;letter-spacing:-.03em;line-height:1.1;margin-top:4px">Philips 5400 LatteGo Tam Otomatik Espresso Makinesi</div>
+            </div>
+            <div class="row" style="margin-top:10px;align-items:baseline"><span class="price-big">₺16.999</span><span style="font-size:13px;color:#7fa4b0;text-decoration:line-through">₺24.999</span><span class="pill" style="background:#3ef0c6;color:#04211a;margin-left:auto">%32</span></div>
+            <div class="statrow">
+              <div class="stat glass"><b>₺16.949</b><span>90 gün dibi</span></div>
+              <div class="stat glass"><b>%38</b><span>şişirme riski</span></div>
+              <div class="stat glass"><b>₺17.639</b><span>en ucuz rakip</span></div>
+            </div>
+            <div class="chart glass">
+              <svg viewBox="0 0 320 120" preserveAspectRatio="none">
+                <path d="M0,88 L26,80 L52,84 L78,70 L104,74 L130,60 L156,64 L182,48 L208,54 L234,36 L260,42 L286,24 L320,18 L320,120 L0,120 Z" fill="rgba(62,240,198,.16)"/>
+                <path d="M0,88 L26,80 L52,84 L78,70 L104,74 L130,60 L156,64 L182,48 L208,54 L234,36 L260,42 L286,24 L320,18" fill="none" stroke="#3ef0c6" stroke-width="2.4" stroke-linejoin="round"/>
+                <line x1="0" y1="100" x2="320" y2="100" stroke="rgba(196,255,240,.2)" stroke-dasharray="3 4"/>
+              </svg>
+            </div>
+            <div class="tabbar">
+              <div class="tab on"><span class="tab-ico">◎</span>Fırsatlar</div>
+              <div class="tab"><span class="tab-ico">◔</span>Bildirim</div>
+              <div class="tab"><span class="tab-ico">⚙</span>Ayarlar</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div>
+        <div class="screen-label">Web · Ana ekran</div>
+        <div class="web aurora-web">
+          <div class="web-bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span></div>
+          <div class="web-inner">
+            <div class="web-top"><span class="web-logo">◉ Fırsat Radarı</span><span class="web-nav"><span>Fırsatlar</span><span>Bildirimler</span><span>Ayarlar</span></span><span class="web-search">⌕ &nbsp;Ürün, marka veya kategori ara</span></div>
+            <div class="web-hero">
+              <div>
+                <div class="web-h1">İyi akşamlar,<br><span>Ceyhan</span></div>
+                <div class="web-sub">Fiyat düşüşleri anında burada. Akakçe’deki tüm satıcıları karşılaştır, gerçek indirimi geçmişten doğrula.</div>
+              </div>
+              <div class="web-kpi">
+                <div class="k"><b style="color:#3ef0c6">518</b><span>gerçek fırsat</span></div>
+                <div class="k"><b style="color:#ffb450">294</b><span>şüpheli</span></div>
+                <div class="k"><b>236</b><span>doğrulanmadı</span></div>
+                <div class="k"><b style="color:#3ef0c6">%97</b><span>en iyi indirim</span></div>
+              </div>
+            </div>
+            <div class="web-grid">
+              <div class="web-card"><div class="prod-img" style="background:linear-gradient(135deg,#20281f,#3b4a2a)">☕</div><div class="n">Philips 5400 LatteGo Espresso</div><div class="row between"><span class="p">₺16.999</span><span class="pill" style="background:#3ef0c6;color:#04211a">%32</span></div></div>
+              <div class="web-card"><div class="prod-img" style="background:linear-gradient(135deg,#1b2733,#2f4258)">🎧</div><div class="n">Sony WH-1000XM5 Kulaklık</div><div class="row between"><span class="p">₺12.550</span><span class="pill" style="background:#3ef0c6;color:#04211a">%25</span></div></div>
+              <div class="web-card"><div class="prod-img" style="background:linear-gradient(135deg,#2b1f2e,#4a2a4f)">💄</div><div class="n">Flormar Sheer Up Ruj 018</div><div class="row between"><span class="p" style="color:#ffb450">₺399</span><span class="pill" style="background:#ffb450;color:#2a1600">%11</span></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 2 ============ -->
+  <section class="direction">
+    <div class="dir-head">
+      <div class="dir-num">02</div>
+      <div>
+        <div class="dir-title">Pazar Gazetesi</div>
+        <div class="dir-sub">Editoryal / gazete estetiği: krem kağıt, mürekkep siyahı, serif manşetler ve kırmızı “damga”. Fırsatlar bir gazetenin baş sayfası gibi hiyerarşik; indirim etiketi bir kaşe gibi. Web tarafı geniş kolonlu bir dergi sayfası, mobil gazete sayfası.</div>
+      </div>
+      <div class="swatches"><span class="sw" style="background:#f3ede1"></span><span class="sw" style="background:#1a1612"></span><span class="sw" style="background:#c8371b"></span><span class="sw" style="background:#ff5a36"></span><span class="sw" style="background:#fbf8f1"></span></div>
+    </div>
+    <div class="stage">
+      <div>
+        <div class="screen-label">Mobil · Radar</div>
+        <div class="phone paper">
+          <div class="phone-inner">
+            <div class="statusbar"><span>9:41</span><span>●●● ▮▮▮</span></div>
+            <div class="masthead"><span class="logo">Fırsat Radarı</span><span class="date">17 Aralık · Akşam</span></div>
+            <div class="greet">İyi akşamlar, Ceyhan.</div>
+            <div class="sub">Bugünün en iyi fırsatları gazeten gibi.</div>
+            <div class="ticker"><span>Çarşamba sayısı</span><span><b>518</b> gerçek · 294 şüpheli</span></div>
+            <div class="lead">
+              <div class="prod-img" style="background:linear-gradient(135deg,#e8e1d2,#d3c8b4)">☕</div>
+              <div class="body">
+                <div class="kicker">GÜNÜN FIRSATI</div>
+                <h3>Philips 5400 LatteGo Espresso Makinesi</h3>
+                <div><span class="price">₺16.999</span><span class="old">₺24.999</span></div>
+                <div class="row" style="margin-top:7px"><span class="stamp">GERÇEK</span><span style="font-size:10px;opacity:.6">Hepsiburada · %32</span></div>
+              </div>
+            </div>
+            <div class="list">
+              <div class="lrow"><div class="ic" style="background:#e8e1d2">🎧</div><div><div class="t">Sony WH-1000XM5 Kablosuz Kulaklık</div><div class="m">Trendyol · son 6 ayın en düşüğü</div></div><div class="p">₺12.550<small>₺16.999</small></div></div>
+              <div class="lrow"><div class="ic" style="background:#f0dcd6">💄</div><div><div class="t">Flormar Sheer Up Ruj 018</div><div class="m">Amazon’da ₺63 daha ucuz</div></div><div class="p" style="color:#c8371b">₺399<small>₺449</small></div></div>
+              <div class="lrow"><div class="ic" style="background:#dde6dc">🤖</div><div><div class="t">Roborock S9 Robot Süpürge</div><div class="m">Pazarama · %29 indirim</div></div><div class="p">₺15.999<small>₺22.499</small></div></div>
+            </div>
+            <div class="tabbar">
+              <div class="tab on"><span class="tab-ico">◎</span>Fırsatlar</div>
+              <div class="tab"><span class="tab-ico">◔</span>Bildirim</div>
+              <div class="tab"><span class="tab-ico">⚙</span>Ayarlar</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div>
+        <div class="screen-label">Mobil · Ürün Detayı</div>
+        <div class="phone paper paper-detail">
+          <div class="phone-inner">
+            <div class="statusbar"><span>9:41</span><span>●●● ▮▮▮</span></div>
+            <div class="masthead2"><span class="back">← Fırsatlar</span><span class="date">ÜRÜN DOSYASI</span></div>
+            <div class="hero">
+              <div class="prod-img" style="background:linear-gradient(135deg,#e8e1d2,#d3c8b4)">☕</div>
+              <h1>Philips 5400 LatteGo Tam Otomatik Espresso Makinesi</h1>
+              <div class="verdictbox"><span class="stamp">GERÇEK FIRSAT</span><span style="font-size:10px;opacity:.6">Hepsiburada · Ev & Yaşam</span></div>
+              <div class="price-line"><b>₺16.999</b><s>₺24.999</s><span style="margin-left:auto;font-weight:800;font-size:11px">%32</span></div>
+            </div>
+            <div class="compare">
+              <div class="chead"><span>Satıcı</span><span>Kargo dahil</span></div>
+              <div class="crow best"><span class="s">Amazon Türkiye</span><span class="t">₺16.949</span></div>
+              <div class="crow"><span class="s">n11</span><span class="t">₺17.299</span></div>
+              <div class="crow"><span class="s">Pazarama</span><span class="t">₺17.639</span></div>
+              <div class="crow"><span class="s">Hepsiburada <small style="font-weight:500;opacity:.55">(bu sayfa)</small></span><span class="t">₺16.999</span></div>
+            </div>
+            <div class="tabbar">
+              <div class="tab on"><span class="tab-ico">◎</span>Fırsatlar</div>
+              <div class="tab"><span class="tab-ico">◔</span>Bildirim</div>
+              <div class="tab"><span class="tab-ico">⚙</span>Ayarlar</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div>
+        <div class="screen-label">Web · Ana ekran</div>
+        <div class="web paper-web">
+          <div class="web-bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span></div>
+          <div class="web-inner">
+            <div class="web-top"><span class="web-logo" style="font-family:Georgia,serif;font-size:19px">Fırsat Radarı</span><span class="web-nav"><span>Fırsatlar</span><span>Bildirimler</span><span>Ayarlar</span></span><span class="web-search">⌕ &nbsp;Ürün, marka veya kategori ara</span></div>
+            <div class="web-hero">
+              <div>
+                <div class="web-h1">İyi akşamlar,<br><span>Ceyhan.</span></div>
+                <div class="web-sub">Fırsatlar bir manşet gibi: önce gerçek mi, sonra kaç para. Akakçe’deki tüm satıcılar kargo dahil karşılaştırılır.</div>
+              </div>
+              <div class="web-kpi">
+                <div class="k"><b>518</b><span>gerçek fırsat</span></div>
+                <div class="k"><b>294</b><span>şüpheli</span></div>
+                <div class="k"><b>236</b><span>doğrulanmadı</span></div>
+                <div class="k"><b>%97</b><span>en iyi indirim</span></div>
+              </div>
+            </div>
+            <div class="web-grid">
+              <div class="web-card"><div class="prod-img" style="background:#e8e1d2">☕</div><div class="n" style="font-family:Georgia,serif;font-size:11px;font-weight:800">Philips 5400 LatteGo Espresso</div><div class="p">₺16.999 <span class="stamp">%32</span></div></div>
+              <div class="web-card"><div class="prod-img" style="background:#e8e1d2">🎧</div><div class="n" style="font-family:Georgia,serif;font-size:11px;font-weight:800">Sony WH-1000XM5 Kulaklık</div><div class="p">₺12.550 <span class="stamp">%25</span></div></div>
+              <div class="web-card"><div class="prod-img" style="background:#f0dcd6">💄</div><div class="n" style="font-family:Georgia,serif;font-size:11px;font-weight:800">Flormar Sheer Up Ruj 018</div><div class="p" style="color:#c8371b">₺399 <span class="stamp">%11</span></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 3 ============ -->
+  <section class="direction">
+    <div class="dir-head">
+      <div class="dir-num">03</div>
+      <div>
+        <div class="dir-title">Neon Radar</div>
+        <div class="dir-sub">Finans terminali / radar estetiği: gece siyahı, asit yeşili ve elektrik mavisi, mono rakamlar, canlı sinyal şeridi. Veri yoğun, hızlı, “avcı” hissi. Mobilde yoğun liste, webde terminal tarzı dashboard.</div>
+      </div>
+      <div class="swatches"><span class="sw" style="background:#08090b"></span><span class="sw" style="background:#c6ff3d"></span><span class="sw" style="background:#57b8ff"></span><span class="sw" style="background:#ffb020"></span><span class="sw" style="background:#f2f5ee"></span></div>
+    </div>
+    <div class="stage">
+      <div>
+        <div class="screen-label">Mobil · Radar</div>
+        <div class="phone neon">
+          <div class="phone-inner">
+            <div class="statusbar"><span>9:41</span><span>●●● ▮▮▮</span></div>
+            <div class="topline"><span>FIRSAT_RADARI v1.1</span><span class="live"><i></i>CANLI</span></div>
+            <div class="greet">İyi akşamlar,<br><span>Ceyhan</span></div>
+            <div class="sub">1.048 ürün · son tarama 9 dk önce · 12,1 sn</div>
+            <div class="radar-strip">
+              <div class="kpi"><b style="color:#c6ff3d">518</b><span>gerçek</span></div>
+              <div class="kpi"><b style="color:#ffb020">294</b><span>şüpheli</span></div>
+              <div class="kpi"><b style="color:#57b8ff">236</b><span>doğrulanmadı</span></div>
+              <div class="kpi"><b>%97</b><span>en iyi</span></div>
+            </div>
+            <div class="alert">
+              <div class="prod-img" style="background:linear-gradient(135deg,#20281f,#3b4a2a)">☕</div>
+              <div style="flex:1;min-width:0">
+                <div class="row"><span class="tag">ANLIK DÜŞÜŞ</span><span style="font-family:ui-monospace,monospace;font-size:9px;color:#7f8a7c;margin-left:auto">HEPSİBURADA</span></div>
+                <div class="n" style="margin-top:4px">Philips 5400 LatteGo Espresso</div>
+                <div class="p" style="margin-top:3px">₺16.999<s>₺24.999</s><span class="tag" style="margin-left:6px">%32</span></div>
+              </div>
+            </div>
+            <div class="filterrow"><span class="fchip on">TÜMÜ</span><span class="fchip">GERÇEK</span><span class="fchip">ŞÜPHELİ</span><span class="fchip">ELEKTRONİK</span></div>
+            <div class="list">
+              <div class="item"><div class="prod-img" style="background:linear-gradient(135deg,#1b2733,#2f4258)">🎧</div><div><div class="n">Sony WH-1000XM5 Kulaklık</div><div class="meta">TRENDYOL · %25 · 90G DİBİ</div></div><div class="p"><b style="color:#c6ff3d">₺12.550</b><s>₺16.999</s></div></div>
+              <div class="item"><div class="prod-img" style="background:linear-gradient(135deg,#2b1f2e,#4a2a4f)">💄</div><div><div class="n">Flormar Sheer Up Ruj 018</div><div class="meta" style="color:#ffb020">AMAZON ₺63 DAHA UCUZ</div></div><div class="p"><b style="color:#ffb020">₺399</b><s>₺449</s></div></div>
+              <div class="item"><div class="prod-img" style="background:linear-gradient(135deg,#232323,#3c3c3c)">🤖</div><div><div class="n">Roborock S9 Robot Süpürge</div><div class="meta">PAZARAMA · %29 · 90G DİBİ</div></div><div class="p"><b>₺15.999</b><s>₺22.499</s></div></div>
+            </div>
+            <div class="tabbar">
+              <div class="tab on"><span class="tab-ico">◎</span>Fırsatlar</div>
+              <div class="tab"><span class="tab-ico">◔</span>Bildirim</div>
+              <div class="tab"><span class="tab-ico">⚙</span>Ayarlar</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div>
+        <div class="screen-label">Mobil · Ürün Detayı</div>
+        <div class="phone neon neon-detail">
+          <div class="phone-inner">
+            <div class="statusbar"><span>9:41</span><span>●●● ▮▮▮</span></div>
+            <div class="topline"><span>← FIRSATLAR</span><span>#hepsiburada:HV…</span></div>
+            <div class="hero" style="margin-top:12px;background:linear-gradient(135deg,#1c2b22,#31462f)">☕</div>
+            <div class="sym">HEPSİBURADA · EV & YAŞAM · 17:57</div>
+            <h2>Philips 5400 LatteGo Tam Otomatik Espresso Makinesi</h2>
+            <div class="row" style="align-items:baseline"><span class="big">₺16.999</span><span style="font-family:ui-monospace,monospace;font-size:11px;color:#7f8a7c;margin-left:auto">%32</span></div>
+            <div class="chart">
+              <svg viewBox="0 0 320 120" preserveAspectRatio="none">
+                <g stroke="#1a2024" stroke-width="1"><line x1="0" y1="30" x2="320" y2="30"/><line x1="0" y1="60" x2="320" y2="60"/><line x1="0" y1="90" x2="320" y2="90"/></g>
+                <path d="M0,88 L26,80 L52,84 L78,70 L104,74 L130,60 L156,64 L182,48 L208,54 L234,36 L260,42 L286,24 L320,18 L320,120 L0,120 Z" fill="rgba(198,255,61,.12)"/>
+                <path d="M0,88 L26,80 L52,84 L78,70 L104,74 L130,60 L156,64 L182,48 L208,54 L234,36 L260,42 L286,24 L320,18" fill="none" stroke="#c6ff3d" stroke-width="2.2" stroke-linejoin="round"/>
+                <line x1="0" y1="18" x2="320" y2="18" stroke="#57b8ff" stroke-dasharray="4 4" opacity=".7"/>
+              </svg>
+            </div>
+            <div style="margin-top:8px">
+              <div class="srow"><span>Amazon Türkiye (kargo dahil)</span><b>₺16.949</b></div>
+              <div class="srow"><span>n11</span><b>₺17.299</b></div>
+              <div class="srow"><span>Pazarama</span><b>₺17.639</b></div>
+              <div class="srow"><span>Hepsiburada (bu sayfa)</span><b>₺16.999</b></div>
+            </div>
+            <div class="tabbar">
+              <div class="tab on"><span class="tab-ico">◎</span>Fırsatlar</div>
+              <div class="tab"><span class="tab-ico">◔</span>Bildirim</div>
+              <div class="tab"><span class="tab-ico">⚙</span>Ayarlar</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div>
+        <div class="screen-label">Web · Ana ekran</div>
+        <div class="web neon-web">
+          <div class="web-bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span></div>
+          <div class="web-inner">
+            <div class="web-top"><span class="web-logo" style="font-family:ui-monospace,monospace;font-size:12px;letter-spacing:.04em">◉ FIRSAT_RADARI</span><span class="web-nav" style="font-family:ui-monospace,monospace;font-size:10px"><span>FIRSATLAR</span><span>BİLDİRİM</span><span>AYARLAR</span></span><span class="web-search">/ ÜRÜN, MARKA, KATEGORİ ARA</span></div>
+            <div class="web-hero">
+              <div>
+                <div class="web-h1">İyi akşamlar,<br><span>Ceyhan</span></div>
+                <div class="web-sub">&gt; 518 gerçek fırsat · 294 şüpheli · 1.048 ürün taranıyor. Akakçe’deki tüm satıcılar kargo dahil karşılaştırılır.</div>
+              </div>
+              <div class="web-kpi">
+                <div class="k"><b style="color:#c6ff3d">518</b><span>gerçek</span></div>
+                <div class="k"><b style="color:#ffb020">294</b><span>şüpheli</span></div>
+                <div class="k"><b style="color:#57b8ff">236</b><span>doğrulanmadı</span></div>
+                <div class="k"><b>%97</b><span>en iyi</span></div>
+              </div>
+            </div>
+            <div class="web-grid">
+              <div class="web-card"><div class="prod-img" style="background:linear-gradient(135deg,#20281f,#3b4a2a)">☕</div><div class="n">Philips 5400 LatteGo Espresso</div><div class="row between"><span class="p">₺16.999</span><span class="tag">%32</span></div></div>
+              <div class="web-card"><div class="prod-img" style="background:linear-gradient(135deg,#1b2733,#2f4258)">🎧</div><div class="n">Sony WH-1000XM5 Kulaklık</div><div class="row between"><span class="p">₺12.550</span><span class="tag">%25</span></div></div>
+              <div class="web-card"><div class="prod-img" style="background:linear-gradient(135deg,#2b1f2e,#4a2a4f)">💄</div><div class="n">Flormar Sheer Up Ruj 018</div><div class="row between"><span class="p" style="color:#ffb020">₺399</span><span class="tag warn">%11</span></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</body>
+</html>

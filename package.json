@@ -15,6 +15,7 @@
     "apk": "powershell -ExecutionPolicy Bypass -File android/build-apk.ps1"
   },
   "dependencies": {
+    "@fontsource-variable/dm-sans": "^5.3.1",
     "@fontsource-variable/geist": "^5.3.1",
     "@fontsource-variable/geist-mono": "^5.3.1",
     "@highcharts/react": "^5.5.0",

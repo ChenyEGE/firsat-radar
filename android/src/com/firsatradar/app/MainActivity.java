@@ -59,13 +59,14 @@ public class MainActivity extends Activity {
         super.onCreate(savedInstanceState);
 
         Window window = getWindow();
-        window.setStatusBarColor(Color.parseColor("#080A0D"));
-        window.setNavigationBarColor(Color.parseColor("#080A0D"));
+        window.setStatusBarColor(Color.parseColor("#7FBDF8"));
+        window.setNavigationBarColor(Color.parseColor("#F3F4F7"));
+        applyBarIcons(true, true);
 
         handleIntent(getIntent());
 
         FrameLayout root = new FrameLayout(this);
-        root.setBackgroundColor(Color.parseColor("#080A0D"));
+        root.setBackgroundColor(Color.parseColor("#F3F4F7"));
         root.setOnApplyWindowInsetsListener(new View.OnApplyWindowInsetsListener() {
             @Override
             public android.view.WindowInsets onApplyWindowInsets(View v, android.view.WindowInsets insets) {
@@ -89,7 +90,7 @@ public class MainActivity extends Activity {
         });
 
         webView = new WebView(this);
-        webView.setBackgroundColor(Color.parseColor("#080A0D"));
+        webView.setBackgroundColor(Color.parseColor("#F3F4F7"));
 
         WebSettings s = webView.getSettings();
         s.setJavaScriptEnabled(true);
@@ -219,6 +220,8 @@ public class MainActivity extends Activity {
                 if (o.has("minDiscount")) e.putInt("minDiscount", Math.max(0, o.optInt("minDiscount", 15)));
                 if (o.has("onlyReal")) e.putBoolean("onlyReal", o.optBoolean("onlyReal", true));
                 if (o.has("minDrop")) e.putInt("minDrop", Math.max(0, o.optInt("minDrop", 0)));
+                if (o.has("notifySound")) e.putBoolean("notifySound", o.optBoolean("notifySound", true));
+                if (o.has("island")) e.putBoolean("island", o.optBoolean("island", true));
                 e.apply();
                 runOnUiThread(new Runnable() {
                     @Override
@@ -242,6 +245,8 @@ public class MainActivity extends Activity {
                 o.put("minDiscount", p.getInt("minDiscount", 15));
                 o.put("onlyReal", p.getBoolean("onlyReal", true));
                 o.put("minDrop", p.getInt("minDrop", 0));
+                o.put("notifySound", p.getBoolean("notifySound", true));
+                o.put("island", p.getBoolean("island", true));
             } catch (Exception ignored) {
             }
             return o.toString();
@@ -286,6 +291,23 @@ public class MainActivity extends Activity {
             });
         }
 
+        /** Tema değişince durum çubuğu / gezinme çubuğu renklerini ve ikon açıklığını ayarlar */
+        @JavascriptInterface
+        public void setSystemBars(final String statusHex, final String navHex, final boolean lightStatus, final boolean lightNav) {
+            runOnUiThread(new Runnable() {
+                @Override
+                public void run() {
+                    try {
+                        Window w = getWindow();
+                        w.setStatusBarColor(Color.parseColor(statusHex));
+                        w.setNavigationBarColor(Color.parseColor(navHex));
+                        applyBarIcons(lightStatus, lightNav);
+                    } catch (Exception ignored) {
+                    }
+                }
+            });
+        }
+
         @JavascriptInterface
         public String appVersion() {
             try {
@@ -293,6 +315,25 @@ public class MainActivity extends Activity {
             } catch (Exception e) {
                 return "1.0.0";
             }
+        }
+    }
+
+    /** Açık renkli çubuklarda koyu ikonlar (API 23+ durum, API 26+ gezinme çubuğu) */
+    private void applyBarIcons(boolean lightStatus, boolean lightNav) {
+        try {
+            Window w = getWindow();
+            View decor = w.getDecorView();
+            int flags = decor.getSystemUiVisibility();
+            if (Build.VERSION.SDK_INT >= 23) {
+                if (lightStatus) flags |= View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR;
+                else flags &= ~View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR;
+            }
+            if (Build.VERSION.SDK_INT >= 26) {
+                if (lightNav) flags |= View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR;
+                else flags &= ~View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR;
+            }
+            decor.setSystemUiVisibility(flags);
+        } catch (Exception ignored) {
         }
     }
 

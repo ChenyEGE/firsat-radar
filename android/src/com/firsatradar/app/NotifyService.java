@@ -42,7 +42,8 @@ public class NotifyService extends Service {
     };
     private static final String LIVE_FILE = "/live.json";
     private static final String STATE_FILE = "/state.json";
-    private static final String CHANNEL_DEALS = "firsat_deals";
+    private static final String CHANNEL_DEALS_SOUND = "firsat_deals_sound_v2";
+    private static final String CHANNEL_DEALS_SILENT = "firsat_deals_silent_v2";
     private static final String CHANNEL_SERVICE = "firsat_service";
     private static final int ONGOING_ID = 1001;
 
@@ -122,11 +123,36 @@ public class NotifyService extends Service {
     private static void createChannels(Context ctx) {
         if (Build.VERSION.SDK_INT < 26) return;
         NotificationManager nm = (NotificationManager) ctx.getSystemService(Context.NOTIFICATION_SERVICE);
-        NotificationChannel deals = new NotificationChannel(CHANNEL_DEALS, "Fırsat bildirimleri", NotificationManager.IMPORTANCE_HIGH);
-        deals.setDescription("Yeni fiyat düşüşleri (Ayarlar'daki eşiklere göre)");
-        deals.enableVibration(true);
-        deals.setShowBadge(true);
-        nm.createNotificationChannel(deals);
+        // Eski sessiz kanalı kaldır (ses tercihi artık iki ayrı kanalla yönetiliyor)
+        try {
+            nm.deleteNotificationChannel("firsat_deals");
+        } catch (Exception ignored) {
+        }
+
+        // Sesli kanal: uygulamaya özel "Fırsat" bildirim sesi (res/raw/firsat_notify.ogg)
+        NotificationChannel sound = new NotificationChannel(CHANNEL_DEALS_SOUND, "Fırsat bildirimleri (sesli)", NotificationManager.IMPORTANCE_HIGH);
+        sound.setDescription("Yeni fiyat düşüşleri — özel Fırsat bildirim sesiyle");
+        sound.enableVibration(true);
+        sound.setShowBadge(true);
+        try {
+            android.net.Uri soundUri = android.net.Uri.parse("android.resource://" + ctx.getPackageName() + "/" + R.raw.firsat_notify);
+            android.media.AudioAttributes attrs = new android.media.AudioAttributes.Builder()
+                    .setUsage(android.media.AudioAttributes.USAGE_NOTIFICATION_EVENT)
+                    .setContentType(android.media.AudioAttributes.CONTENT_TYPE_SONIFICATION)
+                    .build();
+            sound.setSound(soundUri, attrs);
+        } catch (Exception ignored) {
+        }
+        nm.createNotificationChannel(sound);
+
+        // Sessiz kanal: yalnızca titreşim + görsel bildirim
+        NotificationChannel silent = new NotificationChannel(CHANNEL_DEALS_SILENT, "Fırsat bildirimleri (sessiz)", NotificationManager.IMPORTANCE_HIGH);
+        silent.setDescription("Yeni fiyat düşüşleri — ses çalmaz");
+        silent.setSound(null, null);
+        silent.enableVibration(true);
+        silent.setShowBadge(true);
+        nm.createNotificationChannel(silent);
+
         NotificationChannel svc = new NotificationChannel(CHANNEL_SERVICE, "Arka plan takibi", NotificationManager.IMPORTANCE_LOW);
         svc.setDescription("Uygulama kapalıyken fiyat kontrolü");
         svc.setShowBadge(false);
@@ -146,7 +172,7 @@ public class NotifyService extends Service {
         Notification.Builder b = Build.VERSION.SDK_INT >= 26
                 ? new Notification.Builder(ctx, CHANNEL_SERVICE)
                 : new Notification.Builder(ctx);
-        b.setSmallIcon(android.R.drawable.stat_notify_sync)
+        b.setSmallIcon(R.drawable.ic_stat_firsat)
                 .setContentTitle("Fırsat Radarı arka planda")
                 .setContentText("Yeni fiyat düşüşleri kontrol ediliyor")
                 .setOngoing(true)
@@ -323,6 +349,11 @@ public class NotifyService extends Service {
         if ("hepsiburada".equals(m)) return "Hepsiburada";
         if ("amazon".equals(m)) return "Amazon TR";
         if ("n11".equals(m)) return "N11";
+        if ("pazarama".equals(m)) return "Pazarama";
+        if ("mediamarkt".equals(m)) return "MediaMarkt";
+        if ("defacto".equals(m)) return "DeFacto";
+        if ("pttavm".equals(m)) return "PttAVM";
+        if ("teknosa".equals(m)) return "Teknosa";
         return m;
     }
 
@@ -335,15 +366,24 @@ public class NotifyService extends Service {
         String title = "%" + pct + " indirim" + (market.isEmpty() ? "" : " · " + marketName(market));
         String body = name + "\n" + fmtPrice(price) + " (önce " + fmtPrice(oldPrice) + ")";
         String big = body + (cat.isEmpty() ? "" : "\n" + cat) + (drop > 0 ? " · " + drop + " TL düştü" : "");
+        boolean withSound = getPrefs(ctx).getBoolean("notifySound", true);
+        String channel = withSound ? CHANNEL_DEALS_SOUND : CHANNEL_DEALS_SILENT;
         Notification.Builder b = Build.VERSION.SDK_INT >= 26
-                ? new Notification.Builder(ctx, CHANNEL_DEALS)
+                ? new Notification.Builder(ctx, channel)
                 : new Notification.Builder(ctx);
-        b.setSmallIcon(android.R.drawable.stat_notify_more)
+        b.setSmallIcon(R.drawable.ic_stat_firsat)
+                .setColor(0xFFFF385C)
                 .setContentTitle(title)
                 .setContentText(name + " · " + fmtPrice(price))
                 .setStyle(new Notification.BigTextStyle().bigText(big))
                 .setAutoCancel(true)
                 .setContentIntent(openAppIntent(ctx, productId));
+        if (Build.VERSION.SDK_INT < 26 && withSound) {
+            try {
+                b.setSound(android.net.Uri.parse("android.resource://" + ctx.getPackageName() + "/" + R.raw.firsat_notify));
+            } catch (Exception ignored) {
+            }
+        }
         if ("real".equals(verdict)) {
             b.setSubText("Gerçek fırsat");
         }
