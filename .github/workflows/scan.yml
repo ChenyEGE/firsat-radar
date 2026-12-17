@@ -1,0 +1,84 @@
+# Fırsat Radarı — otomatik tarama ve canlı veri yayını
+# 15 dakikada bir Trendyol / Hepsiburada / N11 / Amazon TR taranır; sonuç GitHub Pages'e
+# yayınlanır (state.json + live.json). APK bu adresten veriyi kendisi çeker.
+name: Scan & Publish
+
+on:
+  schedule:
+    - cron: '*/15 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: firsat-scan
+  cancel-in-progress: false
+
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Bağımlılıkları kur
+        run: npm ci
+
+      - name: Önceki tarama durumunu geri yükle
+        uses: actions/cache/restore@v4
+        with:
+          path: server/data/state.json
+          key: firsat-state-${{ github.run_id }}
+          restore-keys: |
+            firsat-state-
+
+      - name: Chromium kur
+        run: npx playwright-core install --with-deps chromium
+
+      - name: Pazar yerlerini tara
+        run: node server/scan-once.mjs
+        env:
+          SCAN_CONCURRENCY: '6'
+
+      - name: Veriyi dışa aktar (state.json + live.json)
+        run: node scripts/export-mobile-data.mjs
+
+      - name: Tarama durumunu kaydet
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: server/data/state.json
+          key: firsat-state-${{ github.run_id }}
+
+      - name: Repo canlılık damgası (zamanlanmış işlerin kapanmaması için)
+        run: |
+          git config user.name "firsat-radar-bot"
+          git config user.email "bot@users.noreply.github.com"
+          date -u +"%Y-%m-%dT%H:%M:%SZ" > .heartbeat
+          git add .heartbeat
+          git diff --cached --quiet || git commit -m "chore: heartbeat $(date -u +%Y-%m-%dT%H:%MZ)"
+          git pull --rebase --autostash || true
+          git push || true
+
+      - name: Pages'i hazırla
+        uses: actions/configure-pages@v5
+
+      - name: Veriyi Pages'e yükle
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: public/data
+
+      - name: Pages'e yayınla
+        id: deployment
+        uses: actions/deploy-pages@v4

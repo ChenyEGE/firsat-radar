@@ -1,0 +1,97 @@
+# Fırsat Radarı
+
+Trendyol, Hepsiburada, Amazon TR ve N11'deki gerçek ürünleri tarayan; fiyat düşüşlerini ekranda ~1.9 saniyelik flash bildirimle gösteren, tüm fırsatları "Son indirimler" listesinde tutan ve ürüne tıklayınca **tarih bazlı fiyat geçmişini** (Highcharts Stock) gösteren web uygulaması. Ürün kartları gerçek mağaza görselini kullanır; "Ürün sayfasını aç" butonu ürünün kendi mağaza sayfasına (derin bağlantı) gider.
+
+## Teknoloji
+
+- **Ön yüz:** Vite 8 + React 19 + TypeScript + Tailwind CSS v4 + shadcn/ui (`radix-nova`), `@/` alias, framer-motion, lucide-react, **@highcharts/react** + Highcharts Stock
+- **Arka uç:** `server/` altında bağımlılıksız Node HTTP sunucusu + Playwright (`playwright-core`) tabanlı tarama motoru. Veriler `server/data/state.json` içinde tutulur.
+
+## Çalıştırma
+
+```bash
+npm install
+npm run server   # API + tarama motoru (http://127.0.0.1:8787)  — 1. terminal
+npm run dev      # Vite ön yüz (http://127.0.0.1:5173)          — 2. terminal
+```
+
+`npm run dev` içindeki `/api` istekleri 8787'ye proxy'lenir. Sunucu açılışta veri yoksa otomatik tarama başlatır; sonrasında **15 dakikada bir** otomatik tarar. Arayüzdeki **Şimdi tara** butonu (`POST /api/scan`) elle tarama tetikler.
+
+Tek seferlik tarama (sunucu olmadan):
+
+```bash
+npm run scan                               # tüm pazar yerleri × 8 sorgu (~4-5 dk)
+node server/scan-once.mjs --market=n11 --query=kahve
+```
+
+## API
+
+| Uç | Açıklama |
+|---|---|
+| `GET /api/state` | `{ status, products, events }` anlık görüntü |
+| `POST /api/scan` | Tarama başlat (zaten taranıyorsa `{ started:false }`) |
+| `GET /api/stream` | SSE: `status`, `progress`, `deal` (yeni fiyat düşüşü), `snapshot`, `done` |
+| `GET /api/health` | Sağlık + durum |
+
+## Tarama motoru (`server/engine.mjs`)
+
+- **8 arama grubu:** kahve makinesi, kablosuz kulaklık, robot süpürge, erkek mont, koşu ayakkabısı, bebek bezi, yüz serumu, lego
+- **4 pazar yeri:** Trendyol, Hepsiburada, Amazon TR, N11 — her aramada ilk 4 ürün alınır (toplam ~128+ ürün)
+- Toplanan alanlar: ürün adı, marka, güncel fiyat, mağaza liste fiyatı (varsa), **gerçek ürün görseli**, **ürün sayfası derin bağlantısı**
+- **Hız:** 32 arama paralel çalışır (`SCAN_CONCURRENCY=8`), görsel/font/css indirilmez, sabit bekleme yerine kart-selektörü beklenir, pazar yeri başına eşzamanlılık sınırı (`MARKET_CONCURRENCY=2`, Amazon için 1) ve geçici hatada 1 tekrar vardır. Tam tarama ~20–30 sn (önceki sıralı sürüm ~230 sn).
+- **Fiyat geçmişi:** ürün ilk kez görüldüğünde 90 günlük tahmini seri üretilir; her sonraki taramada gerçek fiyatlar seriye eklenir. Bir ürünün fiyatı önceki kayda göre düşerse `deal` olayı yayınlanır.
+- **Karar skoru (`verdict`):** 3 durum vardır:
+  - `real` (Gerçek fırsat): en az 2 gerçek tarama kaydı (veya akakce/cimri karşılaştırması) var, `fakeScore < 42`, fiyat 90 gün dibinin %3'ünden yüksek değil ve akakce/cimri'de daha ucuz fiyat yok.
+  - `suspicious` (Şüpheli): `fakeScore >= 42`, fiyat 90 gün dibinin üzerinde **veya** akakce/cimri'de bu fiyattan daha düşük bir fiyat bulundu.
+  - `unverified` (Doğrulanmadı): ürün yalnızca tek taramada görüldü ve henüz fiyat karşılaştırması yok; kesin karar için ikinci tarama ya da akakce/cimri sorgusu beklenir.
+- Tarayıcı: `CHROME_PATH` ortam değişkeni, Playwright Chromium veya sistemdeki Chrome/Edge otomatik bulunur.
+
+## Fiyat karşılaştırma: akakce.com & cimri.com (`server/price-compare.mjs`)
+
+- Ürün adından temizlenmiş bir sorguyla akakce.com ve cimri.com arama sayfaları **paralel** sorgulanır (paylaşılan tek tarayıcı, görseller engelli, 6 saatlik bellek önbelleği).
+- Sonuç `product.priceCompare = { best: {site, price, url, name}, all: [...], updatedAt }` olarak saklanır.
+- **akakce.com** ürünün en düşük fiyatını ve ürün sayfası bağlantısını döndürür. **cimri.com** Cloudflare koruması nedeniyle sunucudan gelen otomatik isteklere 403 dönebiliyor; erişilebilirse aynı şekilde ayrıştırılır, engellenirse yalnızca akakce sonucu kullanılır.
+- Tarama bittikten sonra arka planda ilk 16 ürün için karşılaştırma tazelenir; ürün detayındaki **Fiyatları sorgula / Yenile** butonu `POST /api/compare/:id` ile tek ürünü anında sorgular.
+- Karşılaştırmada daha ucuz fiyat varsa ürün otomatik **şüpheli** olur ve kartta "akakce.com'da 7.099 ₺ — 1.401 ₺ daha ucuz" notu görünür.
+
+## API hızı
+
+- `/api/state` yanıtı gzip ile sıkıştırılır (`Accept-Encoding: gzip`, ~650 KB JSON → ~70 KB).
+- Yeni fırsatlar SSE (`/api/stream`) üzerinden anlık itilir; tarama bitince ve karşılaştırma güncellenince istemciye `refresh` olayı gider, istemci yalnızca state'i yeniden çeker (tam sayfa yenileme yok).
+- Tarayıcılar arası `refresh` akışı mobil uygulama için de uygundur: `GET /api/state` + SSE `deal`/`status`/`refresh` olayları.
+
+## Ön yüz dosyaları
+
+| Yol | Görev |
+|---|---|
+| `src/data/types.ts` | Tipler, pazar yeri/kategori sabitleri, biçimlendirme yardımcıları |
+| `src/data/api.ts` | REST çağrıları + SSE aboneliği |
+| `src/hooks/useDealRadar.ts` | Sunucuya bağlanır; düşüşleri kuyruğa ve listeye işler (`FLASH_MS = 1900`) |
+| `src/components/FlashDeal.tsx` | Üst-orta flash bildirim; hover'da durur, tıklayınca detayı açar |
+| `src/components/DealCard.tsx` | Ürün kartı (gerçek görsel, indirim %, karar rozeti, mini sparkline) |
+| `src/components/ProductTile.tsx` | Gerçek ürün görseli; yüklenemezse gradyan + ikon yedeği |
+| `src/components/ProductDetail.tsx` | Detay: fiyat kararı, şişirme riski, değişim günlüğü, "Ürün sayfasını aç" |
+| `src/components/PriceHistoryChart.tsx` | Highcharts Stock grafiği (30/90/180 gün, dönem dibi + medyan) |
+
+## Android APK
+
+`npm run apk` (veya `powershell -ExecutionPolicy Bypass -File android/build-apk.ps1`) → proje kökünde **`firsat-radar.apk`** (~0.73 MB).
+
+- **Yapı:** `android/` altında Gradle'sız, doğrudan SDK build-tools ile derlenen WebView kabuğu (minSdk 24, targetSdk 35, `com.firsatradar.app`). `dist/` çıktısı `assets/www` içine gömülüdür. **Önemli:** Vite çıktısı `type="module" crossorigin` kullandığı için `file://` üzerinden yüklenince WebView CORS nedeniyle script'i engeller ve ekran siyah kalır. Bu yüzden `shouldInterceptRequest` ile tüm dosyalar sanal `http://localhost:8123` kaynağından sunulur (secure context → modül scriptleri çalışır, özel ağ API'sine fetch/SSE engellenmez). API yanıtları `Access-Control-Allow-Private-Network: true` başlığı döner.
+- **Bağımsız mod (varsayılan):** APK sunucusuz çalışır. Derleme sırasında `scripts/export-mobile-data.mjs`, `server/data/state.json` anlık görüntüsünü (340 ürün, fiyat geçmişleri, karşılaştırmalar, son düşüşler) `public/data/state.json` → `assets/www/data/state.json` olarak pakete gömer. Ön yüz `http://localhost:8123` kabuğunda bunu okur; ürün görselleri ve mağaza bağlantıları internetten gelir. Tüm listeleme, filtre, detay, Highcharts fiyat geçmişi, akakce karşılaştırması ve flash bildirimler (gömülü son düşüşler) çalışır.
+- **Canlı mod (isteğe bağlı):** Sağ üstteki **dişli (Sunucu adresi)** menüsüne `http://<LAN-IP>:8787/api` yazılırsa uygulama canlı tarama sunucusuna bağlanır (SSE, "Şimdi tara", anlık fiyat karşılaştırma, yeni düşüşlerde flash bildirim). "Bağımsız moda dön" ile eski haline döner. Sunucuya ulaşılamazsa (Wi-Fi dışı, bilgisayar kapalı) uygulama otomatik olarak gömülü veriye düşer, 20 sn'de bir yeniden dener ve bağlantı gelince kendiliğinden canlı moda döner (ekranda "gömülü veri gösteriliyor" uyarısı çıkar).
+- **Veriyi tazelemek:** `npm run scan` ile güncel tarama al → `npm run apk` (gömülü veri otomatik yeniden üretilir). `npm run mobile-data` yalnızca gömülü veriyi yeniler.
+- **Gereksinimler:** JDK 21, Node.js, Android SDK (`C:\Android\sdk`, `ANDROID_HOME`), build-tools 35.0.0, platform android-35. Derleme ASCII bir geçici klasörde yapılır (aapt2 Türkçe yollarda hata verdiği için).
+- **Paketleme (`android/pack-apk.mjs`):** aapt2 çıktısı ham kopyalanır, ters bölü içeren asset adları ileri bölüye çevrilir ve `classes.dex` eklenir. **`resources.arsc` ve `AndroidManifest.xml` STORED (sıkıştırılmamış)** yazılır; Android 11+ (targetSdk 30+) aksi halde kurulumu `INSTALL_FAILED_INVALID_APK` ile reddeder. PowerShell 5.1'in `ZipArchive` sınıfı `NoCompression` seçeneğinde bile DEFLATE ürettiği için bu adım Node ile yapılır (paketleme öncesi/sonrası `zipalign -c -p 4` doğrulanır).
+- **İkon:** `android/res/mipmap-*` altında PNG launcher ikonları (vektör ikon bazı eski launcher'larda görünmüyordu).
+- **Not:** Debug keystore ile imzalanmıştır (dağıtım için release keystore gerekir). İmzalı APK `apksigner verify`, `zipalign -c` ve `aapt2 dump badging` kontrollerinden geçer. Kurulum: `adb install -r firsat-radar.apk` veya dosyayı telefona kopyalayıp `Bilinmeyen kaynaklara izin ver` ile aç.
+
+## Responsive
+
+320–1440 px arası tüm genişliklerde yatay taşma yoktur. Mobilde: filtre sekmeleri yatay kaydırılır, select'ler 2 sütun grid, detay başlığı ve grafik etiketleri daraltılır (medyan etiketi gizlenir, grafik 300 px), tablolar yatay kaydırılabilir, sunucu ayarı diyalogu tam genişlikte açılır.
+
+## Notlar
+
+- Fiyat ve stoklar mağaza tarafında değişebilir; gösterilen fiyat son tarama anına aittir.
+- Mağaza sayfalarının kazınması ilgili sitelerin kullanım şartlarına tabidir; bu proje kişisel kullanım/demo amaçlıdır. Bağlantılar satış ortaklığı içermez.
+- Highcharts ticari kullanım için lisans gerektirir.

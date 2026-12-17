@@ -1,0 +1,58 @@
+/**
+ * Mobil (APK) için gömülü veri üretir: server/data/state.json -> public/data/state.json
+ * APK içindeki ön yüz, sunucu yokken bu dosyayı kullanır (bağımsız mod).
+ *   node scripts/export-mobile-data.mjs
+ */
+import fs from 'node:fs'
+import path from 'node:path'
+import { fileURLToPath } from 'node:url'
+import { buildSnapshot, loadState, QUERIES, MARKETPLACES } from '../server/engine.mjs'
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
+const outDir = path.join(root, 'public', 'data')
+const outFile = path.join(outDir, 'state.json')
+
+const state = loadState()
+const productCount = Object.keys(state.products).length
+if (productCount === 0) {
+  console.error('[mobile-data] server/data/state.json boş. Önce `npm run scan` çalıştır.')
+  process.exit(1)
+}
+
+const snap = buildSnapshot(state)
+// Gömülü veri için gereksiz alanları kırp
+const pruned = {
+  generatedAt: Date.now(),
+  status: {
+    ...snap.status,
+    scanning: false,
+    progress: '',
+    nextScanAt: 0,
+    intervalMs: 0,
+    standalone: true,
+    queries: QUERIES.map((q) => q.q),
+    marketplaces: MARKETPLACES,
+  },
+  products: snap.products,
+  events: snap.events.slice(0, 40),
+}
+
+fs.mkdirSync(outDir, { recursive: true })
+fs.writeFileSync(outFile, JSON.stringify(pruned))
+
+// Canlı takip için hafif dosya: uygulama bunu sık aralıkla çeker, yeni olay görürse
+// tam state.json'ı yeniden indirir (mobil veri tasarrufu).
+const liveFile = path.join(outDir, 'live.json')
+const live = {
+  generatedAt: pruned.generatedAt,
+  lastScanAt: pruned.status.lastScanAt,
+  scanCount: pruned.status.scanCount,
+  events: pruned.events.slice(0, 30),
+}
+fs.writeFileSync(liveFile, JSON.stringify(live))
+
+const kb = Math.round(fs.statSync(outFile).size / 1024)
+const liveKb = Math.max(1, Math.round(fs.statSync(liveFile).size / 1024))
+console.log(
+  `[mobile-data] ${outFile} — ${pruned.products.length} ürün, ${pruned.events.length} olay, ${kb} KB · live.json ${liveKb} KB`,
+)
