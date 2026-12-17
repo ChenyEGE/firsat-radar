@@ -30721,7 +30721,8 @@
      "t": 1797509396569,
      "price": 920.54
     }
-   ]
+   ],
+   "compareTriedAt": 1797524135310
   },
   "trendyol:1057402457": {
    "id": "trendyol:1057402457",
@@ -31113,7 +31114,8 @@
      "t": 1797509396569,
      "price": 924.5
     }
-   ]
+   ],
+   "compareTriedAt": 1797524135319
   },
   "trendyol:1107342299": {
    "id": "trendyol:1107342299",
@@ -36056,7 +36058,8 @@
      "t": 1797510102270,
      "price": 2593.11
     }
-   ]
+   ],
+   "compareTriedAt": 1797524135319
   },
   "trendyol:1071656852": {
    "id": "trendyol:1071656852",
@@ -36448,7 +36451,8 @@
      "t": 1797516629995,
      "price": 748.7
     }
-   ]
+   ],
+   "compareTriedAt": 1797524135319
   },
   "hepsiburada:HBCV0000GH7ELE": {
    "id": "hepsiburada:HBCV0000GH7ELE",
@@ -37249,7 +37253,8 @@
      "t": 1797482754995,
      "price": 2548.8
     }
-   ]
+   ],
+   "compareTriedAt": 1797524137080
   },
   "hepsiburada:HBCV00005Y9YFB": {
    "id": "hepsiburada:HBCV00005Y9YFB",
@@ -37641,7 +37646,8 @@
      "t": 1797482754995,
      "price": 2598.94
     }
-   ]
+   ],
+   "compareTriedAt": 1797524137893
   },
   "hepsiburada:HBCV0000U8139X": {
    "id": "hepsiburada:HBCV0000U8139X",
@@ -40102,7 +40108,8 @@
      "t": 1797520223855,
      "price": 1079
     }
-   ]
+   ],
+   "compareTriedAt": 1797524138713
   },
   "n11:66302256": {
    "id": "n11:66302256",
@@ -40518,7 +40525,8 @@
      "t": 1797520223855,
      "price": 1139
     }
-   ]
+   ],
+   "compareTriedAt": 1797524139575
   },
   "n11:58312372": {
    "id": "n11:58312372",
@@ -41323,7 +41331,8 @@
      "t": 1797442322360,
      "price": 1763.53
     }
-   ]
+   ],
+   "compareTriedAt": 1797524140381
   },
   "amazon:B0CZ7BV85B": {
    "id": "amazon:B0CZ7BV85B",
@@ -54871,7 +54880,8 @@
      "t": 1797522967752,
      "price": 1100.55
     }
-   ]
+   ],
+   "compareTriedAt": 1797524141386
   },
   "hepsiburada:HBCV00009MEZJ1": {
    "id": "hepsiburada:HBCV00009MEZJ1",
@@ -57280,7 +57290,8 @@
      "t": 1797444187915,
      "price": 1258.54
     }
-   ]
+   ],
+   "compareTriedAt": 1797524142395
   },
   "hepsiburada:HBCV00009C7MDK": {
    "id": "hepsiburada:HBCV00009C7MDK",
@@ -73620,7 +73631,8 @@
      "price": 1593.11
     }
    ],
-   "priceCompare": null
+   "priceCompare": null,
+   "compareTriedAt": 1797524143147
   },
   "trendyol:1039280168": {
    "id": "trendyol:1039280168",
@@ -79286,7 +79298,8 @@
      "price": 1919.54
     }
    ],
-   "priceCompare": null
+   "priceCompare": null,
+   "compareTriedAt": 1797524143900
   },
   "trendyol:1071656878": {
    "id": "trendyol:1071656878",
@@ -79675,7 +79688,8 @@
      "price": 546.12
     }
    ],
-   "priceCompare": null
+   "priceCompare": null,
+   "compareTriedAt": 1797524144631
   },
   "amazon:B0DN93PF5Z": {
    "id": "amazon:B0DN93PF5Z",
@@ -84479,7 +84493,8 @@
      "price": 2605.5
     }
    ],
-   "priceCompare": null
+   "priceCompare": null,
+   "compareTriedAt": 1797524203694
   },
   "amazon:B08K5H5PH6": {
    "id": "amazon:B08K5H5PH6",
@@ -85686,7 +85701,8 @@
      "price": 3089
     }
    ],
-   "priceCompare": null
+   "priceCompare": null,
+   "compareTriedAt": 1797524203706
   },
   "amazon:B0CWGZWDY9": {
    "id": "amazon:B0CWGZWDY9",
@@ -86071,7 +86087,8 @@
      "price": 1039.99
     }
    ],
-   "priceCompare": null
+   "priceCompare": null,
+   "compareTriedAt": 1797524203706
   },
   "amazon:B0FPXGKBCS": {
    "id": "amazon:B0FPXGKBCS",
@@ -86460,7 +86477,8 @@
      "price": 1149.34
     }
    ],
-   "priceCompare": null
+   "priceCompare": null,
+   "compareTriedAt": 1797524203706
   },
   "trendyol:921263244": {
    "id": "trendyol:921263244",
@@ -86845,7 +86863,94 @@
      "price": 2099
     }
    ],
-   "priceCompare": null
+   "priceCompare": {
+    "v": 2,
+    "best": {
+     "site": "akakce",
+     "seller": "Hepsiburada",
+     "price": 2099,
+     "shipping": 0,
+     "total": 2099,
+     "url": "https://www.akakce.com/filtre-kahve-makinesi/en-ucuz-schafer-brew-master-fiyati,979743887.html",
+     "name": "Schafer Brew Master Filtre Kahve Makinesi"
+    },
+    "all": [
+     {
+      "site": "akakce",
+      "seller": "Hepsiburada",
+      "price": 2099,
+      "shipping": 0,
+      "total": 2099,
+      "name": "Schafer Brew Master İnox Filtre Kahve Makinesi 12 Fincan Kapasite ile Otomatik Kapanma Özelliği",
+      "url": "https://www.akakce.com/filtre-kahve-makinesi/en-ucuz-schafer-brew-master-fiyati,979743887.html"
+     },
+     {
+      "site": "akakce",
+      "seller": "Trendyol",
+      "price": 2099,
+      "shipping": 0,
+      "total": 2099,
+      "name": "Schafer Brew Master Filtre Kahve Makinesi-Inox",
+      "url": "https://www.akakce.com/filtre-kahve-makinesi/en-ucuz-schafer-brew-master-fiyati,979743887.html"
+     },
+     {
+      "site": "akakce",
+      "seller": "Boyner",
+      "price": 2099,
+      "shipping": 0,
+      "total": 2099,
+      "name": "Schafer Brew Master Filtre Kahve Makinesi-Inox",
+      "url": "https://www.akakce.com/filtre-kahve-makinesi/en-ucuz-schafer-brew-master-fiyati,979743887.html"
+     },
+     {
+      "site": "akakce",
+      "seller": "Pazarama",
+      "price": 2119.2,
+      "shipping": 0,
+      "total": 2119.2,
+      "name": "Schafer Brew Master Filtre Kahve Makinesi-Inox",
+      "url": "https://www.akakce.com/filtre-kahve-makinesi/en-ucuz-schafer-brew-master-fiyati,979743887.html"
+     },
+     {
+      "site": "akakce",
+      "seller": "Koçtaş",
+      "price": 2230.19,
+      "shipping": 0,
+      "total": 2230.19,
+      "name": "Schafer Brew Master Filtre Kahve Makinesi-inox Siyah",
+      "url": "https://www.akakce.com/filtre-kahve-makinesi/en-ucuz-schafer-brew-master-fiyati,979743887.html"
+     },
+     {
+      "site": "akakce",
+      "seller": "n11",
+      "price": 2399,
+      "shipping": 0,
+      "total": 2399,
+      "name": "Schafer Brew Master Filtre Kahve Makinesi inox",
+      "url": "https://www.akakce.com/filtre-kahve-makinesi/en-ucuz-schafer-brew-master-fiyati,979743887.html"
+     },
+     {
+      "site": "akakce",
+      "seller": "Pttavm",
+      "price": 2849,
+      "shipping": 0,
+      "total": 2849,
+      "name": "Schafer Brew Master Filtre Kahve Makinesi-Inox",
+      "url": "https://www.akakce.com/filtre-kahve-makinesi/en-ucuz-schafer-brew-master-fiyati,979743887.html"
+     }
+    ],
+    "akakce": {
+     "name": "Schafer Brew Master Filtre Kahve Makinesi",
+     "pageTitle": "Schafer Brew Master Filtre Kahve Makinesi",
+     "url": "https://www.akakce.com/filtre-kahve-makinesi/en-ucuz-schafer-brew-master-fiyati,979743887.html",
+     "discount": 8,
+     "matchScore": 0.86,
+     "sellerCount": 25
+    },
+    "query": "Brew Master Filtre Kahve Makinesi-Inox",
+    "updatedAt": 1797524212454
+   },
+   "compareTriedAt": 1797524205599
   },
   "n11:37470727": {
    "id": "n11:37470727",
@@ -87262,7 +87367,8 @@
      "price": 4799
     }
    ],
-   "priceCompare": null
+   "priceCompare": null,
+   "compareTriedAt": 1797524206285
   },
   "trendyol:969089326": {
    "id": "trendyol:969089326",
@@ -87655,7 +87761,40 @@
      "price": 1290.1
     }
    ],
-   "priceCompare": null
+   "priceCompare": {
+    "v": 2,
+    "best": {
+     "site": "akakce",
+     "seller": "Trendyol Plus",
+     "price": 1802.11,
+     "shipping": 0,
+     "total": 1802.11,
+     "url": "https://www.akakce.com/mont/en-ucuz-up-erkek-siyah-ici-polarli-kurklu-su-ve-ruzgar-gecirmez-kapusonlu-kislik-kaban-parka-fiyati,1261418584.html",
+     "name": "Montup Erkek Siyah Içi Polarlı Kürklü Su Ve Rüzgar Geçirmez Kapüşonlu Kışlık Mont & Kaban & Parka"
+    },
+    "all": [
+     {
+      "site": "akakce",
+      "seller": "Trendyol Plus",
+      "price": 1802.11,
+      "shipping": 0,
+      "total": 1802.11,
+      "name": "Montup Erkek Siyah Içi Polarlı Kürklü Su Ve Rüzgar Geçirmez Kapüşonlu Kışlık Mont & Kaban & Parka",
+      "url": "https://www.akakce.com/mont/en-ucuz-up-erkek-siyah-ici-polarli-kurklu-su-ve-ruzgar-gecirmez-kapusonlu-kislik-kaban-parka-fiyati,1261418584.html"
+     }
+    ],
+    "akakce": {
+     "name": "Montup Erkek Siyah Içi Polarlı Kürklü Su Ve Rüzgar Geçirmez Kapüşonlu Kışlık Mont & Kaban & Parka",
+     "pageTitle": "Montup Erkek Siyah Içi Polarlı Kürklü Su Ve Rüzgar Geçirmez Kapüşonlu Kışlık Mont & Kaban & Parka",
+     "url": "https://www.akakce.com/mont/en-ucuz-up-erkek-siyah-ici-polarli-kurklu-su-ve-ruzgar-gecirmez-kapusonlu-kislik-kaban-parka-fiyati,1261418584.html",
+     "discount": 0,
+     "matchScore": 0.72,
+     "sellerCount": 16
+    },
+    "query": "ERKEK KIŞLIK SU RÜZGAR YAĞMUR GEÇİRMEZ ŞİŞME KAPÜŞONLU ŞİŞME MONT KABAN CEKET",
+    "updatedAt": 1797524217234
+   },
+   "compareTriedAt": 1797524208187
   },
   "trendyol:1194020776": {
    "id": "trendyol:1194020776",
@@ -88040,7 +88179,103 @@
      "price": 17999
     }
    ],
-   "priceCompare": null
+   "priceCompare": {
+    "v": 2,
+    "best": {
+     "site": "akakce",
+     "seller": "Pazarama",
+     "price": 17640,
+     "shipping": 0,
+     "total": 17640,
+     "url": "https://www.akakce.com/espresso-makinesi/en-ucuz-krups-coffee-crush-experience-sa403be0-tam-otomatik-fiyati,1815313280.html",
+     "name": "Krups Coffee Crush Experience SA403BE0 Tam Otomatik Espresso Makinesi"
+    },
+    "all": [
+     {
+      "site": "akakce",
+      "seller": "Pazarama",
+      "price": 17640,
+      "shipping": 0,
+      "total": 17640,
+      "name": "KRUPS Coffee Crush Experience Tam Otomatik Kahve Makinesi Kahverengi",
+      "url": "https://www.akakce.com/espresso-makinesi/en-ucuz-krups-coffee-crush-experience-sa403be0-tam-otomatik-fiyati,1815313280.html"
+     },
+     {
+      "site": "akakce",
+      "seller": "Amazon Türkiye",
+      "price": 17999,
+      "shipping": 0,
+      "total": 17999,
+      "name": "Coffee Crush Experience Tam Otomatik Çekirdekten Fincana Espresso Kahve Makinesi",
+      "url": "https://www.akakce.com/espresso-makinesi/en-ucuz-krups-coffee-crush-experience-sa403be0-tam-otomatik-fiyati,1815313280.html"
+     },
+     {
+      "site": "akakce",
+      "seller": "Hepsiburada",
+      "price": 17999,
+      "shipping": 0,
+      "total": 17999,
+      "name": "Krups Coffee Crush Experience Tam Otomatik Çekirdekten Fincana Espresso Kahve Makinesi - Gri",
+      "url": "https://www.akakce.com/espresso-makinesi/en-ucuz-krups-coffee-crush-experience-sa403be0-tam-otomatik-fiyati,1815313280.html"
+     },
+     {
+      "site": "akakce",
+      "seller": "n11",
+      "price": 17999,
+      "shipping": 0,
+      "total": 17999,
+      "name": "Krups Coffee Crush Experience Tam Otomatik Çekirdekten Fincana Espresso Kahve Makinesi - gri",
+      "url": "https://www.akakce.com/espresso-makinesi/en-ucuz-krups-coffee-crush-experience-sa403be0-tam-otomatik-fiyati,1815313280.html"
+     },
+     {
+      "site": "akakce",
+      "seller": "Trendyol",
+      "price": 17999,
+      "shipping": 0,
+      "total": 17999,
+      "name": "Krups Coffee Crush Experience Tam Otomatik Çekirdekten Fincana Espresso Kahve Makinesi",
+      "url": "https://www.akakce.com/espresso-makinesi/en-ucuz-krups-coffee-crush-experience-sa403be0-tam-otomatik-fiyati,1815313280.html"
+     },
+     {
+      "site": "akakce",
+      "seller": "MediaMarkt",
+      "price": 17999,
+      "shipping": 0,
+      "total": 17999,
+      "name": "Krups Coffee Crush Experience Tam Otomatik Kahve Makinesi Kahverengi",
+      "url": "https://www.akakce.com/espresso-makinesi/en-ucuz-krups-coffee-crush-experience-sa403be0-tam-otomatik-fiyati,1815313280.html"
+     },
+     {
+      "site": "akakce",
+      "seller": "Beymen",
+      "price": 17999,
+      "shipping": 0,
+      "total": 17999,
+      "name": "Krups Coffee Crush Experience Tam Otomatik Çekirdekten Fincana Espresso Kahve Makinesi - Gri",
+      "url": "https://www.akakce.com/espresso-makinesi/en-ucuz-krups-coffee-crush-experience-sa403be0-tam-otomatik-fiyati,1815313280.html"
+     },
+     {
+      "site": "akakce",
+      "seller": "Tefal Shop",
+      "price": 18999,
+      "shipping": 0,
+      "total": 18999,
+      "name": "Tefal Krups Coffee Crush Experience Tam Otomatik Çekirdekten Fincana Espresso Kahve Makinesi",
+      "url": "https://www.akakce.com/espresso-makinesi/en-ucuz-krups-coffee-crush-experience-sa403be0-tam-otomatik-fiyati,1815313280.html"
+     }
+    ],
+    "akakce": {
+     "name": "Krups Coffee Crush Experience SA403BE0 Tam Otomatik Espresso Makinesi",
+     "pageTitle": "Krups Coffee Crush Experience SA403BE0 Tam Otomatik Espresso Makinesi",
+     "url": "https://www.akakce.com/espresso-makinesi/en-ucuz-krups-coffee-crush-experience-sa403be0-tam-otomatik-fiyati,1815313280.html",
+     "discount": 0,
+     "matchScore": 0.7,
+     "sellerCount": 51
+    },
+    "query": "Coffee Crush Experience Tam Otomatik Çekirdekten Fincana Espresso Kahve Makinesi",
+    "updatedAt": 1797524221594
+   },
+   "compareTriedAt": 1797524210229
   },
   "trendyol:1247770505": {
    "id": "trendyol:1247770505",
@@ -88433,7 +88668,8 @@
      "price": 1439.2
     }
    ],
-   "priceCompare": null
+   "priceCompare": null,
+   "compareTriedAt": 1797524212841
   },
   "trendyol:992291037": {
    "id": "trendyol:992291037",
@@ -88826,7 +89062,8 @@
      "price": 1359.2
     }
    ],
-   "priceCompare": null
+   "priceCompare": null,
+   "compareTriedAt": 1797524214547
   },
   "trendyol:466623540": {
    "id": "trendyol:466623540",
@@ -89219,7 +89456,40 @@
      "price": 836.99
     }
    ],
-   "priceCompare": null
+   "priceCompare": {
+    "v": 2,
+    "best": {
+     "site": "akakce",
+     "seller": "Trendyol Plus",
+     "price": 824.53,
+     "shipping": 0,
+     "total": 824.53,
+     "url": "https://www.akakce.com/ceket/en-ucuz-byzit-mevsimlik-erkek-suet-fiyati,1175416873.html",
+     "name": "BYzıt Mevsimlik Erkek Süet Ceket"
+    },
+    "all": [
+     {
+      "site": "akakce",
+      "seller": "Trendyol Plus",
+      "price": 824.53,
+      "shipping": 0,
+      "total": 824.53,
+      "name": "BYzıt Mevsimlik Erkek Süet Ceket",
+      "url": "https://www.akakce.com/ceket/en-ucuz-byzit-mevsimlik-erkek-suet-fiyati,1175416873.html"
+     }
+    ],
+    "akakce": {
+     "name": "BYzıt Mevsimlik Erkek Süet Ceket",
+     "pageTitle": "BYzıt Mevsimlik Erkek Süet Ceket",
+     "url": "https://www.akakce.com/ceket/en-ucuz-byzit-mevsimlik-erkek-suet-fiyati,1175416873.html",
+     "discount": 15,
+     "matchScore": 1,
+     "sellerCount": 0
+    },
+    "query": "BYzıt Mevsimlik Erkek Süet Ceket",
+    "updatedAt": 1797524226686
+   },
+   "compareTriedAt": 1797524217579
   },
   "trendyol:932244120": {
    "id": "trendyol:932244120",
@@ -89604,7 +89874,40 @@
      "price": 1399
     }
    ],
-   "priceCompare": null
+   "priceCompare": {
+    "v": 2,
+    "best": {
+     "site": "akakce",
+     "seller": "Trendyol Plus",
+     "price": 955.84,
+     "shipping": 0,
+     "total": 955.84,
+     "url": "https://www.akakce.com/ceket/en-ucuz-byzit-old-money-mevsimlik-basic-oversize-astarli-fiyati,1041067998.html",
+     "name": "BYzıt Old Money, Mevsimlik, Basic Oversize, Astarlı Ceket"
+    },
+    "all": [
+     {
+      "site": "akakce",
+      "seller": "Trendyol Plus",
+      "price": 955.84,
+      "shipping": 0,
+      "total": 955.84,
+      "name": "BYzıt Old Money, Mevsimlik, Basic Oversize, Astarlı Ceket",
+      "url": "https://www.akakce.com/ceket/en-ucuz-byzit-old-money-mevsimlik-basic-oversize-astarli-fiyati,1041067998.html"
+     }
+    ],
+    "akakce": {
+     "name": "BYzıt Old Money, Mevsimlik, Basic Oversize, Astarlı Ceket",
+     "pageTitle": "BYzıt Old Money, Mevsimlik, Basic Oversize, Astarlı Ceket",
+     "url": "https://www.akakce.com/ceket/en-ucuz-byzit-old-money-mevsimlik-basic-oversize-astarli-fiyati,1041067998.html",
+     "discount": 15,
+     "matchScore": 1,
+     "sellerCount": 0
+    },
+    "query": "BYzıt Old Money, Mevsimlik, Basic Oversize, Astarlı Ceket",
+    "updatedAt": 1797524232149
+   },
+   "compareTriedAt": 1797524221951
   },
   "trendyol:1155006502": {
    "id": "trendyol:1155006502",
@@ -89989,7 +90292,8 @@
      "price": 521.55
     }
    ],
-   "priceCompare": null
+   "priceCompare": null,
+   "compareTriedAt": 1797524223968
   },
   "trendyol:959445193": {
    "id": "trendyol:959445193",
@@ -90374,7 +90678,8 @@
      "price": 521.55
     }
    ],
-   "priceCompare": null
+   "priceCompare": null,
+   "compareTriedAt": 1797524224569
   },
   "trendyol:1272465988": {
    "id": "trendyol:1272465988",

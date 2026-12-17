@@ -20,7 +20,7 @@ const MAX_SELLERS = 8
 const ACCESSORY = /(k[ıi]l[ıi]f|filtre|yedek|uyumlu|apar|ba[şs]l[ıi][ğg]|f[ıi]r[çc]a|batarya|[şs]arj|kablo|ask[ıi]|stand|tutucu|po[şs]et|yede[ğg]i)/i
 
 /** Akakçe istekleri: aynı anda tek istek + istekler arası minimum aralık (429 önlemi) */
-const AKAKCE_GAP_MS = Number(process.env.AKAKCE_GAP_MS || 700)
+const AKAKCE_GAP_MS = Number(process.env.AKAKCE_GAP_MS || 400)
 let akakceChain = Promise.resolve()
 let akakceLastAt = 0
 
@@ -271,7 +271,7 @@ export async function fetchAkakce(query) {
     // Varyant ayıklama: başlıkta görünmeyen renk/varyant kodu (ör. "018 Enchanted Kiss")
     // Akakçe ürün sayfasındaki "Renk seçenekleri" listesinde bulunur. İlk 5 adayın sayfası
     // paralel çekilir; sorguyla en iyi eşleşen (başlık + varyant listesi) kazanır.
-    const shortlist = candidates.filter((c) => c.score >= 0.4).slice(0, 2)
+    const shortlist = candidates.filter((c) => c.score >= 0.4).slice(0, 3)
     if (shortlist.length === 0) shortlist.push(candidates[0])
     const pages = await Promise.all(
       shortlist.map(async (c) => {

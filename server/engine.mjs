@@ -677,16 +677,18 @@ export function resetState() {
 export async function updatePriceComparisons(maxProducts = 30) {
   const state = loadState()
   const now = Date.now()
-  const STALE = 5 * 60 * 60_000 // 5 saat
+  const STALE = 6 * 60 * 60_000 // başarılı karşılaştırma 6 saat geçerli
+  const RETRY = 3 * 60 * 60_000 // başarısız deneme 3 saat sonra yeniden denenir
+  const triedAt = (p) => p.priceCompare?.updatedAt || p.compareTriedAt || 0
+  const needsWork = (p) => {
+    if (!p.priceCompare) return !p.compareTriedAt || now - p.compareTriedAt > RETRY
+    if (p.priceCompare.v !== 2) return true // eski şema: yeniden hesapla
+    return now - (p.priceCompare.updatedAt || 0) > STALE
+  }
   const products = Object.values(state.products)
-    .filter((p) => !p.priceCompare || p.priceCompare.v !== 2 || now - (p.priceCompare.updatedAt || 0) > STALE)
-    // Önce hiç karşılaştırması olmayan, indirimi yüksek / yeni görülen ürünler
-    .sort((a, b) => {
-      const ac = a.priceCompare?.updatedAt || 0
-      const bc = b.priceCompare?.updatedAt || 0
-      if (ac !== bc) return ac - bc
-      return (b.lastSeenAt || 0) - (a.lastSeenAt || 0)
-    })
+    .filter(needsWork)
+    // En uzun süredir denenmeyenler önce (başarısızlar da sıraya girer, takılıp kalmaz)
+    .sort((a, b) => triedAt(a) - triedAt(b))
     .slice(0, maxProducts)
 
   let updated = 0
@@ -698,19 +700,20 @@ export async function updatePriceComparisons(maxProducts = 30) {
     while (cursor < products.length) {
       const p = products[cursor++]
       checked++
+      p.compareTriedAt = Date.now()
       try {
         const result = await comparePrices(p.name, p.currentPrice)
         if (result) {
           p.priceCompare = result
           updated++
-          // Her başarılı karşılaştırmada kaydet: süre sınırı dolsa bile veri kaybolmaz
-          saveState(state)
         } else {
           nulls++
         }
       } catch {
         nulls++
       }
+      // Her denemede kaydet: süre sınırı dolsa bile ilerleme kaybolmaz
+      saveState(state)
     }
   }
   await Promise.all(Array.from({ length: Math.min(CONC, products.length) }, () => worker()))
