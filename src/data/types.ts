@@ -1,5 +1,14 @@
 export type Verdict = 'real' | 'suspicious' | 'unverified'
-export type MarketplaceId = 'trendyol' | 'hepsiburada' | 'amazon' | 'n11'
+export type MarketplaceId =
+  | 'trendyol'
+  | 'hepsiburada'
+  | 'amazon'
+  | 'n11'
+  | 'pazarama'
+  | 'mediamarkt'
+  | 'defacto'
+  | 'pttavm'
+  | 'teknosa'
 /** Kategori listesi sınırsızdır: sunucu kategori etiketini serbest metin olarak üretir */
 export type CategoryId = string
 /** İkon anahtarı serbesttir; bilinmeyen ikonlar için yedek ikon kullanılır */
@@ -141,6 +150,11 @@ export const MARKETPLACES: Record<MarketplaceId, Marketplace> = {
   hepsiburada: { id: 'hepsiburada', name: 'Hepsiburada', short: 'HB', color: '#ff8a3d', bg: 'rgba(255,138,61,0.14)', domain: 'hepsiburada.com' },
   amazon: { id: 'amazon', name: 'Amazon TR', short: 'AMZ', color: '#ffb547', bg: 'rgba(255,181,71,0.14)', domain: 'amazon.com.tr' },
   n11: { id: 'n11', name: 'N11', short: 'N11', color: '#d06bff', bg: 'rgba(208,107,255,0.14)', domain: 'n11.com' },
+  pazarama: { id: 'pazarama', name: 'Pazarama', short: 'PZR', color: '#7c5cff', bg: 'rgba(124,92,255,0.14)', domain: 'pazarama.com' },
+  mediamarkt: { id: 'mediamarkt', name: 'MediaMarkt', short: 'MM', color: '#e2001a', bg: 'rgba(226,0,26,0.12)', domain: 'mediamarkt.com.tr' },
+  defacto: { id: 'defacto', name: 'DeFacto', short: 'DF', color: '#2757d9', bg: 'rgba(39,87,217,0.14)', domain: 'defacto.com.tr' },
+  pttavm: { id: 'pttavm', name: 'PttAVM', short: 'PTT', color: '#c79a12', bg: 'rgba(199,154,18,0.14)', domain: 'pttavm.com' },
+  teknosa: { id: 'teknosa', name: 'Teknosa', short: 'TKN', color: '#f58220', bg: 'rgba(245,130,32,0.14)', domain: 'teknosa.com' },
 }
 
 /** Eski kayıtlardaki kısa kategori kimliklerini görünen ada çevirir; yeni etiketler olduğu gibi döner */

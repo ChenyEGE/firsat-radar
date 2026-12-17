@@ -44,9 +44,9 @@ jobs:
         uses: actions/cache/restore@v4
         with:
           path: server/data/state.json
-          key: firsat-state-${{ github.run_id }}
+          key: firsat-state-v2-${{ github.run_id }}
           restore-keys: |
-            firsat-state-
+            firsat-state-v2-
 
       - name: Chromium kur
         run: npx playwright-core install --with-deps chromium
@@ -75,7 +75,7 @@ jobs:
         uses: actions/cache/save@v4
         with:
           path: server/data/state.json
-          key: firsat-state-${{ github.run_id }}
+          key: firsat-state-v2-${{ github.run_id }}
 
       - name: Sonraki çalışmayı başlat (zincir)
         if: success() || failure()

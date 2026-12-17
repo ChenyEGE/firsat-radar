@@ -43,9 +43,19 @@ function publish() {
   if (git(['push', '-f', 'origin', 'HEAD:gh-pages'])) log('gh-pages güncellendi')
 }
 
+let cycle = 0
+
 function runScan() {
   const t0 = Date.now()
-  const r = spawnSync(process.execPath, ['server/scan-once.mjs'], { cwd: root, stdio: 'inherit', env: process.env })
+  cycle++
+  // Yavaş (tarayıcı gerektiren) pazar yerleri her 3 turda bir taranır
+  const includeSlow = cycle % 3 === 1
+  const scanEnv = {
+    ...process.env,
+    INCLUDE_SLOW: includeSlow ? '1' : '0',
+    MAX_SCAN_MS: includeSlow ? '150000' : '75000',
+  }
+  const r = spawnSync(process.execPath, ['server/scan-once.mjs'], { cwd: root, stdio: 'inherit', env: scanEnv })
   if (r.status !== 0) log('scan hata kodu', r.status)
   // Akakçe tüm satıcılar karşılaştırması: her turda bir grup ürün (paralel, süre sınırlı)
   const c = spawnSync(process.execPath, ['scripts/update-compares.mjs', process.env.COMPARE_BATCH || '12', '90000'], {

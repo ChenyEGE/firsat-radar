@@ -9,7 +9,7 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { chromium } from 'playwright-core'
 import { comparePrices } from './price-compare.mjs'
-import { extractHepsiburadaHtml, extractN11Html, extractAmazonHtml } from './fast-extract.mjs'
+import { extractHepsiburadaHtml, extractN11Html, extractAmazonHtml, extractPazaramaHtml, extractMediamarktHtml, extractDefactoHtml } from './fast-extract.mjs'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 export const DATA_DIR = path.join(__dirname, 'data')
@@ -18,7 +18,7 @@ export const STATE_VERSION = 2
 
 const DAY = 86_400_000
 
-export const MARKETPLACES = ['trendyol', 'hepsiburada', 'amazon', 'n11']
+export const MARKETPLACES = ['trendyol', 'hepsiburada', 'amazon', 'n11', 'pazarama', 'mediamarkt', 'defacto', 'pttavm', 'teknosa']
 
 /**
  * Aranacak ürün grupları — kategori listesi sınırsızdır: buraya yeni bir satır
@@ -373,6 +373,11 @@ const SEARCH_URL = {
   hepsiburada: (q) => `https://www.hepsiburada.com/ara?q=${encodeURIComponent(q)}`,
   amazon: (q) => `https://www.amazon.com.tr/s?k=${encodeURIComponent(q)}`,
   n11: (q) => `https://www.n11.com/arama?q=${encodeURIComponent(q)}`,
+  pazarama: (q) => `https://www.pazarama.com/arama?q=${encodeURIComponent(q)}`,
+  mediamarkt: (q) => `https://www.mediamarkt.com.tr/tr/search.html?query=${encodeURIComponent(q)}`,
+  defacto: (q) => `https://www.defacto.com.tr/arama?q=${encodeURIComponent(q)}`,
+  pttavm: (q) => `https://www.pttavm.com/arama?q=${encodeURIComponent(q)}`,
+  teknosa: (q) => `https://www.teknosa.com/arama/?s=${encodeURIComponent(q)}`,
 }
 
 function cleanName(name) {
@@ -477,7 +482,15 @@ const MARKET_CONCURRENCY_MAP = {
   hepsiburada: Number(process.env.HEPSIBURADA_CONCURRENCY || 12),
   n11: Number(process.env.N11_CONCURRENCY || 8),
   amazon: Number(process.env.AMAZON_CONCURRENCY || 10),
+  pazarama: Number(process.env.PAZARAMA_CONCURRENCY || 8),
+  mediamarkt: Number(process.env.MEDIAMARKT_CONCURRENCY || 6),
+  defacto: Number(process.env.DEFACTO_CONCURRENCY || 3),
+  pttavm: Number(process.env.PTTAVM_CONCURRENCY || 5),
+  teknosa: Number(process.env.TEKNOSA_CONCURRENCY || 5),
 }
+
+/** Tarayıcı DOM'u gerektiren (Cloudflare / JS) pazar yerleri */
+const BROWSER_MARKETS = new Set(['trendyol', 'pttavm', 'teknosa'])
 /** Bir arama sonucundan alınacak en fazla ürün */
 const PRODUCTS_PER_QUERY = Number(process.env.PRODUCTS_PER_QUERY || 3)
 /** Tek taramanın sert süre sınırı (ms) — yavaş ağda döngünün kilitlenmemesi için */
@@ -501,7 +514,93 @@ const HTML_EXTRACTORS = {
   hepsiburada: extractHepsiburadaHtml,
   n11: extractN11Html,
   amazon: extractAmazonHtml,
+  pazarama: extractPazaramaHtml,
+  mediamarkt: extractMediamarktHtml,
+  defacto: extractDefactoHtml,
 }
+
+// ---- Tarayıcı DOM'u gerektiren pazar yerleri için çıkarımlar ----
+
+async function extractPttavm(page) {
+  return page.evaluate(() => {
+    const out = []
+    const seen = new Set()
+    for (const a of document.querySelectorAll('a[href*="-p-"]')) {
+      const img = a.querySelector('img')
+      const href = a.getAttribute('href') || ''
+      const pm = href.match(/-p-(\d+)/)
+      if (!pm || !img || seen.has(pm[1])) continue
+      let card = a
+      for (let i = 0; i < 5 && card; i++) {
+        if (/TL/.test(card.innerText || '') && (card.innerText || '').length < 500) break
+        card = card.parentElement
+      }
+      const text = (card?.innerText || '').replace(/\s+/g, ' ').trim()
+      const prices = text.match(/[\d.]{1,12}(?:,\d{2})?\s*TL/g) || []
+      if (!prices.length) continue
+      const price = prices[prices.length - 1]
+      let name = text
+        .split(prices[0])[0]
+        .replace(/Sepete Özel.*$/i, '')
+        .replace(/^[\d.,]+\s*\(\d+\)\s*/, '')
+        .trim()
+      if (name.length < 10) name = (a.getAttribute('title') || img.getAttribute('alt') || '').trim()
+      if (!name) continue
+      seen.add(pm[1])
+      out.push({
+        extId: pm[1],
+        name,
+        brand: '',
+        price,
+        oldPrice: prices.length > 1 ? prices[0] : '',
+        image: img.getAttribute('src') || img.getAttribute('data-src') || '',
+        url: new URL(href, 'https://www.pttavm.com').href.split('?')[0],
+      })
+    }
+    return out
+  })
+}
+
+async function extractTeknosa(page) {
+  return page.evaluate(() => {
+    const out = []
+    const seen = new Set()
+    for (const a of document.querySelectorAll('a[href*="-p-"]')) {
+      const href = a.getAttribute('href') || ''
+      const pm = href.match(/-p-(\d+)/)
+      if (!pm || seen.has(pm[1])) continue
+      let card = a
+      for (let i = 0; i < 6 && card; i++) {
+        if (/TL/.test(card.innerText || '') && (card.innerText || '').length < 600) break
+        card = card.parentElement
+      }
+      const text = (card?.innerText || '').replace(/\s+/g, ' ').trim()
+      const img = card?.querySelector('img')
+      const prices = text.match(/[\d.]{1,12}(?:,\d{2})?\s*TL/g) || []
+      if (!prices.length || !img) continue
+      const price = prices[prices.length - 1]
+      let name = (a.getAttribute('title') || text.split(prices[0])[0])
+        .replace(/Çok Satanlar|Reklam|Peşin fiyatına.*$/gi, '')
+        .replace(/^[\d.,]+\s*\([^)]*\)\s*/, '')
+        .trim()
+      if (name.length < 10) name = img.getAttribute('alt') || ''
+      if (!name) continue
+      seen.add(pm[1])
+      out.push({
+        extId: pm[1],
+        name,
+        brand: '',
+        price,
+        oldPrice: prices.length > 1 ? prices[prices.length - 2] : '',
+        image: img.getAttribute('src') || '',
+        url: new URL(href, 'https://www.teknosa.com').href.split('?')[0],
+      })
+    }
+    return out
+  })
+}
+
+const BROWSER_EXTRACTORS = { trendyol: extractTrendyol, pttavm: extractPttavm, teknosa: extractTeknosa }
 
 /**
  * Hızlı tam tarama: her pazar yeri kendi eşzamanlılık sınırıyla paralel çalışır.
@@ -553,6 +652,21 @@ export async function scanAll(onEvent, onProgress, options = {}) {
       return route.continue()
     })
 
+    // JS gerektiren tarayıcı siteleri (PTTAVM, Teknosa) için ayrı bağlam: script serbest, görsel/css/font kapalı
+    const jsContext = await browser.newContext({
+      locale: 'tr-TR',
+      userAgent: USER_AGENT,
+      viewport: { width: 1366, height: 900 },
+      extraHTTPHeaders: { 'Accept-Language': 'tr-TR,tr;q=0.9' },
+    })
+    await jsContext.route('**/*', (route) => {
+      const type = route.request().resourceType()
+      if (type === 'image' || type === 'font' || type === 'media' || type === 'stylesheet') {
+        return route.abort()
+      }
+      return route.continue()
+    })
+
     // Sert son tarih: tek tarama en fazla MAX_SCAN_MS sürebilir (yavaş ağda bile döngü kilitlenmez)
     const deadline = startedAt + (options.maxMs ?? MAX_SCAN_MS)
     const timeoutOf = (p, ms, label) => {
@@ -568,8 +682,8 @@ export async function scanAll(onEvent, onProgress, options = {}) {
       let cursor = 0
       const worker = async () => {
         let page = null
-        if (market === 'trendyol') {
-          page = await context.newPage()
+        if (BROWSER_MARKETS.has(market)) {
+          page = await (market === 'trendyol' ? context : jsContext).newPage()
           page.setDefaultTimeout(10_000)
         }
         try {
@@ -584,14 +698,32 @@ export async function scanAll(onEvent, onProgress, options = {}) {
               for (let attempt = 1; attempt <= 2; attempt++) {
                 if (Date.now() > deadline) break
                 try {
-                  if (market === 'trendyol') {
+                  if (BROWSER_MARKETS.has(market)) {
                     const res = await timeoutOf(
-                      page.goto(SEARCH_URL.trendyol(query.q), { waitUntil: 'domcontentloaded', timeout: 9_000 }),
-                      10_000,
+                      page.goto(SEARCH_URL[market](query.q), { waitUntil: 'domcontentloaded', timeout: 14_000 }),
+                      15_000,
                       'zaman aşımı',
                     )
-                    if (!res || res.status() >= 400) throw new Error(`HTTP ${res?.status()}`)
-                    items = await timeoutOf(extractTrendyol(page), 6_000, 'zaman aşımı')
+                    // Cloudflare korumalı sitelerde HTTP 403 dönse bile JS doğrulaması geçip içerik gelebilir
+                    if (market === 'trendyol') {
+                      if (!res || res.status() >= 400) throw new Error(`HTTP ${res?.status()}`)
+                    }
+                    if (market === 'pttavm') {
+                      // Cloudflare doğrulaması + ürün kartlarının gelmesi
+                      await page.waitForTimeout(1_200)
+                      await page
+                        .waitForSelector('a[href*="-p-"] img', { timeout: 9_000 })
+                        .catch(() => {})
+                    } else if (market === 'teknosa') {
+                      const ok = await page
+                        .waitForSelector('a[href*="-p-"] img', { timeout: 9_000 })
+                        .then(() => true)
+                        .catch(() => false)
+                      if (!ok) await page.waitForTimeout(1_500)
+                      await page.mouse.wheel(0, 800).catch(() => {})
+                      await page.waitForTimeout(1_200)
+                    }
+                    items = await timeoutOf(BROWSER_EXTRACTORS[market](page), 6_000, 'zaman aşımı')
                   } else {
                     const res = await timeoutOf(
                       context.request.get(SEARCH_URL[market](query.q), {

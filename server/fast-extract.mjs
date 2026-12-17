@@ -127,6 +127,108 @@ export function extractAmazonHtml(html) {
   return out
 }
 
+
+/** "5.499,00 TL" -> 5499 */
+function parseTL(text) {
+  if (!text) return null
+  const m = String(text).replace(/\s+/g, ' ').match(/(\d{1,3}(?:\.\d{3})*(?:,\d+)?|\d+(?:,\d+)?)/)
+  if (!m) return null
+  let s = m[1]
+  if (s.includes(',')) s = s.replace(/\./g, '').replace(',', '.')
+  else s = s.replace(/\./g, '')
+  const n = Number.parseFloat(s)
+  return Number.isFinite(n) && n > 0 ? n : null
+}
+
+export function extractPazaramaHtml(html) {
+  const out = []
+  const root = parseHtml(html)
+  const seen = new Set()
+  for (const a of root.querySelectorAll('a[href*="-p-"]')) {
+    const href = a.getAttribute('href') || ''
+    const pm = href.match(/-p-(\d+)/)
+    if (!pm || seen.has(pm[1])) continue
+    const title = (a.getAttribute('title') || '').replace(/\s+/g, ' ').trim()
+    const img = a.querySelector('img')
+    const priceContainer = a.querySelector('[data-testid="base-product-card-price-container"]') || a.parentNode?.querySelector?.('[data-testid="base-product-card-price-container"]')
+    const priceText = (priceContainer?.textContent || '').replace(/\s+/g, ' ')
+    // "5.499,00 TL  Sepette 5.334,03 TL" -> sepetteki (son) fiyat geçerli fiyattır
+    const tls = priceText.match(/[\d.]+,\d{2}\s*TL|[\d.]+\s*TL/g) || []
+    const priceStr = tls.length ? tls[tls.length - 1] : priceText
+    if (!title || !priceStr || !img) continue
+    seen.add(pm[1])
+    out.push({
+      extId: pm[1],
+      name: title,
+      brand: '',
+      price: priceStr,
+      oldPrice: tls.length > 1 ? tls[0] : '',
+      image: img.getAttribute('src') || img.getAttribute('data-src') || '',
+      url: new URL(href, 'https://www.pazarama.com').href.split('?')[0],
+    })
+  }
+  return out
+}
+
+export function extractMediamarktHtml(html) {
+  const out = []
+  const seen = new Set()
+  const re = /<script[^>]*application\/ld\+json[^>]*>([\s\S]*?)<\/script>/g
+  let m
+  while ((m = re.exec(html))) {
+    let json
+    try { json = JSON.parse(m[1]) } catch { continue }
+    const items = json?.itemListElement
+    if (!Array.isArray(items)) continue
+    for (const entry of items) {
+      const p = entry?.item
+      if (!p || p['@type'] !== 'Product' || !p.name) continue
+      const url = p.url || ''
+      const idm = String(url).match(/-(\d+)\.html/)
+      if (!idm || seen.has(idm[1])) continue
+      const price = p.offers?.price ?? p.offers?.lowPrice
+      if (!price) continue
+      const img = Array.isArray(p.image) ? p.image[0] : p.image || ''
+      seen.add(idm[1])
+      out.push({
+        extId: idm[1],
+        name: clean(decodeEntities(p.name)),
+        brand: '',
+        price: `${Number(price).toLocaleString('tr-TR')} TL`,
+        oldPrice: '',
+        image: img || '',
+        url: url.split('?')[0],
+      })
+    }
+  }
+  return out
+}
+
+export function extractDefactoHtml(html) {
+  const out = []
+  const root = parseHtml(html)
+  const seen = new Set()
+  for (const card of root.querySelectorAll('.product-card')) {
+    const a = card.querySelector('a[href]')
+    if (!a) continue
+    const href = a.getAttribute('href') || ''
+    if (!href || href === '#') continue
+    const nameEl = card.querySelector('.product-card__name, a[title], a span')
+    const name = clean(card.querySelector('a')?.getAttribute('title') || nameEl?.textContent || '')
+    const priceEl = card.querySelector('.base-price, [class*="price"]')
+    const price = clean(priceEl?.textContent || '')
+    const img = card.querySelector('img')
+    const imgSrc = img?.getAttribute('src') || img?.getAttribute('data-src') || ''
+    if (!name || name.length < 8 || !price) continue
+    const url = new URL(href, 'https://www.defacto.com.tr').href.split('?')[0]
+    if (seen.has(url)) continue
+    seen.add(url)
+    const extId = url.split('/').filter(Boolean).pop() || url
+    out.push({ extId, name, brand: '', price, oldPrice: '', image: imgSrc, url })
+  }
+  return out
+}
+
 function decodeEntities(s) {
   return s
     .replace(/&amp;/g, '&')
