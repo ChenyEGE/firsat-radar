@@ -115,12 +115,16 @@ async function main() {
     const triggered = await checkTrigger()
     if (Date.now() >= nextScanAt || triggered) {
       if (triggered) log('ntfy tetiklemesi alındı')
+      const scanStart = Date.now()
       try {
         runScan()
       } catch (e) {
         log('tarama istisnası:', String(e))
       }
-      nextScanAt = Date.now() + SCAN_EVERY_MS
+      // Aralık taramanın BAŞLANGIÇ zamanına göre hesaplanır; geç biten tarama
+      // bir sonrakini geciktirmez (süre sınırı da ayrıca 75 sn ile sınırlı).
+      nextScanAt = scanStart + SCAN_EVERY_MS
+      if (Date.now() >= nextScanAt) nextScanAt = Date.now()
     } else {
       await new Promise((r) => setTimeout(r, 6000))
     }

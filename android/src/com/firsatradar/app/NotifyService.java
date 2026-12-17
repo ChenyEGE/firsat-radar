@@ -35,8 +35,13 @@ import java.util.Set;
  */
 public class NotifyService extends Service {
 
-    private static final String LIVE_URL = "https://chenyege.github.io/firsat-radar/live.json";
-    private static final String STATE_URL = "https://chenyege.github.io/firsat-radar/state.json";
+    // Veri kaynakları: önce raw.githubusercontent.com (anında güncel), olmazsa GitHub Pages
+    private static final String[] BASES = {
+            "https://raw.githubusercontent.com/ChenyEGE/firsat-radar/gh-pages",
+            "https://chenyege.github.io/firsat-radar"
+    };
+    private static final String LIVE_FILE = "/live.json";
+    private static final String STATE_FILE = "/state.json";
     private static final String CHANNEL_DEALS = "firsat_deals";
     private static final String CHANNEL_SERVICE = "firsat_service";
     private static final int ONGOING_ID = 1001;
@@ -180,12 +185,23 @@ public class NotifyService extends Service {
     private String getState() {
         long now = System.currentTimeMillis();
         if (stateCache != null && now - lastStateFetch < 30 * 60_000L) return stateCache;
-        String s = httpGet(STATE_URL);
-        if (s != null) {
-            stateCache = s;
-            lastStateFetch = now;
+        for (String base : BASES) {
+            String s = httpGet(base + STATE_FILE);
+            if (s != null) {
+                stateCache = s;
+                lastStateFetch = now;
+                return stateCache;
+            }
         }
         return stateCache;
+    }
+
+    private String getLive() {
+        for (String base : BASES) {
+            String s = httpGet(base + LIVE_FILE);
+            if (s != null) return s;
+        }
+        return null;
     }
 
     // ---------- kontrol ----------
@@ -210,7 +226,7 @@ public class NotifyService extends Service {
 
     private void doCheck() throws Exception {
         SharedPreferences prefs = getPrefs(this);
-        String liveRaw = httpGet(LIVE_URL);
+        String liveRaw = getLive();
         if (liveRaw == null) return;
         JSONObject live = new JSONObject(liveRaw);
         JSONArray events = live.optJSONArray("events");

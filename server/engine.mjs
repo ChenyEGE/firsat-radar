@@ -478,6 +478,8 @@ const MARKET_CONCURRENCY_MAP = {
 }
 /** Bir arama sonucundan alınacak en fazla ürün */
 const PRODUCTS_PER_QUERY = Number(process.env.PRODUCTS_PER_QUERY || 3)
+/** Tek taramanın sert süre sınırı (ms) — yavaş ağda döngünün kilitlenmemesi için */
+const MAX_SCAN_MS = Number(process.env.MAX_SCAN_MS || 75_000)
 
 /** Tarayıcı isteği için tam tarayıcı benzeri başlıklar (Hepsiburada/N11/Amazon HTTP isteğini kabul eder) */
 const HTTP_HEADERS = {
@@ -549,6 +551,16 @@ export async function scanAll(onEvent, onProgress, options = {}) {
       return route.continue()
     })
 
+    // Sert son tarih: tek tarama en fazla MAX_SCAN_MS sürebilir (yavaş ağda bile döngü kilitlenmez)
+    const deadline = startedAt + (options.maxMs ?? MAX_SCAN_MS)
+    const timeoutOf = (p, ms, label) => {
+      let timer
+      const timeout = new Promise((_, reject) => {
+        timer = setTimeout(() => reject(new Error(label)), ms)
+      })
+      return Promise.race([p, timeout]).finally(() => clearTimeout(timer))
+    }
+
     const runMarket = async (market) => {
       const limit = MARKET_CONCURRENCY_MAP[market] ?? 10
       let cursor = 0
@@ -556,10 +568,11 @@ export async function scanAll(onEvent, onProgress, options = {}) {
         let page = null
         if (market === 'trendyol') {
           page = await context.newPage()
-          page.setDefaultTimeout(15_000)
+          page.setDefaultTimeout(10_000)
         }
         try {
           while (cursor < queries.length) {
+            if (Date.now() > deadline) break
             const query = queries[cursor++]
             scanned++
             onProgress?.(`${market} · ${query.q}`)
@@ -567,24 +580,36 @@ export async function scanAll(onEvent, onProgress, options = {}) {
               let items = null
               let lastErr = null
               for (let attempt = 1; attempt <= 2; attempt++) {
+                if (Date.now() > deadline) break
                 try {
                   if (market === 'trendyol') {
-                    const res = await page.goto(SEARCH_URL.trendyol(query.q), { waitUntil: 'domcontentloaded', timeout: 15_000 })
+                    const res = await timeoutOf(
+                      page.goto(SEARCH_URL.trendyol(query.q), { waitUntil: 'domcontentloaded', timeout: 9_000 }),
+                      10_000,
+                      'zaman aşımı',
+                    )
                     if (!res || res.status() >= 400) throw new Error(`HTTP ${res?.status()}`)
-                    items = await extractTrendyol(page)
+                    items = await timeoutOf(extractTrendyol(page), 6_000, 'zaman aşımı')
                   } else {
-                    const res = await context.request.get(SEARCH_URL[market](query.q), {
-                      headers: HTTP_HEADERS,
-                      timeout: 12_000,
-                      failOnStatusCode: false,
-                    })
+                    const res = await timeoutOf(
+                      context.request.get(SEARCH_URL[market](query.q), {
+                        headers: HTTP_HEADERS,
+                        timeout: 8_000,
+                        failOnStatusCode: false,
+                      }),
+                      9_000,
+                      'zaman aşımı',
+                    )
                     if (res.status() >= 400) throw new Error(`HTTP ${res.status()}`)
-                    items = HTML_EXTRACTORS[market](await res.text())
+                    items = HTML_EXTRACTORS[market](await timeoutOf(res.text(), 6_000, 'zaman aşımı'))
                   }
                   lastErr = null
                   break
                 } catch (err) {
                   lastErr = err
+                  const msg = String(err?.message || err)
+                  // Zaman aşımında tekrar denemek yalnızca süreyi uzatır; yalnızca hızlı hatalarda tekrar dene
+                  if (attempt < 2 && msg === 'zaman aşımı') break
                   if (attempt < 2) await new Promise((r) => setTimeout(r, 150))
                 }
               }
@@ -607,9 +632,23 @@ export async function scanAll(onEvent, onProgress, options = {}) {
       await Promise.all(Array.from({ length: Math.min(limit, queries.length) }, () => worker()))
     }
 
-    await Promise.all(markets.map((m) => runMarket(m)))
+    // Pazar yerleri paralel; genel süre sınırı aşılırsa kalanlar beklenmeden dönülür
+    let timedOut = false
+    let capTimer
+    await Promise.race([
+      Promise.all(markets.map((m) => runMarket(m))).then(() => 'done'),
+      new Promise((r) => {
+        capTimer = setTimeout(() => {
+          timedOut = true
+          r('timeout')
+        }, Math.max(1_000, deadline - Date.now() + 2_000))
+        capTimer.unref?.()
+      }),
+    ])
+    clearTimeout(capTimer)
+    if (timedOut) errors.push(`süre sınırına ulaşıldı (${Math.round((options.maxMs ?? MAX_SCAN_MS) / 1000)} sn)`)
   } finally {
-    await browser.close().catch(() => {})
+    await Promise.race([browser.close().catch(() => {}), new Promise((r) => setTimeout(r, 3_000))])
   }
 
   state.lastScanAt = Date.now()
