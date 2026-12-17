@@ -22,7 +22,8 @@ permissions:
 
 concurrency:
   group: firsat-scan
-  cancel-in-progress: false
+  # Yeni bir tetikleme gelirse eski döngü iptal edilir, yenisi hemen kodla başlar
+  cancel-in-progress: true
 
 jobs:
   loop:
