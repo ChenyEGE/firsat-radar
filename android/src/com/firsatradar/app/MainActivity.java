@@ -1,13 +1,19 @@
 package com.firsatradar.app;
 
+import android.Manifest;
 import android.annotation.SuppressLint;
 import android.app.Activity;
+import android.content.Context;
+import android.content.Intent;
+import android.content.SharedPreferences;
+import android.content.pm.PackageManager;
 import android.graphics.Color;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.view.View;
 import android.view.Window;
+import android.webkit.JavascriptInterface;
 import android.webkit.WebChromeClient;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebResourceResponse;
@@ -15,6 +21,8 @@ import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.widget.FrameLayout;
+
+import org.json.JSONObject;
 
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
@@ -29,18 +37,21 @@ import java.util.Map;
  * ES modülleri (type="module" crossorigin) kullandığı için file:// üzerinden
  * yüklenince WebView CORS kuralıyla script'i engeller ve ekran siyah kalır.
  * Bu yüzden içerik, tüm istekleri shouldInterceptRequest ile yerel assets'ten
- * beslenen sanal http://localhost:8123 kaynağından sunulur. "localhost" Chromium'da
- * güvenli bağlam (secure context) sayılır; böylece modül scriptleri çalışır ve
- * API'ye (http://10.0.2.2:8787 veya LAN IP) yapılan fetch/SSE istekleri Private
- * Network Access kuralına takılmaz.
+ * beslenen sanal http://localhost:8123 kaynağından sunulur; "localhost" secure
+ * context sayıldığı için modül scriptleri çalışır ve API çağrıları sorunsuz gider.
+ *
+ * window.Android köprüsü: ayarları (bildirim eşikleri, yenileme aralığı) SharedPreferences'a
+ * yazar, arka plan bildirim servisini başlatır/durdurur, bildirim izni ister.
  */
 public class MainActivity extends Activity {
 
     private static final String APP_HOST = "localhost";
     private static final int APP_PORT = 8123;
     private static final String START_URL = "http://" + APP_HOST + ":" + APP_PORT + "/index.html";
+    private static final int REQ_NOTIF = 101;
 
     private WebView webView;
+    private String pendingProductId = null;
 
     @SuppressLint({"SetJavaScriptEnabled", "AddJavascriptInterface"})
     @Override
@@ -51,10 +62,10 @@ public class MainActivity extends Activity {
         window.setStatusBarColor(Color.parseColor("#080A0D"));
         window.setNavigationBarColor(Color.parseColor("#080A0D"));
 
+        handleIntent(getIntent());
+
         FrameLayout root = new FrameLayout(this);
         root.setBackgroundColor(Color.parseColor("#080A0D"));
-        // Android 15 (targetSdk 35) edge-to-edge zorunlu: içerik sistem çubuklarının altına
-        // girmesin diye sistem çubuğu + çentik inset'i kadar iç boşluk uygula.
         root.setOnApplyWindowInsetsListener(new View.OnApplyWindowInsetsListener() {
             @Override
             public android.view.WindowInsets onApplyWindowInsets(View v, android.view.WindowInsets insets) {
@@ -94,7 +105,9 @@ public class MainActivity extends Activity {
         s.setAllowContentAccess(false);
         s.setCacheMode(WebSettings.LOAD_DEFAULT);
         s.setUserAgentString(s.getUserAgentString() + " FirsatRadarApp/1.0");
-        WebView.setWebContentsDebuggingEnabled(true);
+        WebView.setWebContentsDebuggingEnabled(false);
+
+        webView.addJavascriptInterface(new Bridge(), "Android");
 
         webView.setWebChromeClient(new WebChromeClient());
         webView.setWebViewClient(new WebViewClient() {
@@ -108,15 +121,20 @@ public class MainActivity extends Activity {
             }
 
             @Override
+            public void onPageFinished(WebView view, String url) {
+                super.onPageFinished(view, url);
+                deliverPendingProduct();
+            }
+
+            @Override
             public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
                 Uri uri = request.getUrl();
                 if (uri == null) return false;
                 String url = uri.toString();
                 if (url.startsWith("http://") || url.startsWith("https://")) {
                     if (APP_HOST.equals(uri.getHost()) && uri.getPort() == APP_PORT) return false;
-                    // Sunucu API adresi veya diğer dış bağlantılar sistem tarayıcısında açılır
                     try {
-                        startActivity(new android.content.Intent(android.content.Intent.ACTION_VIEW, uri));
+                        startActivity(new Intent(Intent.ACTION_VIEW, uri));
                     } catch (Exception ignored) {
                     }
                     return true;
@@ -130,13 +148,159 @@ public class MainActivity extends Activity {
         setContentView(root);
 
         webView.loadUrl(START_URL);
+
+        requestNotifPermissionIfNeeded();
+        // Kullanıcı ayarlardan kapatmadıysa arka plan bildirim servisini başlat
+        SharedPreferences prefs = getSharedPreferences("firsat", Context.MODE_PRIVATE);
+        if (prefs.getBoolean("notifyEnabled", true)) {
+            NotifyService.start(this);
+        }
     }
 
-    /** Sanal http kaynağı için istekleri assets/www altından karşılar. */
+    private void handleIntent(Intent intent) {
+        if (intent == null) return;
+        String pid = intent.getStringExtra("productId");
+        if (pid != null && !pid.isEmpty()) pendingProductId = pid;
+    }
+
+    @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        handleIntent(intent);
+        deliverPendingProduct();
+    }
+
+    private void deliverPendingProduct() {
+        if (pendingProductId == null || webView == null) return;
+        String id = pendingProductId.replace("\"", "");
+        pendingProductId = null;
+        final String js = "window.dispatchEvent(new CustomEvent('firsat:open',{detail:{productId:\"" + id + "\"}}));";
+        webView.postDelayed(new Runnable() {
+            @Override
+            public void run() {
+                if (webView != null) webView.evaluateJavascript(js, null);
+            }
+        }, 900);
+    }
+
+    // ---------- bildirim izni ----------
+
+    private void requestNotifPermissionIfNeeded() {
+        if (Build.VERSION.SDK_INT >= 33) {
+            if (checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
+                requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS}, REQ_NOTIF);
+            }
+        }
+        if (Build.VERSION.SDK_INT >= 33) {
+            android.app.NotificationManager nm = (android.app.NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE);
+            try {
+                if (nm != null && !nm.areNotificationsEnabled()) {
+                    // Kullanıcıyı sistem bildirim ayarlarına yönlendirmek için izin diyalogu yeterli
+                }
+            } catch (Exception ignored) {
+            }
+        }
+    }
+
+    /** JS köprüsü: window.Android.* */
+    public class Bridge {
+        private SharedPreferences prefs() {
+            return getSharedPreferences("firsat", Context.MODE_PRIVATE);
+        }
+
+        @JavascriptInterface
+        public void savePrefs(String json) {
+            try {
+                JSONObject o = new JSONObject(json);
+                SharedPreferences.Editor e = prefs().edit();
+                if (o.has("name")) e.putString("name", o.optString("name"));
+                if (o.has("refreshMin")) e.putInt("refreshMin", Math.max(1, o.optInt("refreshMin", 5)));
+                if (o.has("notifyEnabled")) e.putBoolean("notifyEnabled", o.optBoolean("notifyEnabled", true));
+                if (o.has("minDiscount")) e.putInt("minDiscount", Math.max(0, o.optInt("minDiscount", 15)));
+                if (o.has("onlyReal")) e.putBoolean("onlyReal", o.optBoolean("onlyReal", true));
+                if (o.has("minDrop")) e.putInt("minDrop", Math.max(0, o.optInt("minDrop", 0)));
+                e.apply();
+                runOnUiThread(new Runnable() {
+                    @Override
+                    public void run() {
+                        if (prefs().getBoolean("notifyEnabled", true)) NotifyService.start(MainActivity.this);
+                        else NotifyService.stop(MainActivity.this);
+                    }
+                });
+            } catch (Exception ignored) {
+            }
+        }
+
+        @JavascriptInterface
+        public String getPrefs() {
+            SharedPreferences p = prefs();
+            JSONObject o = new JSONObject();
+            try {
+                o.put("name", p.getString("name", "Ceyhan"));
+                o.put("refreshMin", p.getInt("refreshMin", 5));
+                o.put("notifyEnabled", p.getBoolean("notifyEnabled", true));
+                o.put("minDiscount", p.getInt("minDiscount", 15));
+                o.put("onlyReal", p.getBoolean("onlyReal", true));
+                o.put("minDrop", p.getInt("minDrop", 0));
+            } catch (Exception ignored) {
+            }
+            return o.toString();
+        }
+
+        @JavascriptInterface
+        public boolean hasNotificationPermission() {
+            if (Build.VERSION.SDK_INT >= 33) {
+                return checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED;
+            }
+            return true;
+        }
+
+        @JavascriptInterface
+        public void requestNotificationPermission() {
+            runOnUiThread(new Runnable() {
+                @Override
+                public void run() {
+                    requestNotifPermissionIfNeeded();
+                }
+            });
+        }
+
+        @JavascriptInterface
+        public void syncService() {
+            runOnUiThread(new Runnable() {
+                @Override
+                public void run() {
+                    if (prefs().getBoolean("notifyEnabled", true)) NotifyService.start(MainActivity.this);
+                    else NotifyService.stop(MainActivity.this);
+                }
+            });
+        }
+
+        @JavascriptInterface
+        public void testNotification() {
+            runOnUiThread(new Runnable() {
+                @Override
+                public void run() {
+                    NotifyService.postTest(MainActivity.this);
+                }
+            });
+        }
+
+        @JavascriptInterface
+        public String appVersion() {
+            try {
+                return getPackageManager().getPackageInfo(getPackageName(), 0).versionName;
+            } catch (Exception e) {
+                return "1.0.0";
+            }
+        }
+    }
+
+    // ---------- assets sunumu ----------
+
     private WebResourceResponse serveAsset(Uri uri) {
         String path = uri.getPath();
         if (path == null || path.equals("/")) path = "/index.html";
-        // Dizin geçişi koruması
         if (path.contains("..")) return notFound();
         String assetPath = "www" + path;
         try {

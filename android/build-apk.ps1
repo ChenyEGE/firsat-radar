@@ -60,7 +60,7 @@ if ($LASTEXITCODE -ne 0) { throw 'aapt2 link başarısız' }
 
 Write-Host '[5/8] Java derleniyor (javac)...'
 $classes = Join-Path $stage 'classes'
-$sources = @((Join-Path $stage 'src\com\firsatradar\app\MainActivity.java')) + @(Get-ChildItem -Recurse -Filter 'R.java' (Join-Path $stage 'gen') | ForEach-Object { $_.FullName })
+$sources = @(Get-ChildItem -Recurse -Filter '*.java' (Join-Path $stage 'src') | ForEach-Object { $_.FullName }) + @(Get-ChildItem -Recurse -Filter 'R.java' (Join-Path $stage 'gen') | ForEach-Object { $_.FullName })
 $srcList = ($sources | ForEach-Object { '"' + $_ + '"' }) -join ' '
 & cmd.exe /c "javac -encoding UTF-8 -source 8 -target 8 -Xlint:-options -bootclasspath `"$platformJar`" -d `"$classes`" $srcList 2>&1" | Out-Null
 if ($LASTEXITCODE -ne 0) { throw 'javac başarısız' }

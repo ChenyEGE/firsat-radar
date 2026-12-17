@@ -1,20 +1,25 @@
-﻿import { useEffect, useMemo, useState } from 'react'
+﻿import { useCallback, useEffect, useMemo, useState } from 'react'
 import { AnimatePresence } from 'framer-motion'
 import {
-  ArrowUpRight,
-  ChartLine,
+  Bell,
+  BellRing,
+  ChevronRight,
   Clock,
-  History,
-  Radar,
-  Radio,
-  RefreshCw,
+  CloudSun,
   Database,
+  History,
+  Info,
+  Moon,
+  Radar,
+  RefreshCw,
   Search,
   Settings,
   ShieldAlert,
   ShieldQuestion,
   SlidersHorizontal,
-  Sparkles,
+  Sun,
+  Sunrise,
+  Sunset,
   TrendingDown,
   X,
   Zap,
@@ -22,31 +27,62 @@ import {
 import {
   MARKETPLACES,
   categoryLabel,
+  formatNumber,
   timeAgo,
-  type Deal,
   type MarketplaceId,
   type Verdict,
 } from '@/data/types'
 import { getApiBase, setApiBase } from '@/data/api'
-import { REFRESH_OPTIONS, getRefreshMinutes, setRefreshMinutes } from '@/data/prefs'
+import {
+  REFRESH_OPTIONS,
+  THEME_OPTIONS,
+  getPrefs,
+  savePrefs,
+  type NotifyConfig,
+  type Prefs,
+  type ThemeKey,
+} from '@/data/prefs'
+import {
+  hasNativeBridge,
+  nativeVersion,
+  notificationPermission,
+  requestNotificationPermission,
+  sendTestNotification,
+  syncNativePrefs,
+} from '@/data/notify'
+import { useDayTheme } from '@/hooks/useDayTheme'
 import { useDealRadar } from '@/hooks/useDealRadar'
 import { FlashDeal } from '@/components/FlashDeal'
 import { DealCard } from '@/components/DealCard'
 import { ProductDetail } from '@/components/ProductDetail'
-import { Button } from '@/components/ui/button'
-import { Input } from '@/components/ui/input'
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/components/ui/select'
 import { cn } from '@/lib/utils'
 
 type VerdictFilter = 'all' | Verdict
 type MarketFilter = 'all' | MarketplaceId
 type SortKey = 'new' | 'discount' | 'price'
+type Tab = 'radar' | 'alerts' | 'settings'
+
+const PERIOD_ICONS: Record<ThemeKey, typeof Sun> = {
+  morning: Sunrise,
+  day: Sun,
+  afternoon: CloudSun,
+  evening: Sunset,
+  night: Moon,
+}
+
+const THEME_PREVIEW: Record<ThemeKey, { bg: string; dot: string; text: string }> = {
+  morning: { bg: 'linear-gradient(135deg,#ffd9b8,#ffe4ea)', dot: '#ff6b35', text: '#24150c' },
+  day: { bg: 'linear-gradient(135deg,#c9e9ff,#e3dcff)', dot: '#007aff', text: '#0b1b2e' },
+  afternoon: { bg: 'linear-gradient(135deg,#ffe0a3,#ffc9ad)', dot: '#e8590c', text: '#2a1b06' },
+  evening: { bg: 'linear-gradient(135deg,#3a2160,#8a3f5a)', dot: '#ffa26b', text: '#fff3ea' },
+  night: { bg: 'linear-gradient(135deg,#0b1220,#12203d)', dot: '#b8f24a', text: '#eaf1ff' },
+}
+
+const SORT_LABEL: Record<SortKey, string> = {
+  new: 'En yeni',
+  discount: 'İndirim',
+  price: 'Fiyat',
+}
 
 export default function App() {
   const {
@@ -61,37 +97,87 @@ export default function App() {
     active,
     paused,
     setPaused,
-    refresh,
     triggerScan,
   } = useDealRadar()
-  // embedded: internet/veri yokken APK'ya gömülü veri gösteriliyor (fallback)
-  const embedded = Boolean(status.standalone || status.fallback)
-  // autoLive: APK'nın varsayılanı — GitHub Actions'ın yayınladığı canlı veri otomatik çekilir
-  const autoLive = mode === 'remote' && !embedded
-  // Tarama işini uygulama değil uzak yayıncı yapıyorsa buton yalnızca veriyi tazeler
-  const passiveRefresh = embedded || autoLive
+  const { now, dayInfo, theme } = useDayTheme()
 
-  const [now, setNow] = useState(() => Date.now())
+  const embedded = Boolean(status.standalone || status.fallback)
+  const autoLive = mode === 'remote' && !embedded
+
+  const [prefs, setPrefsState] = useState<Prefs>(() => getPrefs())
+  const [tab, setTab] = useState<Tab>('radar')
   const [selectedId, setSelectedId] = useState<string | null>(null)
   const [verdictFilter, setVerdictFilter] = useState<VerdictFilter>('all')
   const [marketFilter, setMarketFilter] = useState<MarketFilter>('all')
   const [categoryFilter, setCategoryFilter] = useState<string>('all')
   const [sort, setSort] = useState<SortKey>('new')
   const [query, setQuery] = useState('')
-  const [visibleCount, setVisibleCount] = useState(48)
-  const [showSettings, setShowSettings] = useState(false)
+  const [visibleCount, setVisibleCount] = useState(24)
+  const [refreshing, setRefreshing] = useState(false)
+  const [perm, setPerm] = useState(() => notificationPermission())
+  const [testMsg, setTestMsg] = useState<string | null>(null)
   const [apiInput, setApiInput] = useState(() => getApiBase())
-  const [refreshMin, setRefreshMinState] = useState(() => getRefreshMinutes())
+  const [nameInput, setNameInput] = useState(() => getPrefs().name)
 
+  const PeriodIcon = PERIOD_ICONS[dayInfo.key]
+
+  // İlk açılışta web tercihlerini native tarafa (SharedPreferences) kopyala
   useEffect(() => {
-    const id = setInterval(() => setNow(Date.now()), 15_000)
-    return () => clearInterval(id)
+    syncNativePrefs(getPrefs())
   }, [])
 
-  // Filtreler değişince listeyi baştan göster
   useEffect(() => {
-    setVisibleCount(48)
-  }, [query, verdictFilter, marketFilter, categoryFilter, sort])
+    const onPref = () => {
+      const p = getPrefs()
+      setPrefsState(p)
+      setNameInput(p.name)
+    }
+    const onOpen = (e: Event) => {
+      const id = (e as CustomEvent<{ productId?: string }>).detail?.productId
+      if (id) {
+        setTab('radar')
+        setSelectedId(id)
+      }
+    }
+    const onFocus = () => setPerm(notificationPermission())
+    window.addEventListener('firsat:prefchange', onPref)
+    window.addEventListener('firsat:open', onOpen)
+    window.addEventListener('focus', onFocus)
+    document.addEventListener('visibilitychange', onFocus)
+    return () => {
+      window.removeEventListener('firsat:prefchange', onPref)
+      window.removeEventListener('firsat:open', onOpen)
+      window.removeEventListener('focus', onFocus)
+      document.removeEventListener('visibilitychange', onFocus)
+    }
+  }, [])
+
+  useEffect(() => {
+    setVisibleCount(24)
+  }, [query, verdictFilter, marketFilter, categoryFilter, sort, tab])
+
+  const updatePrefs = useCallback((patch: Partial<Prefs>) => {
+    const next = savePrefs(patch)
+    setPrefsState(next)
+  }, [])
+
+  const updateNotify = useCallback(
+    (patch: Partial<NotifyConfig>) => {
+      updatePrefs({ notify: { ...getPrefs().notify, ...patch } })
+    },
+    [updatePrefs],
+  )
+
+  const handleRefresh = async () => {
+    if (refreshing) return
+    setRefreshing(true)
+    try {
+      await triggerScan()
+    } finally {
+      setRefreshing(false)
+      setPerm(notificationPermission())
+    }
+  }
 
   const stats = useMemo(() => {
     const real = products.filter((p) => p.verdict === 'real').length
@@ -102,7 +188,6 @@ export default function App() {
     return { real, suspicious, unverified, bestDiscount }
   }, [products])
 
-  // Kategoriler veriden türetilir (sınırsız): sunucu yeni kategori eklerse otomatik görünür
   const categories = useMemo(() => {
     const set = new Set<string>()
     for (const p of products) set.add(categoryLabel(p.category))
@@ -114,6 +199,7 @@ export default function App() {
     const list = feed.filter((deal) => {
       const product = productMap.get(deal.productId)
       if (!product) return false
+      if (deal.discountPct <= 0) return false
       if (verdictFilter !== 'all' && deal.verdict !== verdictFilter) return false
       if (marketFilter !== 'all' && product.marketplace !== marketFilter) return false
       if (categoryFilter !== 'all' && categoryLabel(product.category) !== categoryFilter) return false
@@ -148,29 +234,21 @@ export default function App() {
     setSort('new')
   }
 
-  const hasFilters =
-    verdictFilter !== 'all' || marketFilter !== 'all' || categoryFilter !== 'all' || query.trim() !== ''
-  const clock = new Intl.DateTimeFormat('tr-TR', {
-    day: 'numeric',
-    month: 'long',
-    hour: '2-digit',
-    minute: '2-digit',
-  }).format(now)
-
-  // Tarama süresi saniye cinsinden gösterilir (tarama sırasında bar/ilerleme gösterilmez)
   const scanSec =
     status.lastScanDurationMs > 0
       ? (status.lastScanDurationMs / 1000).toLocaleString('tr-TR', { maximumFractionDigits: 1 })
       : null
   const scanInfo = status.lastScanAt
-    ? `Son tarama ${timeAgo(status.lastScanAt, now)}${scanSec ? ` · ${scanSec} sn sürdü` : ''}`
+    ? `Son tarama ${timeAgo(status.lastScanAt, now.getTime())}${scanSec ? ` · ${scanSec} sn sürdü` : ''}`
     : null
+  const dateLine = new Intl.DateTimeFormat('tr-TR', { weekday: 'long', day: 'numeric', month: 'long' }).format(now)
+  const greeting = `${dayInfo.greeting}, ${prefs.name || 'Ceyhan'}`
 
   return (
     <div className="relative min-h-svh">
-      {/* Flash bildirim katmanı */}
+      {/* Anlık düşüş balonu */}
       <AnimatePresence>
-        {active && activeProduct && (
+        {active && activeProduct && !selectedProduct && (
           <FlashDeal
             key={active.id}
             deal={active}
@@ -182,649 +260,826 @@ export default function App() {
         )}
       </AnimatePresence>
 
-      {/* Üst bar */}
-      <header className="sticky top-0 z-40 border-b border-white/[0.06] bg-background/75 backdrop-blur-xl">
-        <div className="mx-auto flex h-16 max-w-6xl items-center gap-4 px-4 sm:px-6">
-          <button
-            type="button"
-            onClick={() => {
-              setSelectedId(null)
-              window.scrollTo({ top: 0, behavior: 'smooth' })
-            }}
-            className="flex items-center gap-2.5 text-left"
-          >
-            <span className="relative flex size-9 items-center justify-center rounded-xl border border-signal/30 bg-signal/10 text-signal">
-              <Radar className="size-5" />
-              <span className="radar-ping absolute right-1.5 top-1.5 size-1.5 rounded-full bg-signal text-signal" />
-            </span>
-            <span>
-              <span className="block text-[15px] font-semibold leading-none tracking-tight">
-                Fırsat Radarı
-              </span>
-              <span className="mt-1 block font-mono text-[10px] uppercase tracking-[0.18em] text-ink">
-                fiyat geçmişi radarı
-              </span>
-            </span>
-          </button>
-
-          <nav className="ml-6 hidden items-center gap-1 text-sm md:flex">
-            <a
-              href="#son-indirimler"
-              onClick={() => setSelectedId(null)}
-              className="rounded-lg px-3 py-1.5 text-ink transition-colors hover:bg-white/5 hover:text-foreground"
-            >
-              Son indirimler
-            </a>
-            <a
-              href="#nasil-calisir"
-              className="rounded-lg px-3 py-1.5 text-ink transition-colors hover:bg-white/5 hover:text-foreground"
-            >
-              Nasıl çalışır?
-            </a>
-          </nav>
-
-          <div className="ml-auto flex items-center gap-2">
-            <span
-              className="hidden items-center gap-2 rounded-full border border-white/[0.08] bg-white/[0.03] px-3 py-1.5 text-[11px] text-ink lg:inline-flex"
-              title={scanInfo ? `${scanInfo} · aralık ${refreshMin} dk` : undefined}
-            >
-              {embedded ? (
-                <Database className="size-3.5 text-signal" />
-              ) : (
-                <Radio className={cn('size-3.5', connected ? 'text-signal' : 'text-ink')} />
-              )}
-              <span className="relative flex size-1.5">
-                {connected && (
-                  <span className="radar-ping absolute inline-flex size-1.5 rounded-full text-signal" />
-                )}
-                <span
-                  className={cn(
-                    'relative inline-flex size-1.5 rounded-full',
-                    connected ? 'bg-signal' : 'bg-ink',
-                  )}
-                />
-              </span>
-              {embedded ? 'Gömülü veri' : autoLive ? 'Otomatik canlı' : connected ? 'Canlı tarama' : 'Bağlanıyor…'}
-            </span>
-            <Button
-              variant="outline"
-              size="sm"
-              disabled={!connected}
-              onClick={() => void triggerScan()}
-              className="h-8 gap-1.5 border-white/10 bg-white/[0.03] text-xs text-foreground hover:bg-white/[0.07]"
-            >
-              <RefreshCw className="size-3.5 text-signal" />
-              <span className="hidden sm:inline">{passiveRefresh ? 'Yenile' : 'Şimdi tara'}</span>
-              <span className="sm:hidden">{passiveRefresh ? 'Yenile' : 'Tara'}</span>
-            </Button>
-            <Button
-              variant="ghost"
-              size="icon"
-              aria-label="Ayarlar"
-              onClick={() => {
-                setApiInput(getApiBase())
-                setRefreshMinState(getRefreshMinutes())
-                setShowSettings(true)
-              }}
-              className="size-8 text-ink hover:bg-white/[0.06] hover:text-foreground"
-            >
-              <Settings className="size-4" />
-            </Button>
-          </div>
-        </div>
-      </header>
-
-      {/* Sunucu adresi ayarı (APK / uzak sunucu için) */}
-      {showSettings && (
-        <div
-          className="fixed inset-0 z-[60] flex items-end justify-center bg-black/60 p-3 backdrop-blur-sm sm:items-center"
-          role="dialog"
-          aria-modal="true"
-          aria-label="Sunucu ayarları"
-          onClick={() => setShowSettings(false)}
-        >
-          <div
-            className="w-full max-w-md rounded-2xl border border-white/10 bg-[#0f1318] p-5 shadow-2xl"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="flex items-center justify-between">
-              <h2 className="inline-flex items-center gap-2 text-base font-semibold">
-                <Settings className="size-4 text-signal" /> Ayarlar
-              </h2>
-              <button
-                type="button"
-                aria-label="Kapat"
-                onClick={() => setShowSettings(false)}
-                className="flex size-8 items-center justify-center rounded-lg text-ink hover:bg-white/5 hover:text-foreground"
-              >
-                <X className="size-4" />
-              </button>
-            </div>
-            <p className="mt-2 text-xs leading-relaxed text-ink">
-              {embedded ? (
-                <>
-                  Şu an <strong className="text-foreground/85">gömülü veri</strong> gösteriliyor (internet yok).
-                  Bağlantı gelince uygulama kendiliğinden otomatik canlı moda döner. Ürünler ve fiyat geçmişi
-                  APK'nın içindeki son taramadan gelir; mağaza bağlantıları internetle açılır.
-                </>
-              ) : autoLive ? (
-                <>
-                  Uygulama <strong className="text-foreground/85">otomatik canlı modda</strong>: hiçbir ayar
-                  yapmana gerek yok. Tarama GitHub'da otomatik yapılır ve sonuçlar buraya yayınlanır; yeni
-                  düşüşler flash bildirim olarak belirir. İnternet yoksa gömülü veriye düşer.
-                </>
-              ) : (
-                <>
-                  Canlı tarama sunucusuna bağlısın. Sunucu adresini değiştirebilir veya alanı boşaltıp
-                  otomatik canlı moda dönebilirsin.
-                </>
-              )}
-            </p>
-
-            {/* Tarama / yenileme aralığı */}
-            <div className="mt-4 rounded-xl border border-white/[0.07] bg-black/20 p-3">
-              <p className="text-[11px] font-medium uppercase tracking-[0.14em] text-ink">Otomatik tarama aralığı</p>
-              <div className="mt-2 flex flex-wrap gap-1.5">
-                {REFRESH_OPTIONS.map((min) => (
-                  <button
-                    key={min}
-                    type="button"
-                    onClick={() => setRefreshMinState(min)}
-                    className={cn(
-                      'rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors',
-                      refreshMin === min
-                        ? 'border-signal/50 bg-signal/15 text-signal'
-                        : 'border-white/[0.08] bg-white/[0.02] text-ink hover:text-foreground',
-                    )}
-                  >
-                    {min} dk
-                  </button>
-                ))}
-              </div>
-              <p className="mt-2 text-[11px] leading-relaxed text-ink">
-                Uygulama yeni fiyatları ve düşüşleri bu aralıkla kontrol eder; en son taramanın kaç saniye
-                sürdüğü listede görünür. Sunucu tarafı 5 dakikada bir çalışır.
-              </p>
-            </div>
-
-            <p className="mt-4 text-[11px] text-ink/80">
-              Gelişmiş — kendi sunucun (isteğe bağlı): <code className="rounded bg-black/40 px-1">http://192.168.1.20:8787/api</code>{' '}
-              · boş bırakırsan otomatik canlı mod kullanılır.
-            </p>
-            <Input
-              value={apiInput}
-              onChange={(e) => setApiInput(e.target.value)}
-              placeholder="Boş = otomatik canlı mod"
-              aria-label="API adresi"
-              className="mt-2 h-10 border-white/10 bg-black/30 font-mono text-xs"
-            />
-            <div className="mt-3 flex flex-wrap justify-end gap-2">
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={() => {
-                  setApiInput(getApiBase())
-                  setRefreshMinState(getRefreshMinutes())
-                  setShowSettings(false)
-                }}
-              >
-                Vazgeç
-              </Button>
-              {getApiBase() && (
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={() => {
-                    setRefreshMinutes(refreshMin)
-                    setApiBase('')
-                    setApiInput('')
-                    setShowSettings(false)
-                  }}
-                  className="border-white/10 bg-transparent"
-                >
-                  Otomatik canlıya dön
-                </Button>
-              )}
-              <Button
-                size="sm"
-                onClick={() => {
-                  setRefreshMinutes(refreshMin)
-                  setApiBase(apiInput)
-                  setShowSettings(false)
-                }}
-                className="bg-signal text-primary-foreground hover:bg-signal/90"
-              >
-                {apiInput.trim() ? 'Kaydet ve bağlan' : 'Kaydet'}
-              </Button>
-            </div>
-          </div>
-        </div>
-      )}
-
       {selectedProduct ? (
-        <main className="pt-6">
-          <ProductDetail product={selectedProduct} onBack={() => setSelectedId(null)} />
-        </main>
+        <ProductDetail product={selectedProduct} theme={theme} onBack={() => setSelectedId(null)} />
       ) : (
-        <main>
-          {/* Hero */}
-          <section className="mx-auto w-full max-w-6xl px-4 pb-8 pt-10 sm:px-6 sm:pt-14">
-            <div className="grid gap-8 lg:grid-cols-[1.35fr_1fr] lg:items-end">
-              <div>
-                <p className="inline-flex items-center gap-2 rounded-full border border-white/[0.08] bg-white/[0.03] px-3 py-1 font-mono text-[10px] uppercase tracking-[0.18em] text-ink">
-                  <span className="size-1.5 rounded-full bg-signal" />
-                  {embedded
-                    ? 'Gömülü veri · anlık fiyat düşüşü radarı'
-                    : autoLive
-                      ? 'Otomatik canlı · anlık fiyat düşüşü radarı'
-                      : 'Anlık fiyat düşüşü radarı'}
-                </p>
-                <h1 className="mt-5 break-words text-balance text-[30px] font-semibold leading-[1.06] tracking-[-0.03em] sm:text-5xl lg:text-[56px]">
-                  İndirim mi, şişirme mi?
-                  <span className="block text-ink/85">Fiyat geçmişi karar verir.</span>
-                </h1>
-                <p className="mt-4 max-w-xl text-[15px] leading-relaxed text-ink">
-                  Trendyol, Hepsiburada, Amazon TR ve N11'deki gerçek ürünler taranır. Düşüş yakalandığında
-                  ekranda bir anlık bildirim belirir; kaçsa bile her fırsat aşağıda kalır. Ürüne tıklayınca
-                  eski fiyatını tarih tarih görür, tek tıkla tam o ürünün mağaza sayfasına gidersin.
-                </p>
-                <div className="mt-5 flex flex-wrap gap-2 text-[11px] text-ink">
-                  {categories.slice(0, 10).map((cat) => (
-                    <button
-                      key={cat}
-                      type="button"
-                      onClick={() => setCategoryFilter(cat === categoryFilter ? 'all' : cat)}
-                      className={cn(
-                        'rounded-full border px-2.5 py-1 transition-colors',
-                        categoryFilter === cat
-                          ? 'border-signal/50 bg-signal/15 text-signal'
-                          : 'border-white/[0.07] bg-white/[0.02] hover:text-foreground',
-                      )}
-                    >
-                      {cat}
-                    </button>
-                  ))}
-                  {categories.length > 10 && (
-                    <span className="rounded-full border border-white/[0.07] bg-white/[0.02] px-2.5 py-1">
-                      +{categories.length - 10} kategori
-                    </span>
-                  )}
-                  <span className="rounded-full border border-white/[0.07] bg-white/[0.02] px-2.5 py-1 text-ink/70">
-                    {status.queries.length} arama · {categories.length} kategori
+        <>
+          {tab === 'radar' && (
+            <main className="pb-32">
+              {/* Selamlama başlığı */}
+              <header className="mx-auto w-full max-w-6xl px-4 pt-5 sm:px-6">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="glass inline-flex items-center gap-2 rounded-full px-3 py-1.5 text-[12px] font-semibold tracking-[-0.01em]">
+                    <Radar className="size-4" style={{ color: 'var(--signal)' }} />
+                    Fırsat Radarı
                   </span>
+                  <div className="flex items-center gap-2">
+                    <span className="glass inline-flex items-center gap-2 rounded-full px-3 py-1.5 text-[11px] font-medium text-ink">
+                      {embedded ? (
+                        <Database className="size-3.5" style={{ color: 'var(--signal)' }} />
+                      ) : (
+                        <span className="relative flex size-2">
+                          <span className="radar-ping absolute inline-flex size-2 rounded-full" style={{ color: 'var(--signal)' }} />
+                          <span className="relative inline-flex size-2 rounded-full" style={{ background: 'var(--signal)' }} />
+                        </span>
+                      )}
+                      {embedded ? 'Gömülü veri' : autoLive ? 'Otomatik canlı' : connected ? 'Canlı' : 'Bağlanıyor'}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => void handleRefresh()}
+                      aria-label="Yenile"
+                      className="glass press flex size-9 items-center justify-center rounded-full"
+                    >
+                      <RefreshCw className={cn('size-4', refreshing && 'animate-spin')} style={{ color: 'var(--signal)' }} />
+                    </button>
+                  </div>
                 </div>
-              </div>
 
-              <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-2 2xl:grid-cols-4">
-                <StatTile
-                  icon={<Zap className="size-4 text-signal" />}
-                  value={String(stats.real)}
-                  label="gerçek fırsat"
-                  hint="90 gün dibinde"
-                />
-                <StatTile
-                  icon={<ShieldAlert className="size-4 text-warn" />}
-                  value={String(stats.suspicious)}
-                  label="şüpheli indirim"
-                  hint="şişirme veya başka yerde daha ucuz"
-                />
-                <StatTile
-                  icon={<ShieldQuestion className="size-4 text-[#7fb8ff]" />}
-                  value={String(stats.unverified)}
-                  label="doğrulanmadı"
-                  hint="ikinci tarama bekleniyor"
-                />
-                <StatTile
-                  icon={<TrendingDown className="size-4 text-signal" />}
-                  value={`%${stats.bestDiscount}`}
-                  label="en iyi indirim"
-                  hint="gerçek fırsatlarda"
-                />
-              </div>
-            </div>
-          </section>
-
-          {/* Son İndirimler */}
-          <section id="son-indirimler" className="mx-auto w-full max-w-6xl scroll-mt-20 px-4 pb-14 sm:px-6">
-            <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
-              <div>
-                <h2 className="inline-flex items-center gap-2 text-xl font-semibold tracking-tight sm:text-2xl">
-                  <History className="size-5 text-signal" /> Son indirimler
-                </h2>
-                <p className="mt-1 text-sm text-ink">
-                  {filtered.length} fırsat · {products.length} ürün
-                  {embedded ? ' · gömülü veri' : autoLive ? ' · otomatik canlı' : ''}
-                  {scanInfo ? ` · ${scanInfo}` : ''}
-                </p>
-              </div>
-              <div className="flex items-center gap-2 text-[11px] text-ink">
-                <Clock className="size-3.5" />
-                <span className="font-mono">{clock}</span>
-              </div>
-            </div>
-
-            {/* Canlı sunucuya ulaşılamadığında gömülü veri uyarısı */}
-            {status.fallback && (
-              <div className="mb-5 flex flex-col items-start justify-between gap-3 rounded-2xl border border-warn/30 bg-warn/[0.06] p-4 sm:flex-row sm:items-center">
-                <div className="text-sm">
-                  <p className="font-medium text-warn">
-                    {mode === 'remote'
-                      ? 'İnternet yok — gömülü veri gösteriliyor'
-                      : 'Canlı sunucuya ulaşılamıyor — gömülü veri gösteriliyor'}
-                  </p>
-                  <p className="mt-0.5 text-xs text-ink">
-                    {mode === 'remote'
-                      ? 'İnternet bağlantısı gelince uygulama kendiliğinden otomatik canlı veriye döner ve yeni düşüşlerde bildirim gösterir.'
-                      : 'Bağlantı geri geldiğinde (aynı Wi-Fi / sunucu açıkken) uygulama otomatik olarak canlı moda geçer.'}
-                  </p>
+                <div className="mt-7 flex items-start gap-4">
+                  <div
+                    className="glass animate-breathe flex size-14 shrink-0 items-center justify-center rounded-[20px]"
+                    style={{ background: 'color-mix(in srgb, var(--signal) 16%, var(--glass))' }}
+                  >
+                    <PeriodIcon className="size-7" style={{ color: 'var(--signal)' }} />
+                  </div>
+                  <div className="min-w-0">
+                    <p className="text-[13px] font-medium capitalize text-ink">
+                      {dateLine} · {dayInfo.periodLabel}
+                    </p>
+                    <h1 className="mt-0.5 break-words text-[32px] font-bold leading-[1.04] tracking-[-0.04em] sm:text-[40px]">
+                      {greeting}
+                    </h1>
+                    <p className="mt-1.5 text-[12px] text-ink">
+                      {products.length} ürün{scanInfo ? ` · ${scanInfo}` : ''}
+                    </p>
+                  </div>
                 </div>
-                <Button variant="outline" size="sm" onClick={() => void refresh()} className="gap-1.5 border-white/10 bg-transparent">
-                  <RefreshCw className="size-3.5" /> Yeniden dene
-                </Button>
-              </div>
-            )}
+              </header>
 
-            {/* Tarama durumu / hata */}
-            {loadError && !snapshot && (
-              <div className="mb-5 flex flex-col items-start justify-between gap-3 rounded-2xl border border-hot/30 bg-hot/[0.06] p-4 sm:flex-row sm:items-center">
-                <div className="text-sm">
-                  <p className="font-medium text-hot">
-                    {embedded ? 'Gömülü veri yüklenemedi' : 'Tarama sunucusuna bağlanılamadı'}
-                  </p>
-                  <p className="mt-0.5 text-xs text-ink">
-                    {embedded ? (
-                      'Uygulama verisi okunamadı. Uygulamayı yeniden başlatmayı veya yeniden yüklemeyi dene.'
-                    ) : (
-                      <>
-                        API çalışmıyor olabilir. Terminalde <code className="rounded bg-black/40 px-1">npm run server</code>{' '}
-                        komutunu başlat ya da ayarlardan bağımsız moda dön.
-                      </>
-                    )}
-                  </p>
+              <div className="mx-auto w-full max-w-6xl px-4 sm:px-6">
+                {/* İstatistikler */}
+                <div className="mt-6 grid grid-cols-4 gap-2">
+                  <StatCell value={String(stats.real)} label="gerçek fırsat" color="var(--signal)" icon={<Zap className="size-3.5" />} />
+                  <StatCell value={String(stats.suspicious)} label="şüpheli" color="var(--warn)" icon={<ShieldAlert className="size-3.5" />} />
+                  <StatCell value={String(stats.unverified)} label="doğrulanmadı" color="var(--info)" icon={<ShieldQuestion className="size-3.5" />} />
+                  <StatCell value={`%${stats.bestDiscount}`} label="en iyi indirim" color="var(--signal)" icon={<TrendingDown className="size-3.5" />} />
                 </div>
-                <Button variant="outline" size="sm" onClick={() => void refresh()} className="gap-1.5 border-white/10 bg-transparent">
-                  <RefreshCw className="size-3.5" /> Tekrar dene
-                </Button>
-              </div>
-            )}
 
-            {/* İskelet yükleme */}
-            {!snapshot && !loadError && (
-              <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-                {Array.from({ length: 6 }).map((_, i) => (
-                  <div key={i} className="h-[380px] animate-pulse rounded-2xl border border-white/[0.06] bg-card/60" />
-                ))}
-              </div>
-            )}
-
-            {snapshot && (
-              <>
-                {/* Filtre çubuğu */}
-                <div className="mb-6 flex min-w-0 flex-col gap-3 rounded-2xl border border-white/[0.07] bg-card/70 p-3 sm:p-4 lg:flex-row lg:items-center">
-                  <div className="relative min-w-0 flex-1 lg:max-w-xs">
-                    <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-ink" />
-                    <Input
+                {/* Arama + sıralama */}
+                <div className="mt-5 flex items-center gap-2">
+                  <div className="glass relative flex h-11 min-w-0 flex-1 items-center rounded-full px-4">
+                    <Search className="size-4 shrink-0 text-ink" />
+                    <input
                       value={query}
                       onChange={(e) => setQuery(e.target.value)}
-                      placeholder="Ürün, marka veya kategori ara…"
+                      placeholder="Ürün, marka veya kategori ara"
                       aria-label="Fırsat ara"
-                      className="h-10 border-white/[0.08] bg-black/25 pl-9 text-sm placeholder:text-ink/70 focus-visible:border-signal/50 focus-visible:ring-signal/20 sm:h-9"
+                      className="h-full w-full min-w-0 bg-transparent pl-2.5 pr-7 text-[15px] outline-none placeholder:text-ink/80"
                     />
-                  </div>
-
-                  <div className="flex max-w-full items-center gap-1 self-start overflow-x-auto rounded-xl border border-white/[0.08] bg-black/25 p-1 lg:self-auto" role="tablist" aria-label="Karar filtresi">
-                    {(
-                      [
-                        { key: 'all', label: 'Tümü' },
-                        { key: 'real', label: 'Gerçek fırsat' },
-                        { key: 'suspicious', label: 'Şüpheli' },
-                        { key: 'unverified', label: 'Doğrulanmadı' },
-                      ] as const
-                    ).map((item) => (
+                    {query && (
                       <button
-                        key={item.key}
                         type="button"
-                        role="tab"
-                        aria-selected={verdictFilter === item.key}
-                        onClick={() => setVerdictFilter(item.key)}
-                        className={cn(
-                          'shrink-0 whitespace-nowrap rounded-lg px-2.5 py-2 text-[11px] font-medium transition-colors sm:px-3 sm:py-1.5 sm:text-xs',
-                          verdictFilter === item.key
-                            ? item.key === 'suspicious'
-                              ? 'bg-warn/15 text-warn'
-                              : item.key === 'unverified'
-                                ? 'bg-[#7fb8ff]/15 text-[#7fb8ff]'
-                                : 'bg-signal/15 text-signal'
-                            : 'text-ink hover:text-foreground',
-                        )}
+                        aria-label="Aramayı temizle"
+                        onClick={() => setQuery('')}
+                        className="absolute right-3 flex size-6 items-center justify-center rounded-full bg-surface-2 text-ink"
                       >
-                        {item.label}
+                        <X className="size-3.5" />
                       </button>
-                    ))}
-                  </div>
-
-                  <div className="grid min-w-0 grid-cols-2 items-center gap-2 lg:flex lg:flex-1 lg:flex-wrap lg:justify-end">
-                    <Select value={categoryFilter} onValueChange={setCategoryFilter}>
-                      <SelectTrigger
-                        aria-label="Kategori"
-                        className="col-span-2 h-10 w-full min-w-0 border-white/[0.08] bg-black/25 text-xs focus-visible:border-signal/50 sm:h-9 lg:col-span-1 lg:w-[170px]"
-                      >
-                        <SelectValue placeholder="Kategori" />
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="all">Tüm kategoriler</SelectItem>
-                        {categories.map((cat) => (
-                          <SelectItem key={cat} value={cat}>
-                            {cat}
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-
-                    <Select value={marketFilter} onValueChange={(v) => setMarketFilter(v as MarketFilter)}>
-                      <SelectTrigger
-                        aria-label="Pazar yeri"
-                        className="h-10 w-full min-w-0 border-white/[0.08] bg-black/25 text-xs focus-visible:border-signal/50 sm:h-9 lg:w-[148px]"
-                      >
-                        <SelectValue placeholder="Pazar yeri" />
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="all">Tüm pazar yerleri</SelectItem>
-                        {Object.values(MARKETPLACES).map((m) => (
-                          <SelectItem key={m.id} value={m.id}>
-                            {m.name}
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-
-                    <Select value={sort} onValueChange={(v) => setSort(v as SortKey)}>
-                      <SelectTrigger
-                        aria-label="Sıralama"
-                        className="h-10 w-full min-w-0 border-white/[0.08] bg-black/25 text-xs focus-visible:border-signal/50 sm:h-9 lg:w-[150px]"
-                      >
-                        <SlidersHorizontal className="size-3.5 text-ink" />
-                        <SelectValue placeholder="Sırala" />
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="new">En yeni</SelectItem>
-                        <SelectItem value="discount">En yüksek indirim</SelectItem>
-                        <SelectItem value="price">En düşük fiyat</SelectItem>
-                      </SelectContent>
-                    </Select>
-
-                    {hasFilters && (
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        onClick={clearFilters}
-                        className="col-span-2 h-9 gap-1.5 px-2.5 text-xs text-ink hover:bg-white/5 hover:text-foreground lg:col-span-1"
-                      >
-                        <X className="size-3.5" /> Temizle
-                      </Button>
                     )}
                   </div>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setSort((s) => (s === 'new' ? 'discount' : s === 'discount' ? 'price' : 'new'))
+                    }
+                    aria-label="Sıralamayı değiştir"
+                    className="glass press flex h-11 shrink-0 items-center gap-1.5 rounded-full px-3.5 text-[12px] font-semibold"
+                  >
+                    <SlidersHorizontal className="size-3.5 text-ink" />
+                    {SORT_LABEL[sort]}
+                  </button>
                 </div>
 
-                {filtered.length > 0 ? (
+                {/* Kategori çipleri */}
+                <div className="no-scrollbar -mx-4 mt-4 flex gap-2 overflow-x-auto px-4 sm:mx-0 sm:px-0">
+                  <Chip active={categoryFilter === 'all'} onClick={() => setCategoryFilter('all')}>
+                    Tümü
+                  </Chip>
+                  {categories.map((cat) => (
+                    <Chip key={cat} active={categoryFilter === cat} onClick={() => setCategoryFilter(cat)}>
+                      {cat}
+                    </Chip>
+                  ))}
+                </div>
+
+                {/* Karar filtresi (segmented) */}
+                <div className="ios-inset mt-3 grid grid-cols-4 gap-0.5 rounded-full p-1">
+                  {(
+                    [
+                      { key: 'all', label: 'Tümü', color: 'var(--foreground)' },
+                      { key: 'real', label: 'Gerçek', color: 'var(--signal)' },
+                      { key: 'suspicious', label: 'Şüpheli', color: 'var(--warn)' },
+                      { key: 'unverified', label: 'Doğrulanmadı', color: 'var(--info)' },
+                    ] as const
+                  ).map((item) => (
+                    <button
+                      key={item.key}
+                      type="button"
+                      onClick={() => setVerdictFilter(item.key)}
+                      className={cn(
+                        'rounded-full py-2 text-[11px] font-semibold leading-none transition-all sm:text-[12px]',
+                        verdictFilter === item.key ? 'bg-card shadow-sm' : 'text-ink',
+                      )}
+                      style={verdictFilter === item.key ? { color: item.color } : undefined}
+                    >
+                      {item.label}
+                    </button>
+                  ))}
+                </div>
+
+                {/* Pazar yeri çipleri */}
+                <div className="no-scrollbar -mx-4 mt-3 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:px-0">
+                  <MarketChip active={marketFilter === 'all'} onClick={() => setMarketFilter('all')}>
+                    Tüm pazarlar
+                  </MarketChip>
+                  {Object.values(MARKETPLACES).map((m) => (
+                    <MarketChip
+                      key={m.id}
+                      active={marketFilter === m.id}
+                      color={m.color}
+                      bg={m.bg}
+                      onClick={() => setMarketFilter(m.id)}
+                    >
+                      {m.name}
+                    </MarketChip>
+                  ))}
+                </div>
+
+                {/* Son indirimler */}
+                <div className="mt-6 flex items-end justify-between gap-3">
+                  <h2 className="inline-flex items-center gap-2 text-[19px] font-bold tracking-[-0.02em]">
+                    <History className="size-4.5" style={{ color: 'var(--signal)' }} /> Son indirimler
+                  </h2>
+                  <span className="text-[12px] text-ink">
+                    {formatNumber(filtered.length)} fırsat
+                  </span>
+                </div>
+
+                {status.fallback && (
+                  <div className="mt-3 flex items-center justify-between gap-3 rounded-2xl border border-warn/30 bg-warn/10 p-3.5">
+                    <div>
+                      <p className="text-[13px] font-semibold text-warn">
+                        {mode === 'remote' ? 'İnternet yok — gömülü veri gösteriliyor' : 'Sunucuya ulaşılamıyor — gömülü veri'}
+                      </p>
+                      <p className="mt-0.5 text-[11px] text-ink">Bağlantı gelince otomatik canlıya döner.</p>
+                    </div>
+                    <button type="button" onClick={() => void handleRefresh()} className="glass press rounded-full px-3 py-1.5 text-[12px] font-semibold">
+                      Dene
+                    </button>
+                  </div>
+                )}
+
+                {loadError && !snapshot && (
+                  <div className="mt-3 rounded-2xl border border-hot/30 bg-hot/10 p-4 text-sm">
+                    <p className="font-semibold text-hot">Veri yüklenemedi</p>
+                    <p className="mt-1 text-[12px] text-ink">{loadError}</p>
+                  </div>
+                )}
+
+                {!snapshot && !loadError && (
+                  <div className="mt-4 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+                    {Array.from({ length: 6 }).map((_, i) => (
+                      <div key={i} className="ios-card h-[330px] animate-pulse rounded-[28px]" />
+                    ))}
+                  </div>
+                )}
+
+                {snapshot && filtered.length > 0 && (
                   <>
-                    <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+                    <div className="mt-4 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
                       {visibleDeals.map((deal) => {
                         const product = productMap.get(deal.productId)
                         if (!product) return null
                         return (
-                          <DealCard key={deal.id} deal={deal} product={product} now={now} onOpen={openProduct} />
+                          <DealCard key={deal.id} deal={deal} product={product} now={now.getTime()} onOpen={openProduct} />
                         )
                       })}
                     </div>
                     {visibleDeals.length < filtered.length && (
-                      <div className="mt-7 flex justify-center">
-                        <Button
-                          variant="outline"
-                          onClick={() => setVisibleCount((c) => c + 48)}
-                          className="gap-1.5 border-white/10 bg-white/[0.03]"
+                      <div className="mt-6 flex justify-center">
+                        <button
+                          type="button"
+                          onClick={() => setVisibleCount((c) => c + 24)}
+                          className="glass press rounded-full px-5 py-2.5 text-[13px] font-semibold"
                         >
-                          Daha fazla göster · {filtered.length - visibleDeals.length} ürün kaldı
-                        </Button>
+                          Daha fazla göster · {filtered.length - visibleDeals.length} kaldı
+                        </button>
                       </div>
                     )}
                   </>
-                ) : (
-                  <div className="flex flex-col items-center justify-center rounded-3xl border border-dashed border-white/10 bg-card/50 px-6 py-16 text-center">
-                    <div className="flex size-12 items-center justify-center rounded-2xl bg-white/[0.04] text-ink">
-                      <Search className="size-5" />
+                )}
+
+                {snapshot && filtered.length === 0 && (
+                  <div className="ios-group mt-4 flex flex-col items-center px-6 py-12 text-center">
+                    <div className="glass flex size-14 items-center justify-center rounded-full">
+                      <Search className="size-5 text-ink" />
                     </div>
-                    <h3 className="mt-4 text-base font-semibold">Bu filtrelerle fırsat bulunamadı</h3>
-                    <p className="mt-1 max-w-sm text-sm text-ink">
-                      Arama kelimesini kısalt veya pazar yeri / karar filtresini gevşet.
-                    </p>
-                    <Button variant="outline" size="sm" onClick={clearFilters} className="mt-5 border-white/10 bg-transparent">
+                    <h3 className="mt-4 text-[16px] font-semibold">Bu filtrelerle fırsat yok</h3>
+                    <p className="mt-1 max-w-xs text-[13px] text-ink">Aramayı kısalt ya da filtreleri gevşet.</p>
+                    <button
+                      type="button"
+                      onClick={clearFilters}
+                      className="press mt-5 rounded-full px-5 py-2 text-[13px] font-semibold"
+                      style={{ background: 'var(--signal)', color: 'var(--signal-foreground)' }}
+                    >
                       Filtreleri temizle
-                    </Button>
+                    </button>
                   </div>
                 )}
-              </>
-            )}
-          </section>
 
-          {/* Nasıl çalışır */}
-          <section id="nasil-calisir" className="border-t border-white/[0.06] bg-black/15">
-            <div className="mx-auto w-full max-w-6xl scroll-mt-20 px-4 py-14 sm:px-6">
-              <div className="mb-8 max-w-2xl">
-                <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-signal">Radarın mantığı</p>
-                <h2 className="mt-2 text-2xl font-semibold tracking-tight sm:text-3xl">
-                  Üç adımda gerçek fiyat kararı
-                </h2>
+                <p className="mx-auto mt-10 max-w-xl text-center text-[11px] leading-relaxed text-ink/80">
+                  Ürün adları, fiyatlar ve bağlantılar Trendyol, Hepsiburada, Amazon TR ve N11 arama sayfalarından
+                  taranır. Fiyatlar mağaza tarafında değişebilir. Bağlantılar satış ortaklığı içermez.
+                </p>
               </div>
-              <div className="grid gap-4 md:grid-cols-3">
-                <HowCard
-                  index="01"
-                  icon={<Radar className="size-5" />}
-                  title="Gerçekten tara"
-                  text="Tarama motoru 4 pazar yerinde 35 arama (10+ kategori) yapar; ürün adı, güncel fiyat, görsel ve ürünün kendi sayfa bağlantısını toplar. Kategori listesi sınırsızdır: sunucuya yeni arama eklemek yeni kategori ekler. Tarama birkaç saniye sürer; sıklığı Ayarlar'dan seçilir."
-                />
-                <HowCard
-                  index="02"
-                  icon={<ChartLine className="size-5" />}
-                  title="Geçmişe bak"
-                  text="Her ürün için fiyat serisi saklanır. Detay ekranında tarih bazlı grafik, dönem dibi, medyan ve son fiyat hareketlerini görürsün. Yeni ürünlerde geçmiş tahminle başlar, her taramada gerçek kayıtlarla dolar."
-                />
-                <HowCard
-                  index="03"
-                  icon={<ShieldAlert className="size-5" />}
-                  title="Şişirmeyi ayıkla"
-                  text="İndirimden hemen önce fiyat yükseltilmişse skor bunu yakalar. Güncel fiyat 90 gün dibindeyse 'gerçek fırsat', üzerindeyse 'şüpheli indirim' damgası alır."
-                />
-              </div>
+            </main>
+          )}
 
-              <div className="mt-8 flex flex-col items-start justify-between gap-4 rounded-2xl border border-white/[0.07] bg-card/60 p-5 sm:flex-row sm:items-center">
-                <div className="flex items-start gap-3">
-                  <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-signal/10 text-signal">
-                    <Sparkles className="size-4" />
-                  </span>
-                  <div>
-                    <p className="text-sm font-medium">Fiyat düşünce ne oluyor?</p>
-                    <p className="mt-0.5 text-xs text-ink">
-                      Tarama sırasında bir ürünün fiyatı önceki kayda göre düşerse ekranda anlık bildirim
-                      belirir (üzerine gelince durur). Bildirim kaçsa bile fırsat "Son indirimler" listesinde
-                      kalır.
-                    </p>
-                  </div>
-                </div>
-                <Button asChild variant="outline" className="shrink-0 gap-1.5 border-white/10 bg-transparent">
-                  <a href="#son-indirimler">
-                    Listeye dön <ArrowUpRight className="size-4" />
-                  </a>
-                </Button>
-              </div>
+          {tab === 'alerts' && (
+            <AlertsTab
+              prefs={prefs}
+              perm={perm}
+              testMsg={testMsg}
+              onTest={() => {
+                const ok = sendTestNotification(prefs.notify)
+                setTestMsg(
+                  ok
+                    ? 'Test bildirimi gönderildi.'
+                    : 'Tarayıcıda bildirim izni yok veya desteklenmiyor. Telefonda (APK) sistem bildirimi olarak gelir.',
+                )
+                setTimeout(() => setTestMsg(null), 4200)
+                setTimeout(() => setPerm(notificationPermission()), 800)
+              }}
+              onRequestPermission={() => {
+                requestNotificationPermission()
+                setTimeout(() => setPerm(notificationPermission()), 900)
+              }}
+              onChange={updateNotify}
+            />
+          )}
+
+          {tab === 'settings' && (
+            <SettingsTab
+              prefs={prefs}
+              theme={theme}
+              dayLabel={dayInfo.periodLabel}
+              currentGreeting={dayInfo.greeting}
+              embedded={embedded}
+              autoLive={autoLive}
+              apiInput={apiInput}
+              setApiInput={setApiInput}
+              nameInput={nameInput}
+              setNameInput={setNameInput}
+              onRefreshChange={(min) => updatePrefs({ refreshMin: min })}
+              onThemeChange={(m) => updatePrefs({ themeMode: m })}
+              onSaveName={() => updatePrefs({ name: nameInput.trim() || 'Ceyhan' })}
+              onSaveApi={() => {
+                setApiBase(apiInput)
+              }}
+              onAutoLive={() => {
+                setApiInput('')
+                setApiBase('')
+              }}
+            />
+          )}
+
+          {/* Alt tab bar (iOS yüzen cam) */}
+          <nav className="pointer-events-none fixed inset-x-0 bottom-0 z-40 flex justify-center px-4 pb-4">
+            <div className="glass-strong pointer-events-auto flex items-center gap-1 rounded-full p-1.5 shadow-[0_18px_44px_-14px_rgba(0,0,0,0.45)]">
+              <TabButton icon={<Radar className="size-5" />} label="Fırsatlar" active={tab === 'radar'} onClick={() => setTab('radar')} />
+              <TabButton icon={<Bell className="size-5" />} label="Bildirim" active={tab === 'alerts'} onClick={() => setTab('alerts')} />
+              <TabButton icon={<Settings className="size-5" />} label="Ayarlar" active={tab === 'settings'} onClick={() => setTab('settings')} />
             </div>
-          </section>
-
-          <footer className="border-t border-white/[0.06]">
-            <div className="mx-auto flex w-full max-w-6xl flex-col gap-3 px-4 py-8 text-xs text-ink sm:flex-row sm:items-center sm:justify-between sm:px-6">
-              <p className="inline-flex items-center gap-2">
-                <Radar className="size-4 text-signal" />
-                <span className="font-medium text-foreground/80">Fırsat Radarı</span> · otomatik canlı veri
-              </p>
-              <p className="max-w-xl leading-relaxed">
-                Ürün adları, fiyatlar, görseller ve bağlantılar Trendyol, Hepsiburada, Amazon TR ve N11 arama
-                sayfalarından taranır; fiyat değişebilir. Geçmiş grafiğindeki noktalar her taramada birikir,
-                yeni görülen ürünlerde ilk seri tahminidir. Bağlantılar satış ortaklığı içermez.
-              </p>
-            </div>
-          </footer>
-        </main>
+          </nav>
+        </>
       )}
     </div>
   )
 }
 
-function StatTile({
-  icon,
-  value,
-  label,
-  hint,
-}: {
-  icon: React.ReactNode
-  value: string
-  label: string
-  hint: string
-}) {
+// ---------------- küçük parçalar ----------------
+
+function StatCell({ value, label, color, icon }: { value: string; label: string; color: string; icon: React.ReactNode }) {
   return (
-    <div className="rounded-2xl border border-white/[0.07] bg-card/70 p-3.5 sm:p-4">
-      <div className="flex items-center justify-between">
-        <span className="flex size-8 items-center justify-center rounded-lg bg-white/[0.04]">{icon}</span>
-      </div>
-      <p className="mt-3 font-mono text-2xl font-semibold leading-none tracking-tight sm:text-[28px]">{value}</p>
-      <p className="mt-1.5 text-[11px] font-medium text-foreground/80">{label}</p>
-      <p className="mt-0.5 hidden text-[10px] text-ink sm:block">{hint}</p>
+    <div className="glass min-w-0 rounded-[20px] px-2 py-2.5 text-center">
+      <span className="inline-flex items-center justify-center gap-1" style={{ color }}>
+        {icon}
+        <span className="text-[19px] font-bold leading-none tracking-[-0.03em] sm:text-[22px]">{value}</span>
+      </span>
+      <p className="mt-1 truncate text-[10px] font-medium text-ink sm:text-[11px]">{label}</p>
     </div>
   )
 }
 
-function HowCard({
-  index,
+function Chip({ active, onClick, children }: { active: boolean; onClick: () => void; children: React.ReactNode }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      className={cn(
+        'glass press shrink-0 whitespace-nowrap rounded-full px-3.5 py-1.5 text-[12px] font-semibold transition-colors',
+        active ? 'border-transparent' : 'text-ink hover:text-foreground',
+      )}
+      style={active ? { background: 'var(--signal)', color: 'var(--signal-foreground)' } : undefined}
+    >
+      {children}
+    </button>
+  )
+}
+
+function MarketChip({
+  active,
+  onClick,
+  children,
+  color,
+  bg,
+}: {
+  active: boolean
+  onClick: () => void
+  children: React.ReactNode
+  color?: string
+  bg?: string
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      className={cn(
+        'press shrink-0 whitespace-nowrap rounded-full border px-3 py-1.5 text-[12px] font-medium transition-colors',
+        active ? '' : 'border-border bg-surface text-ink hover:text-foreground',
+      )}
+      style={active ? { borderColor: color || 'var(--signal)', color: color || 'var(--signal)', background: bg || 'color-mix(in srgb, var(--signal) 12%, transparent)' } : undefined}
+    >
+      {children}
+    </button>
+  )
+}
+
+function TabButton({ icon, label, active, onClick }: { icon: React.ReactNode; label: string; active: boolean; onClick: () => void }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      aria-current={active ? 'page' : undefined}
+      className={cn(
+        'press flex min-w-[84px] flex-col items-center gap-0.5 rounded-full px-4 py-2 text-[10px] font-semibold leading-none transition-colors',
+        active ? '' : 'text-ink hover:text-foreground',
+      )}
+      style={active ? { background: 'var(--signal)', color: 'var(--signal-foreground)' } : undefined}
+    >
+      {icon}
+      {label}
+    </button>
+  )
+}
+
+function PageHeader({ icon, title, subtitle }: { icon: React.ReactNode; title: string; subtitle: string }) {
+  return (
+    <header className="mx-auto w-full max-w-3xl px-4 pt-7 sm:px-6">
+      <div className="flex items-start gap-4">
+        <div
+          className="glass flex size-13 shrink-0 items-center justify-center rounded-[20px] p-3"
+          style={{ background: 'color-mix(in srgb, var(--signal) 16%, var(--glass))', color: 'var(--signal)' }}
+        >
+          {icon}
+        </div>
+        <div>
+          <h1 className="text-[30px] font-bold leading-tight tracking-[-0.035em]">{title}</h1>
+          <p className="mt-0.5 text-[13px] text-ink">{subtitle}</p>
+        </div>
+      </div>
+    </header>
+  )
+}
+
+function IosSwitch({ on, onChange, label }: { on: boolean; onChange: (v: boolean) => void; label: string }) {
+  return (
+    <button
+      type="button"
+      role="switch"
+      aria-checked={on}
+      aria-label={label}
+      onClick={() => onChange(!on)}
+      className="press shrink-0 rounded-full"
+    >
+      <span className="ios-switch block" data-on={on} />
+    </button>
+  )
+}
+
+function SettingRow({
   icon,
   title,
-  text,
+  subtitle,
+  children,
 }: {
-  index: string
-  icon: React.ReactNode
+  icon?: React.ReactNode
   title: string
-  text: string
+  subtitle?: string
+  children?: React.ReactNode
 }) {
   return (
-    <div className="group rounded-2xl border border-white/[0.07] bg-card/70 p-5 transition-colors hover:border-white/15">
-      <div className="flex items-center justify-between">
-        <span className="flex size-10 items-center justify-center rounded-xl bg-signal/10 text-signal">
+    <div className="flex items-center gap-3 py-3">
+      {icon && (
+        <span
+          className="flex size-9 shrink-0 items-center justify-center rounded-[12px]"
+          style={{ background: 'color-mix(in srgb, var(--signal) 14%, transparent)', color: 'var(--signal)' }}
+        >
           {icon}
         </span>
-        <span className="font-mono text-xs text-ink/60">{index}</span>
+      )}
+      <div className="min-w-0 flex-1">
+        <p className="text-[14px] font-semibold leading-snug">{title}</p>
+        {subtitle && <p className="mt-0.5 text-[12px] leading-snug text-ink">{subtitle}</p>}
       </div>
-      <h3 className="mt-4 text-base font-semibold tracking-tight">{title}</h3>
-      <p className="mt-1.5 text-sm leading-relaxed text-ink">{text}</p>
+      {children}
     </div>
   )
 }
 
-export type { Deal }
+function AlertsTab({
+  prefs,
+  perm,
+  testMsg,
+  onTest,
+  onRequestPermission,
+  onChange,
+}: {
+  prefs: Prefs
+  perm: string
+  testMsg: string | null
+  onTest: () => void
+  onRequestPermission: () => void
+  onChange: (patch: Partial<NotifyConfig>) => void
+}) {
+  const n = prefs.notify
+  const native = hasNativeBridge()
+  const granted = perm === 'granted'
+  return (
+    <main className="mx-auto w-full max-w-3xl pb-32">
+      <PageHeader
+        icon={<BellRing className="size-6" />}
+        title="Bildirimler"
+        subtitle="Uygulamayı kullanmadığın zamanlarda da yeni fırsatları kaçırma"
+      />
+      <div className="mx-auto w-full max-w-3xl space-y-4 px-4 pt-6 sm:px-6">
+        {!granted && (
+          <div className="ios-group flex items-center gap-3 p-4">
+            <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-warn/15 text-warn">
+              <Bell className="size-5" />
+            </span>
+            <div className="min-w-0 flex-1">
+              <p className="text-[14px] font-semibold">Bildirim izni kapalı</p>
+              <p className="mt-0.5 text-[12px] text-ink">
+                {perm === 'unsupported'
+                  ? 'Bu tarayıcı bildirim desteklemiyor; telefon bildirimleri APK’da çalışır.'
+                  : 'Telefonun Ayarlar > Uygulamalar > Fırsat Radarı > Bildirimler bölümünden açabilirsin.'}
+              </p>
+            </div>
+            {perm !== 'unsupported' && (
+              <button
+                type="button"
+                onClick={onRequestPermission}
+                className="press shrink-0 rounded-full px-4 py-2 text-[12px] font-semibold"
+                style={{ background: 'var(--signal)', color: 'var(--signal-foreground)' }}
+              >
+                İzin ver
+              </button>
+            )}
+          </div>
+        )}
+
+        <div className="ios-group p-4">
+          <SettingRow
+            icon={<BellRing className="size-4.5" />}
+            title="Arka plan bildirimleri"
+            subtitle="Uygulama kapalıyken de çalışır"
+          >
+            <IosSwitch on={n.enabled} onChange={(v) => onChange({ enabled: v })} label="Arka plan bildirimleri" />
+          </SettingRow>
+          <p className="border-t border-border pt-3 text-[12px] leading-relaxed text-ink">
+            Sunucu verisi 5 dakikada bir güncellenir. Telefon arka planda {prefs.refreshMin} dakika aralıkla
+            kontrol eder; aşağıdaki eşikleri geçen <strong className="font-semibold text-foreground">yeni</strong> fiyat
+            düşüşleri için bildirim gönderir. İlk kurulumda geçmiş fırsatlar için bildirim atılmaz.
+          </p>
+        </div>
+
+        <div className={cn('ios-group p-4', !n.enabled && 'opacity-50')}>
+          <p className="text-[12px] font-semibold uppercase tracking-[0.08em] text-ink">Bildirim eşikleri</p>
+
+          <div className="mt-4">
+            <div className="flex items-baseline justify-between">
+              <span className="text-[14px] font-semibold">En az indirim</span>
+              <span className="text-[15px] font-bold" style={{ color: 'var(--signal)' }}>
+                %{n.minDiscount} ve üzeri
+              </span>
+            </div>
+            <input
+              type="range"
+              min={0}
+              max={80}
+              step={5}
+              value={n.minDiscount}
+              disabled={!n.enabled}
+              onChange={(e) => onChange({ minDiscount: Number(e.target.value) })}
+              className="ios-range mt-2"
+              style={{ '--pct': `${(n.minDiscount / 80) * 100}%` } as React.CSSProperties}
+              aria-label="En az indirim yüzdesi"
+            />
+            <div className="flex justify-between text-[10px] text-ink">
+              <span>%0</span>
+              <span>%20</span>
+              <span>%40</span>
+              <span>%60</span>
+              <span>%80</span>
+            </div>
+          </div>
+
+          <div className="mt-5 border-t border-border pt-4">
+            <div className="flex items-baseline justify-between">
+              <span className="text-[14px] font-semibold">En az düşüş</span>
+              <span className="text-[15px] font-bold" style={{ color: 'var(--signal)' }}>
+                {n.minDrop === 0 ? 'Fark etmez' : `${n.minDrop} ₺ ve üzeri`}
+              </span>
+            </div>
+            <input
+              type="range"
+              min={0}
+              max={1000}
+              step={25}
+              value={n.minDrop}
+              disabled={!n.enabled}
+              onChange={(e) => onChange({ minDrop: Number(e.target.value) })}
+              className="ios-range mt-2"
+              style={{ '--pct': `${(n.minDrop / 1000) * 100}%` } as React.CSSProperties}
+              aria-label="En az düşüş tutarı"
+            />
+            <div className="flex justify-between text-[10px] text-ink">
+              <span>0</span>
+              <span>250 ₺</span>
+              <span>500 ₺</span>
+              <span>750 ₺</span>
+              <span>1.000 ₺</span>
+            </div>
+          </div>
+
+          <div className="mt-5 border-t border-border">
+            <SettingRow
+              icon={<Zap className="size-4.5" />}
+              title="Sadece gerçek fırsatlar"
+              subtitle="Şüpheli / doğrulanmamış indirimlerde bildirim gelmez"
+            >
+              <IosSwitch on={n.onlyReal} onChange={(v) => onChange({ onlyReal: v })} label="Sadece gerçek fırsatlar" />
+            </SettingRow>
+          </div>
+
+          <div className="ios-inset mt-2 rounded-2xl p-3 text-[12px] leading-relaxed text-ink">
+            <Info className="mr-1.5 inline size-3.5 align-[-2px]" />
+            Örnek: %{n.minDiscount} ve üzeri indirimli
+            {n.minDrop > 0 ? `, en az ${n.minDrop} ₺ düşen` : ''}{' '}
+            {n.onlyReal ? 'gerçek fırsat olarak doğrulanmış' : 'tüm'} ürünlerde bildirim alırsın.
+          </div>
+        </div>
+
+        <div className="ios-group flex flex-wrap items-center gap-3 p-4">
+          <div className="min-w-0 flex-1">
+            <p className="text-[14px] font-semibold">Test bildirimi</p>
+            <p className="mt-0.5 text-[12px] text-ink">
+              {native
+                ? 'Telefon bildirimini hemen dene.'
+                : 'APK’da sistem bildirimi olarak gelir; tarayıcıda izin varsa masaüstü bildirimi dener.'}
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={onTest}
+            className="press shrink-0 rounded-full px-4 py-2 text-[12px] font-semibold"
+            style={{ background: 'var(--signal)', color: 'var(--signal-foreground)' }}
+          >
+            Bildirim gönder
+          </button>
+          {testMsg && <p className="w-full text-[12px] text-ink">{testMsg}</p>}
+        </div>
+      </div>
+    </main>
+  )
+}
+
+function SettingsTab({
+  prefs,
+  theme,
+  dayLabel,
+  currentGreeting,
+  embedded,
+  autoLive,
+  apiInput,
+  setApiInput,
+  nameInput,
+  setNameInput,
+  onRefreshChange,
+  onThemeChange,
+  onSaveName,
+  onSaveApi,
+  onAutoLive,
+}: {
+  prefs: Prefs
+  theme: ThemeKey
+  dayLabel: string
+  currentGreeting: string
+  embedded: boolean
+  autoLive: boolean
+  apiInput: string
+  setApiInput: (v: string) => void
+  nameInput: string
+  setNameInput: (v: string) => void
+  onRefreshChange: (min: number) => void
+  onThemeChange: (mode: 'auto' | ThemeKey) => void
+  onSaveName: () => void
+  onSaveApi: () => void
+  onAutoLive: () => void
+}) {
+  const version = nativeVersion() || '1.1.0'
+  return (
+    <main className="mx-auto w-full max-w-3xl pb-32">
+      <PageHeader icon={<Settings className="size-6" />} title="Ayarlar" subtitle="Sana göre kişiselleştir" />
+      <div className="mx-auto w-full max-w-3xl space-y-4 px-4 pt-6 sm:px-6">
+        {/* İsim */}
+        <div className="ios-group p-4">
+          <p className="text-[12px] font-semibold uppercase tracking-[0.08em] text-ink">Selamlama</p>
+          <p className="mt-2 text-[13px] text-ink">
+            Sana <strong className="font-semibold text-foreground">{currentGreeting}, {nameInput || 'Ceyhan'}</strong> diye
+            sesleniyoruz.
+          </p>
+          <div className="mt-3 flex items-center gap-2">
+            <input
+              value={nameInput}
+              onChange={(e) => setNameInput(e.target.value)}
+              onKeyDown={(e) => e.key === 'Enter' && onSaveName()}
+              placeholder="Adın"
+              aria-label="Adın"
+              maxLength={24}
+              className="glass h-11 min-w-0 flex-1 rounded-full px-4 text-[15px] font-medium outline-none placeholder:text-ink/70"
+            />
+            <button
+              type="button"
+              onClick={onSaveName}
+              className="press h-11 shrink-0 rounded-full px-5 text-[13px] font-semibold"
+              style={{ background: 'var(--signal)', color: 'var(--signal-foreground)' }}
+            >
+              Kaydet
+            </button>
+          </div>
+        </div>
+
+        {/* Tema */}
+        <div className="ios-group p-4">
+          <div className="flex items-baseline justify-between gap-2">
+            <p className="text-[12px] font-semibold uppercase tracking-[0.08em] text-ink">Günün teması</p>
+            <span className="text-[11px] text-ink">Şu an: {dayLabel} · {currentGreeting}</span>
+          </div>
+          <p className="mt-2 text-[12px] leading-relaxed text-ink">
+            Otomatik seçildiğinde arayüz ve selamlama günün saatine göre değişir: sabah gün doğumu, gündüz berrak
+            gökyüzü, öğleden sonra altın ışık, akşam alacakaranlık, gece yıldızlı koyu tema.
+          </p>
+          <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-3">
+            <button
+              type="button"
+              onClick={() => onThemeChange('auto')}
+              className={cn(
+                'press flex items-center gap-2.5 rounded-2xl border p-2.5 text-left',
+                prefs.themeMode === 'auto' ? 'border-transparent' : 'border-border bg-surface-2',
+              )}
+              style={prefs.themeMode === 'auto' ? { borderColor: 'var(--signal)', background: 'color-mix(in srgb, var(--signal) 10%, transparent)' } : undefined}
+            >
+              <span className="flex size-9 shrink-0 items-center justify-center rounded-xl" style={{ background: THEME_PREVIEW[theme].bg, color: THEME_PREVIEW[theme].dot }}>
+                <Clock className="size-4" />
+              </span>
+              <span className="min-w-0">
+                <span className="block text-[13px] font-semibold leading-tight">Otomatik</span>
+                <span className="block text-[11px] text-ink">Saate göre</span>
+              </span>
+            </button>
+            {THEME_OPTIONS.map((t) => {
+              const pv = THEME_PREVIEW[t.key]
+              const active = prefs.themeMode === t.key
+              return (
+                <button
+                  key={t.key}
+                  type="button"
+                  onClick={() => onThemeChange(t.key)}
+                  className={cn(
+                    'press flex items-center gap-2.5 rounded-2xl border p-2.5 text-left',
+                    active ? 'border-transparent' : 'border-border bg-surface-2',
+                  )}
+                  style={active ? { borderColor: 'var(--signal)', background: 'color-mix(in srgb, var(--signal) 10%, transparent)' } : undefined}
+                >
+                  <span
+                    className="flex size-9 shrink-0 items-center justify-center rounded-xl text-[11px] font-bold"
+                    style={{ background: pv.bg, color: pv.dot, boxShadow: `inset 0 0 0 1px ${pv.text}14` }}
+                  >
+                    Aa
+                  </span>
+                  <span className="min-w-0">
+                    <span className="block text-[13px] font-semibold leading-tight">{t.label}</span>
+                    <span className="block truncate text-[11px] text-ink">{t.greeting}</span>
+                  </span>
+                </button>
+              )
+            })}
+          </div>
+        </div>
+
+        {/* Yenileme aralığı */}
+        <div className="ios-group p-4">
+          <p className="text-[12px] font-semibold uppercase tracking-[0.08em] text-ink">Otomatik kontrol aralığı</p>
+          <p className="mt-2 text-[12px] text-ink">
+            Uygulama yeni düşüşleri ve fiyatları bu sıklıkta kontrol eder; arka plan bildirimleri de bu aralıkla
+            yoklar.
+          </p>
+          <div className="ios-inset mt-3 grid grid-cols-5 gap-0.5 rounded-full p-1">
+            {REFRESH_OPTIONS.map((min) => (
+              <button
+                key={min}
+                type="button"
+                onClick={() => onRefreshChange(min)}
+                className={cn(
+                  'press rounded-full py-2 text-[12px] font-semibold transition-all',
+                  prefs.refreshMin === min ? 'bg-card shadow-sm' : 'text-ink',
+                )}
+                style={prefs.refreshMin === min ? { color: 'var(--signal)' } : undefined}
+              >
+                {min} dk
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {/* Veri kaynağı */}
+        <div className="ios-group p-4">
+          <p className="text-[12px] font-semibold uppercase tracking-[0.08em] text-ink">Veri kaynağı</p>
+          <p className="mt-2 text-[12px] leading-relaxed text-ink">
+            {embedded
+              ? 'Şu an gömülü veri gösteriliyor (internet yok). Bağlantı gelince otomatik canlıya döner.'
+              : autoLive
+                ? 'Otomatik canlı: veriler GitHub Actions tarafından 5 dakikada bir taranıp yayınlanır. Hiçbir ayar gerekmez.'
+                : 'Kendi sunucuna bağlısın. Alanı boşaltırsan otomatik canlı moda dönersin.'}
+          </p>
+          <div className="mt-3 flex gap-2">
+            <input
+              value={apiInput}
+              onChange={(e) => setApiInput(e.target.value)}
+              placeholder="Boş = otomatik canlı mod"
+              aria-label="Sunucu adresi"
+              className="glass h-10 min-w-0 flex-1 rounded-full px-4 font-mono text-[11px] outline-none placeholder:font-sans placeholder:text-ink/70"
+            />
+            <button type="button" onClick={onSaveApi} className="glass press h-10 shrink-0 rounded-full px-4 text-[12px] font-semibold">
+              Kaydet
+            </button>
+          </div>
+          {apiInput && (
+            <button type="button" onClick={onAutoLive} className="press mt-2 text-[12px] font-semibold" style={{ color: 'var(--signal)' }}>
+              Otomatik canlıya dön
+            </button>
+          )}
+          <p className="mt-2 text-[11px] text-ink/80">
+            Gelişmiş: kendi sunucun için örn. http://192.168.1.20:8787/api
+          </p>
+        </div>
+
+        {/* Hakkında */}
+        <div className="ios-group p-4">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-3">
+              <span
+                className="flex size-10 items-center justify-center rounded-[14px]"
+                style={{ background: 'color-mix(in srgb, var(--signal) 16%, transparent)', color: 'var(--signal)' }}
+              >
+                <Radar className="size-5" />
+              </span>
+              <div>
+                <p className="text-[14px] font-semibold">Fırsat Radarı</p>
+                <p className="text-[11px] text-ink">Sürüm {version}{hasNativeBridge() ? ' · Android' : ' · Web'}</p>
+              </div>
+            </div>
+            <ChevronRight className="size-4 text-ink" />
+          </div>
+          <p className="mt-3 border-t border-border pt-3 text-[11px] leading-relaxed text-ink/85">
+            Trendyol, Hepsiburada, Amazon TR ve N11 fiyatları taranır; geçmiş grafiği her taramada gerçek kayıtlarla
+            büyür. “Gerçek fırsat” kararı fiyat geçmişine ve akakce.com karşılaştırmasına dayanır.
+          </p>
+        </div>
+      </div>
+    </main>
+  )
+}

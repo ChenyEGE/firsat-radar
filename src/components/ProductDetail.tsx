@@ -40,6 +40,7 @@ import { cn } from '@/lib/utils'
 interface ProductDetailProps {
   product: Product
   onBack: () => void
+  theme?: string
 }
 
 const RANGES = [
@@ -48,7 +49,7 @@ const RANGES = [
   { days: 180 as const, label: '180 gün' },
 ]
 
-export function ProductDetail({ product, onBack }: ProductDetailProps) {
+export function ProductDetail({ product, onBack, theme }: ProductDetailProps) {
   const [range, setRange] = useState<30 | 90 | 180>(90)
   const [alarmOn, setAlarmOn] = useState(false)
   const [comparing, setComparing] = useState(false)
@@ -83,7 +84,7 @@ export function ProductDetail({ product, onBack }: ProductDetailProps) {
   const vBorder = isUnverified ? 'border-[#7fb8ff]/25 bg-[#7fb8ff]/[0.045]' : isReal ? 'border-signal/25 bg-signal/[0.045]' : 'border-warn/25 bg-warn/[0.045]'
   const vIconBg = isUnverified ? 'bg-[#7fb8ff]/15 text-[#7fb8ff]' : isReal ? 'bg-signal/15 text-signal' : 'bg-warn/15 text-warn'
   const vBadge = isUnverified ? 'bg-[#7fb8ff] text-black' : isReal ? 'bg-signal text-primary-foreground' : 'bg-warn text-black'
-  const vBorderChip = isUnverified ? 'border-[#7fb8ff]/30 bg-black/60 text-[#7fb8ff]' : isReal ? 'border-signal/30 bg-black/60 text-signal' : 'border-warn/30 bg-black/60 text-warn'
+  const vBorderChip = isUnverified ? 'border-[#7fb8ff]/30 bg-black/40 text-[#7fb8ff]' : isReal ? 'border-signal/30 bg-black/40 text-signal' : 'border-warn/30 bg-black/40 text-warn'
 
   const changes = useMemo(() => {
     const rows: { t: number; price: number; delta: number; pct: number }[] = []
@@ -117,23 +118,22 @@ export function ProductDetail({ product, onBack }: ProductDetailProps) {
       initial={{ opacity: 0, y: 14 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.35, ease: [0.2, 0.8, 0.2, 1] }}
-      className="mx-auto w-full min-w-0 max-w-6xl overflow-x-clip px-4 pb-20 sm:px-6"
+      className="mx-auto w-full min-w-0 max-w-6xl overflow-x-clip px-4 pb-28 sm:px-6"
     >
-      <div className="mb-5 flex items-center justify-between">
-        <Button
-          variant="ghost"
-          size="sm"
+      <div className="sticky top-0 z-30 -mx-4 mb-4 flex items-center justify-between bg-gradient-to-b from-background/90 to-transparent px-4 py-2 backdrop-blur-md sm:-mx-6 sm:px-6">
+        <button
+          type="button"
           onClick={onBack}
-          className="-ml-2 gap-1.5 text-ink hover:bg-white/5 hover:text-foreground"
+          className="glass press inline-flex items-center gap-1 rounded-full py-2 pl-2 pr-3.5 text-[13px] font-semibold text-foreground"
         >
-          <ArrowLeft className="size-4" /> Radar'a dön
-        </Button>
-        <span className="font-mono text-[11px] text-ink/70">#{product.id}</span>
+          <ArrowLeft className="size-4" /> Fırsatlar
+        </button>
+        <span className="hidden font-mono text-[11px] text-ink/70 sm:inline">#{product.id}</span>
       </div>
 
       {/* Üst: ürün + fiyat kararı */}
       <div className="grid gap-5 lg:grid-cols-[minmax(0,1.12fr)_minmax(0,1fr)]">
-        <div className="min-w-0 overflow-hidden rounded-3xl border border-white/[0.07] bg-card/80">
+        <div className="min-w-0 overflow-hidden rounded-3xl border border-border bg-card">
           <div className="relative">
             <ProductTile product={product} className="h-52 w-full sm:h-64" iconClassName="size-24" imageClassName="p-4 sm:p-6" />
             <span
@@ -163,8 +163,8 @@ export function ProductDetail({ product, onBack }: ProductDetailProps) {
                 <span className="size-1.5 rounded-full" style={{ background: market.color }} />
                 {market.name}
               </span>
-              <span className="rounded-md bg-white/[0.04] px-2 py-1">{category.name}</span>
-              <span className="rounded-md bg-white/[0.04] px-2 py-1">{product.brand}</span>
+              <span className="rounded-md bg-surface px-2 py-1">{category.name}</span>
+              <span className="rounded-md bg-surface px-2 py-1">{product.brand}</span>
               <span className="ml-auto inline-flex items-center gap-1">
                 <Clock className="size-3" /> {formatDate(product.appearsAt, { day: '2-digit', month: 'long', hour: '2-digit', minute: '2-digit' })}
               </span>
@@ -214,7 +214,7 @@ export function ProductDetail({ product, onBack }: ProductDetailProps) {
                   {isUnverified ? '—' : `${product.fakeScore}/100`}
                 </span>
               </div>
-              <div className="h-2 overflow-hidden rounded-full bg-white/[0.07]">
+              <div className="h-2 overflow-hidden rounded-full bg-surface-2">
                 <motion.div
                   initial={{ width: 0 }}
                   animate={{ width: isUnverified ? '0%' : `${Math.max(4, product.fakeScore)}%` }}
@@ -244,7 +244,7 @@ export function ProductDetail({ product, onBack }: ProductDetailProps) {
                 variant="outline"
                 onClick={() => setAlarmOn((v) => !v)}
                 className={cn(
-                  'h-10 flex-1 gap-2 border-white/12 bg-transparent hover:bg-white/[0.06]',
+                  'h-10 flex-1 gap-2 border-border bg-transparent hover:bg-surface',
                   alarmOn && 'border-signal/50 text-signal hover:text-signal',
                 )}
               >
@@ -262,7 +262,7 @@ export function ProductDetail({ product, onBack }: ProductDetailProps) {
             </p>
           </div>
 
-          <div className="rounded-2xl border border-white/[0.07] bg-card/70 p-4">
+          <div className="rounded-2xl border border-border bg-card p-4">
             <div className="flex items-start gap-2.5 text-xs leading-relaxed text-ink">
               <Info className="mt-0.5 size-4 shrink-0 text-ink/70" />
               <p>
@@ -275,7 +275,7 @@ export function ProductDetail({ product, onBack }: ProductDetailProps) {
       </div>
 
       {/* Orta: fiyat geçmişi grafiği */}
-      <div className="mt-5 rounded-3xl border border-white/[0.07] bg-card/80 p-5 sm:p-6">
+      <div className="mt-5 rounded-3xl border border-border bg-card p-5 sm:p-6">
         <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <h2 className="inline-flex items-center gap-2 text-base font-semibold tracking-tight">
@@ -288,7 +288,7 @@ export function ProductDetail({ product, onBack }: ProductDetailProps) {
                 : 'gerçek kayıtlar her taramada birikir; geçmişin kalanı ilk taramada tahminidir'}
             </p>
           </div>
-          <div className="inline-flex self-start rounded-xl border border-white/[0.08] bg-black/30 p-1" role="tablist" aria-label="Zaman aralığı">
+          <div className="inline-flex self-start rounded-xl border border-border bg-surface-2 p-1" role="tablist" aria-label="Zaman aralığı">
             {RANGES.map((r) => (
               <button
                 key={r.days}
@@ -308,19 +308,19 @@ export function ProductDetail({ product, onBack }: ProductDetailProps) {
             ))}
           </div>
         </div>
-        <PriceHistoryChart product={product} rangeDays={range} />
+        <PriceHistoryChart product={product} rangeDays={range} theme={theme} />
       </div>
 
       {/* Alt: değişim günlüğü + analiz */}
       <div className="mt-5 grid gap-5 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]">
-        <div className="min-w-0 rounded-3xl border border-white/[0.07] bg-card/80 p-4 sm:p-6">
+        <div className="min-w-0 rounded-3xl border border-border bg-card p-4 sm:p-6">
           <h2 className="inline-flex items-center gap-2 text-base font-semibold tracking-tight">
             <History className="size-4 text-signal" /> Fiyat değişim günlüğü
           </h2>
           <p className="mt-1 text-xs text-ink">Son fiyat hareketleri, en yeniden eskiye</p>
-          <div className="mt-4 overflow-x-auto rounded-xl border border-white/[0.06]">
+          <div className="mt-4 overflow-x-auto rounded-xl border border-border">
             <table className="w-full min-w-[320px] text-left text-sm">
-              <thead className="bg-white/[0.03] text-[11px] uppercase tracking-[0.1em] text-ink">
+              <thead className="bg-surface text-[11px] uppercase tracking-[0.1em] text-ink">
                 <tr>
                   <th className="px-4 py-2.5 font-medium">Tarih</th>
                   <th className="px-4 py-2.5 text-right font-medium">Fiyat</th>
@@ -329,7 +329,7 @@ export function ProductDetail({ product, onBack }: ProductDetailProps) {
               </thead>
               <tbody>
                 {changes.map((row) => (
-                  <tr key={row.t} className="border-t border-white/[0.05]">
+                  <tr key={row.t} className="border-t border-border">
                     <td className="px-4 py-2.5 text-ink">{formatDate(row.t, { day: '2-digit', month: 'short', year: 'numeric' })}</td>
                     <td className="px-4 py-2.5 text-right font-mono tnum">{formatTL(row.price)}</td>
                     <td
@@ -351,7 +351,7 @@ export function ProductDetail({ product, onBack }: ProductDetailProps) {
           </div>
         </div>
 
-        <div className="min-w-0 rounded-3xl border border-white/[0.07] bg-card/80 p-4 sm:p-6">
+        <div className="min-w-0 rounded-3xl border border-border bg-card p-4 sm:p-6">
           <h2 className="inline-flex items-center gap-2 text-base font-semibold tracking-tight">
             {isUnverified ? <ShieldQuestion className="size-4 text-[#7fb8ff]" /> : isReal ? <Zap className="size-4 text-signal" /> : <CircleAlert className="size-4 text-warn" />}
             Neden bu karar?
@@ -409,7 +409,7 @@ export function ProductDetail({ product, onBack }: ProductDetailProps) {
             <Metric label="İndirim öncesi zirve" value={formatTL(metrics.recentPeak)} accent={!isReal} />
           </dl>
 
-          <div className="mt-5 flex items-start gap-2.5 rounded-xl border border-white/[0.06] bg-black/25 p-3.5 text-[11px] leading-relaxed text-ink">
+          <div className="mt-5 flex items-start gap-2.5 rounded-xl border border-border bg-surface-2 p-3.5 text-[11px] leading-relaxed text-ink">
             <ExternalLink className="mt-0.5 size-3.5 shrink-0" />
             <p>
               Şişirme riski; güncel fiyatın 90 gün dibine ve medyanına uzaklığı ile indirim öncesi zirvenin
@@ -426,7 +426,7 @@ export function ProductDetail({ product, onBack }: ProductDetailProps) {
         initial={{ opacity: 0, y: 14 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.35, ease: [0.2, 0.8, 0.2, 1], delay: 0.1 }}
-        className="mt-5 min-w-0 overflow-hidden rounded-3xl border border-white/[0.07] bg-card/80 p-4 sm:p-6"
+        className="mt-5 min-w-0 overflow-hidden rounded-3xl border border-border bg-card p-4 sm:p-6"
       >
         <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
           <div className="flex items-start gap-2.5">
@@ -454,7 +454,7 @@ export function ProductDetail({ product, onBack }: ProductDetailProps) {
               size="sm"
               onClick={() => void refreshCompare()}
               disabled={comparing}
-              className="h-8 shrink-0 gap-1.5 border-white/10 bg-transparent text-xs hover:bg-white/[0.06]"
+              className="h-8 shrink-0 gap-1.5 border-border bg-transparent text-xs hover:bg-surface"
             >
               <RefreshCw className={cn('size-3.5', comparing && 'animate-spin')} />
               {comparing ? 'Sorgulanıyor…' : compare ? 'Yenile' : 'Fiyatları sorgula'}
@@ -529,7 +529,7 @@ export function ProductDetail({ product, onBack }: ProductDetailProps) {
                   <span className="min-w-0 max-w-full flex-1 truncate text-ink/70 sm:max-w-sm">{compare.best.name}</span>
                 )}
               </div>
-              <div className="mt-3 flex flex-wrap items-center gap-x-2 gap-y-1 border-t border-white/[0.07] pt-3 text-xs">
+              <div className="mt-3 flex flex-wrap items-center gap-x-2 gap-y-1 border-t border-border pt-3 text-xs">
                 <span className="text-ink/70">
                   Bu ürünün fiyatı: <span className="font-mono text-foreground/90">{formatTL(product.currentPrice)}</span>
                 </span>
@@ -544,9 +544,9 @@ export function ProductDetail({ product, onBack }: ProductDetailProps) {
             </div>
 
             {compare.all && compare.all.length > 0 && (
-              <div className="overflow-x-auto rounded-xl border border-white/[0.06] bg-white/[0.02]">
+              <div className="overflow-x-auto rounded-xl border border-border bg-surface">
                 <table className="w-full min-w-[300px] text-sm">
-                  <thead className="bg-white/[0.03] text-[11px] uppercase tracking-[0.1em] text-ink">
+                  <thead className="bg-surface text-[11px] uppercase tracking-[0.1em] text-ink">
                     <tr>
                       <th className="px-4 py-2.5 text-left font-medium">Kaynak</th>
                       <th className="px-4 py-2.5 text-right font-medium">En düşük fiyat</th>
@@ -555,7 +555,7 @@ export function ProductDetail({ product, onBack }: ProductDetailProps) {
                     </tr>
                   </thead>
                   <tbody>
-                    <tr className="border-t border-white/[0.05] bg-signal/[0.03]">
+                    <tr className="border-t border-border bg-signal/[0.03]">
                       <td className="px-4 py-2.5">
                         <span
                           className="inline-flex items-center gap-1.5 rounded-md px-2 py-1 font-medium"
@@ -569,7 +569,7 @@ export function ProductDetail({ product, onBack }: ProductDetailProps) {
                       <td className="hidden px-4 py-2.5 text-left text-xs text-ink sm:table-cell">Bu sayfa</td>
                     </tr>
                     {compare.all.map((item) => (
-                      <tr key={item.site} className="border-t border-white/[0.05]">
+                      <tr key={item.site} className="border-t border-border">
                         <td className="px-4 py-2.5">
                           <span
                             className="inline-flex items-center gap-1.5 rounded-md px-2 py-1 font-medium"
@@ -602,7 +602,7 @@ export function ProductDetail({ product, onBack }: ProductDetailProps) {
             )}
           </>
         ) : (
-          <div className="rounded-2xl border border-dashed border-white/10 bg-black/20 px-4 py-6 text-center">
+          <div className="rounded-2xl border border-dashed border-border bg-surface-2 px-4 py-6 text-center">
             <p className="text-sm text-foreground/80">Bu ürün için henüz fiyat karşılaştırması yok.</p>
             <p className="mt-1 text-xs text-ink">
               {standalone
@@ -612,7 +612,7 @@ export function ProductDetail({ product, onBack }: ProductDetailProps) {
           </div>
         )}
 
-        <p className="mt-3 flex items-start gap-2 rounded-xl border border-white/[0.06] bg-black/25 p-3.5 text-[11px] leading-relaxed text-ink">
+        <p className="mt-3 flex items-start gap-2 rounded-xl border border-border bg-surface-2 p-3.5 text-[11px] leading-relaxed text-ink">
           <Info className="mt-0.5 size-3.5 shrink-0" />
           <span>
             Veriler akakce.com ve cimri.com arama sayfalarından çekilir; mağaza sayfalarındaki kampanya/kupon
@@ -627,7 +627,7 @@ export function ProductDetail({ product, onBack }: ProductDetailProps) {
 
 function Metric({ label, value, accent, danger }: { label: string; value: string; accent?: boolean; danger?: boolean }) {
   return (
-    <div className="rounded-xl border border-white/[0.06] bg-white/[0.02] px-3 py-2.5">
+    <div className="rounded-xl border border-border bg-surface px-3 py-2.5">
       <dt className="text-[11px] text-ink">{label}</dt>
       <dd className={cn('mt-0.5 font-mono text-sm font-medium tnum', accent && 'text-signal', danger && 'text-warn')}>{value}</dd>
     </div>

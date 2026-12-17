@@ -1,25 +1,113 @@
-/** Uygulama tercihleri (cihazda saklanır) */
+/** Uygulama tercihleri (cihazda saklanır; Android köprüsü varsa oraya da yazılır) */
 
-const REFRESH_KEY = 'firsat.refreshMin'
+import { syncNativePrefs } from './notify'
+
+export type ThemeKey = 'morning' | 'day' | 'afternoon' | 'evening' | 'night'
+export type ThemeMode = 'auto' | ThemeKey
+
+export interface NotifyConfig {
+  enabled: boolean
+  /** Bildirim için en az indirim yüzdesi */
+  minDiscount: number
+  /** Yalnızca "gerçek fırsat" kararı verilen ürünler için bildirim */
+  onlyReal: boolean
+  /** Bildirim için en az TL düşüş */
+  minDrop: number
+}
+
+export interface Prefs {
+  name: string
+  refreshMin: number
+  themeMode: ThemeMode
+  notify: NotifyConfig
+}
+
 export const REFRESH_OPTIONS = [5, 10, 15, 30, 60] as const
 export const DEFAULT_REFRESH_MIN = 5
+export const DEFAULT_NAME = 'Ceyhan'
 
-/** Otomatik veri yenileme/tarama aralığı (dakika) */
-export function getRefreshMinutes(): number {
+export const DEFAULT_NOTIFY: NotifyConfig = {
+  enabled: true,
+  minDiscount: 15,
+  onlyReal: true,
+  minDrop: 0,
+}
+
+const DEFAULTS: Prefs = {
+  name: DEFAULT_NAME,
+  refreshMin: DEFAULT_REFRESH_MIN,
+  themeMode: 'auto',
+  notify: DEFAULT_NOTIFY,
+}
+
+function readRaw(): Prefs {
   try {
-    const v = Number(localStorage.getItem(REFRESH_KEY))
-    if (Number.isFinite(v) && v >= 1) return v
+    const name = localStorage.getItem('firsat.name')
+    const refreshMin = Number(localStorage.getItem('firsat.refreshMin'))
+    const themeMode = (localStorage.getItem('firsat.themeMode') || 'auto') as ThemeMode
+    const nRaw = localStorage.getItem('firsat.notify')
+    const n = nRaw ? (JSON.parse(nRaw) as Partial<NotifyConfig>) : {}
+    return {
+      name: name || DEFAULTS.name,
+      refreshMin: Number.isFinite(refreshMin) && refreshMin >= 1 ? refreshMin : DEFAULTS.refreshMin,
+      themeMode: ['auto', 'morning', 'day', 'afternoon', 'evening', 'night'].includes(themeMode)
+        ? themeMode
+        : 'auto',
+      notify: {
+        enabled: n.enabled ?? DEFAULTS.notify.enabled,
+        minDiscount: clampNum(n.minDiscount, 0, 90, DEFAULTS.notify.minDiscount),
+        onlyReal: n.onlyReal ?? DEFAULTS.notify.onlyReal,
+        minDrop: clampNum(n.minDrop, 0, 10000, DEFAULTS.notify.minDrop),
+      },
+    }
+  } catch {
+    return { ...DEFAULTS, notify: { ...DEFAULTS.notify } }
+  }
+}
+
+function clampNum(v: unknown, min: number, max: number, fallback: number) {
+  const n = Number(v)
+  if (!Number.isFinite(n)) return fallback
+  return Math.min(max, Math.max(min, n))
+}
+
+export function getPrefs(): Prefs {
+  return readRaw()
+}
+
+export function savePrefs(partial: Partial<Prefs>) {
+  const cur = readRaw()
+  const next: Prefs = {
+    ...cur,
+    ...partial,
+    notify: { ...cur.notify, ...(partial.notify || {}) },
+  }
+  try {
+    localStorage.setItem('firsat.name', next.name)
+    localStorage.setItem('firsat.refreshMin', String(next.refreshMin))
+    localStorage.setItem('firsat.themeMode', next.themeMode)
+    localStorage.setItem('firsat.notify', JSON.stringify(next.notify))
   } catch {
     /* ignore */
   }
-  return DEFAULT_REFRESH_MIN
+  syncNativePrefs(next)
+  window.dispatchEvent(new CustomEvent('firsat:prefchange'))
+  return next
+}
+
+/** Eski API uyumluluğu */
+export function getRefreshMinutes(): number {
+  return readRaw().refreshMin
 }
 
 export function setRefreshMinutes(min: number) {
-  try {
-    localStorage.setItem(REFRESH_KEY, String(Math.max(1, Math.round(min))))
-  } catch {
-    /* ignore */
-  }
-  window.dispatchEvent(new CustomEvent('firsat:prefchange'))
+  savePrefs({ refreshMin: Math.max(1, Math.round(min)) })
 }
+
+export const THEME_OPTIONS: { key: ThemeKey; label: string; greeting: string }[] = [
+  { key: 'morning', label: 'Sabah', greeting: 'Günaydın' },
+  { key: 'day', label: 'Gündüz', greeting: 'Merhaba' },
+  { key: 'afternoon', label: 'Öğleden sonra', greeting: 'Tünaydın' },
+  { key: 'evening', label: 'Akşam', greeting: 'İyi akşamlar' },
+  { key: 'night', label: 'Gece', greeting: 'İyi geceler' },
+]
