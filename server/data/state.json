@@ -1,10 +1,10 @@
 {
  "version": 2,
  "createdAt": 1797419702216,
- "lastScanAt": 1797521147407,
- "lastScanDurationMs": 18167,
- "lastError": "amazon/akıllı saat: HTTP 503 | amazon/kablosuz kulaklık: HTTP 503 | amazon/robot süpürge: HTTP 503",
- "scanCount": 90,
+ "lastScanAt": 1797522061149,
+ "lastScanDurationMs": 12830,
+ "lastError": "amazon/dizüstü bilgisayar: HTTP 503 | amazon/kablosuz kulaklık: HTTP 503 | amazon/kahve makinesi: HTTP 503",
+ "scanCount": 91,
  "products": {
   "trendyol:868972033": {
    "id": "trendyol:868972033",
@@ -2839,9 +2839,9 @@
    "currentPrice": 16999,
    "prevPrice": 0,
    "firstSeenAt": 1797419725019,
-   "lastSeenAt": 1797521139246,
+   "lastSeenAt": 1797522055673,
    "priceUpdatedAt": 1797419725019,
-   "realPoints": 83,
+   "realPoints": 84,
    "history": [
     {
      "t": 1789678800000,
@@ -3252,9 +3252,9 @@
    "currentPrice": 8500,
    "prevPrice": 8299,
    "firstSeenAt": 1797419738390,
-   "lastSeenAt": 1797521132200,
+   "lastSeenAt": 1797522050401,
    "priceUpdatedAt": 1797434248146,
-   "realPoints": 83,
+   "realPoints": 84,
    "history": [
     {
      "t": 1789678800000,
@@ -3665,9 +3665,9 @@
    "currentPrice": 7599,
    "prevPrice": 7259,
    "firstSeenAt": 1797419738390,
-   "lastSeenAt": 1797521132200,
+   "lastSeenAt": 1797522050401,
    "priceUpdatedAt": 1797504945752,
-   "realPoints": 84,
+   "realPoints": 85,
    "history": [
     {
      "t": 1789678800000,
@@ -4916,9 +4916,9 @@
    "currentPrice": 849,
    "prevPrice": 0,
    "firstSeenAt": 1797419745402,
-   "lastSeenAt": 1797521134928,
+   "lastSeenAt": 1797522053101,
    "priceUpdatedAt": 1797419745402,
-   "realPoints": 43,
+   "realPoints": 44,
    "history": [
     {
      "t": 1789678800000,
@@ -5325,9 +5325,9 @@
    "currentPrice": 899,
    "prevPrice": 0,
    "firstSeenAt": 1797419745402,
-   "lastSeenAt": 1797521134928,
+   "lastSeenAt": 1797522053101,
    "priceUpdatedAt": 1797419745402,
-   "realPoints": 43,
+   "realPoints": 44,
    "history": [
     {
      "t": 1789678800000,
@@ -5734,9 +5734,9 @@
    "currentPrice": 2399,
    "prevPrice": 0,
    "firstSeenAt": 1797419745402,
-   "lastSeenAt": 1797521134928,
+   "lastSeenAt": 1797522053101,
    "priceUpdatedAt": 1797419745402,
-   "realPoints": 43,
+   "realPoints": 44,
    "history": [
     {
      "t": 1789678800000,
@@ -7751,9 +7751,9 @@
    "currentPrice": 1205.55,
    "prevPrice": 0,
    "firstSeenAt": 1797419755350,
-   "lastSeenAt": 1797521138657,
+   "lastSeenAt": 1797522051843,
    "priceUpdatedAt": 1797419755350,
-   "realPoints": 79,
+   "realPoints": 80,
    "history": [
     {
      "t": 1789678800000,
@@ -8164,9 +8164,9 @@
    "currentPrice": 2199,
    "prevPrice": 2399,
    "firstSeenAt": 1797419765681,
-   "lastSeenAt": 1797521132111,
+   "lastSeenAt": 1797522055687,
    "priceUpdatedAt": 1797498336253,
-   "realPoints": 82,
+   "realPoints": 83,
    "history": [
     {
      "t": 1789678800000,
@@ -8597,9 +8597,9 @@
    "currentPrice": 1799,
    "prevPrice": 1699,
    "firstSeenAt": 1797419765681,
-   "lastSeenAt": 1797521132111,
+   "lastSeenAt": 1797522055687,
    "priceUpdatedAt": 1797521132111,
-   "realPoints": 82,
+   "realPoints": 83,
    "history": [
     {
      "t": 1789678800000,
@@ -9038,9 +9038,9 @@
    "currentPrice": 1507.87,
    "prevPrice": 1657,
    "firstSeenAt": 1797419765681,
-   "lastSeenAt": 1797521132111,
+   "lastSeenAt": 1797522055687,
    "priceUpdatedAt": 1797498336253,
-   "realPoints": 82,
+   "realPoints": 83,
    "history": [
     {
      "t": 1789678800000,
@@ -9880,9 +9880,9 @@
    "currentPrice": 15999,
    "prevPrice": 0,
    "firstSeenAt": 1797419771908,
-   "lastSeenAt": 1797521135565,
+   "lastSeenAt": 1797522053215,
    "priceUpdatedAt": 1797419771908,
-   "realPoints": 79,
+   "realPoints": 80,
    "history": [
     {
      "t": 1789678800000,
@@ -10293,9 +10293,9 @@
    "currentPrice": 42999,
    "prevPrice": 0,
    "firstSeenAt": 1797419771908,
-   "lastSeenAt": 1797521135565,
+   "lastSeenAt": 1797522053215,
    "priceUpdatedAt": 1797419771908,
-   "realPoints": 79,
+   "realPoints": 80,
    "history": [
     {
      "t": 1789678800000,
@@ -10706,9 +10706,9 @@
    "currentPrice": 35999,
    "prevPrice": 0,
    "firstSeenAt": 1797419771908,
-   "lastSeenAt": 1797521135565,
+   "lastSeenAt": 1797522053215,
    "priceUpdatedAt": 1797419771908,
-   "realPoints": 79,
+   "realPoints": 80,
    "history": [
     {
      "t": 1789678800000,
@@ -12759,9 +12759,9 @@
    "currentPrice": 15999,
    "prevPrice": 15912,
    "firstSeenAt": 1797419783409,
-   "lastSeenAt": 1797521142043,
+   "lastSeenAt": 1797522053859,
    "priceUpdatedAt": 1797520219985,
-   "realPoints": 82,
+   "realPoints": 83,
    "history": [
     {
      "t": 1789678800000,
@@ -13617,9 +13617,9 @@
    "currentPrice": 41888,
    "prevPrice": 41889,
    "firstSeenAt": 1797419790951,
-   "lastSeenAt": 1797521132133,
+   "lastSeenAt": 1797522052380,
    "priceUpdatedAt": 1797507561721,
-   "realPoints": 81,
+   "realPoints": 82,
    "history": [
     {
      "t": 1789678800000,
@@ -14050,9 +14050,9 @@
    "currentPrice": 34560,
    "prevPrice": 34800,
    "firstSeenAt": 1797419790951,
-   "lastSeenAt": 1797521132133,
+   "lastSeenAt": 1797522052380,
    "priceUpdatedAt": 1797506645471,
-   "realPoints": 57,
+   "realPoints": 58,
    "history": [
     {
      "t": 1789678800000,
@@ -14876,9 +14876,9 @@
    "currentPrice": 1954.17,
    "prevPrice": 0,
    "firstSeenAt": 1797419797197,
-   "lastSeenAt": 1797521137706,
+   "lastSeenAt": 1797522055067,
    "priceUpdatedAt": 1797419797197,
-   "realPoints": 24,
+   "realPoints": 25,
    "history": [
     {
      "t": 1789678800000,
@@ -15285,9 +15285,9 @@
    "currentPrice": 2397.99,
    "prevPrice": 0,
    "firstSeenAt": 1797419797197,
-   "lastSeenAt": 1797521137706,
+   "lastSeenAt": 1797522055067,
    "priceUpdatedAt": 1797419797197,
-   "realPoints": 24,
+   "realPoints": 25,
    "history": [
     {
      "t": 1789678800000,
@@ -15694,9 +15694,9 @@
    "currentPrice": 1763.99,
    "prevPrice": 0,
    "firstSeenAt": 1797419797197,
-   "lastSeenAt": 1797521137706,
+   "lastSeenAt": 1797522055067,
    "priceUpdatedAt": 1797419797197,
-   "realPoints": 24,
+   "realPoints": 25,
    "history": [
     {
      "t": 1789678800000,
@@ -17719,9 +17719,9 @@
    "currentPrice": 2784.59,
    "prevPrice": 0,
    "firstSeenAt": 1797419806049,
-   "lastSeenAt": 1797521143030,
+   "lastSeenAt": 1797522055552,
    "priceUpdatedAt": 1797419806049,
-   "realPoints": 82,
+   "realPoints": 83,
    "history": [
     {
      "t": 1789678800000,
@@ -18132,9 +18132,9 @@
    "currentPrice": 1862.09,
    "prevPrice": 5819.03,
    "firstSeenAt": 1797419813758,
-   "lastSeenAt": 1797521138421,
+   "lastSeenAt": 1797522055582,
    "priceUpdatedAt": 1797505731195,
-   "realPoints": 82,
+   "realPoints": 83,
    "history": [
     {
      "t": 1789678800000,
@@ -18569,9 +18569,9 @@
    "currentPrice": 2999.99,
    "prevPrice": 3000,
    "firstSeenAt": 1797419813758,
-   "lastSeenAt": 1797521138421,
+   "lastSeenAt": 1797522055582,
    "priceUpdatedAt": 1797498336387,
-   "realPoints": 69,
+   "realPoints": 70,
    "history": [
     {
      "t": 1789678800000,
@@ -19860,9 +19860,9 @@
    "currentPrice": 2660.49,
    "prevPrice": 2660.37,
    "firstSeenAt": 1797419820194,
-   "lastSeenAt": 1797521138718,
+   "lastSeenAt": 1797522055310,
    "priceUpdatedAt": 1797492667577,
-   "realPoints": 74,
+   "realPoints": 75,
    "history": [
     {
      "t": 1789678800000,
@@ -20710,9 +20710,9 @@
    "currentPrice": 785.54,
    "prevPrice": 785.73,
    "firstSeenAt": 1797419820194,
-   "lastSeenAt": 1797521138718,
+   "lastSeenAt": 1797522055310,
    "priceUpdatedAt": 1797492667577,
-   "realPoints": 60,
+   "realPoints": 61,
    "history": [
     {
      "t": 1789678800000,
@@ -22747,9 +22747,9 @@
    "currentPrice": 1822.7,
    "prevPrice": 0,
    "firstSeenAt": 1797419829377,
-   "lastSeenAt": 1797521143938,
+   "lastSeenAt": 1797522057303,
    "priceUpdatedAt": 1797419829377,
-   "realPoints": 81,
+   "realPoints": 82,
    "history": [
     {
      "t": 1789678800000,
@@ -23589,9 +23589,9 @@
    "currentPrice": 2729.09,
    "prevPrice": 2999,
    "firstSeenAt": 1797419837044,
-   "lastSeenAt": 1797521142092,
+   "lastSeenAt": 1797522057380,
    "priceUpdatedAt": 1797498338697,
-   "realPoints": 82,
+   "realPoints": 83,
    "history": [
     {
      "t": 1789678800000,
@@ -24026,9 +24026,9 @@
    "currentPrice": 3273.68,
    "prevPrice": 2942.71,
    "firstSeenAt": 1797419837044,
-   "lastSeenAt": 1797521142092,
+   "lastSeenAt": 1797522057380,
    "priceUpdatedAt": 1797520223432,
-   "realPoints": 82,
+   "realPoints": 83,
    "history": [
     {
      "t": 1789678800000,
@@ -25293,9 +25293,9 @@
    "currentPrice": 1448.65,
    "prevPrice": 1389.93,
    "firstSeenAt": 1797419844152,
-   "lastSeenAt": 1797521140336,
+   "lastSeenAt": 1797522056683,
    "priceUpdatedAt": 1797498612872,
-   "realPoints": 56,
+   "realPoints": 57,
    "history": [
     {
      "t": 1789678800000,
@@ -26139,9 +26139,9 @@
    "currentPrice": 1937.89,
    "prevPrice": 2039.88,
    "firstSeenAt": 1797419844152,
-   "lastSeenAt": 1797521140336,
+   "lastSeenAt": 1797522056683,
    "priceUpdatedAt": 1797497797012,
-   "realPoints": 80,
+   "realPoints": 81,
    "history": [
     {
      "t": 1789678800000,
@@ -27787,9 +27787,9 @@
    "currentPrice": 507.68,
    "prevPrice": 0,
    "firstSeenAt": 1797419853713,
-   "lastSeenAt": 1797521145352,
+   "lastSeenAt": 1797522058969,
    "priceUpdatedAt": 1797419853713,
-   "realPoints": 80,
+   "realPoints": 81,
    "history": [
     {
      "t": 1789678800000,
@@ -28200,9 +28200,9 @@
    "currentPrice": 860.99,
    "prevPrice": 889.99,
    "firstSeenAt": 1797419861981,
-   "lastSeenAt": 1797521143803,
+   "lastSeenAt": 1797522059637,
    "priceUpdatedAt": 1797498342697,
-   "realPoints": 82,
+   "realPoints": 83,
    "history": [
     {
      "t": 1789678800000,
@@ -28633,9 +28633,9 @@
    "currentPrice": 469,
    "prevPrice": 521.11,
    "firstSeenAt": 1797419861981,
-   "lastSeenAt": 1797521143803,
+   "lastSeenAt": 1797522059637,
    "priceUpdatedAt": 1797498342697,
-   "realPoints": 82,
+   "realPoints": 83,
    "history": [
     {
      "t": 1789678800000,
@@ -29066,9 +29066,9 @@
    "currentPrice": 639,
    "prevPrice": 710,
    "firstSeenAt": 1797419861981,
-   "lastSeenAt": 1797521143803,
+   "lastSeenAt": 1797522059637,
    "priceUpdatedAt": 1797498342697,
-   "realPoints": 82,
+   "realPoints": 83,
    "history": [
     {
      "t": 1789678800000,
@@ -29908,9 +29908,9 @@
    "currentPrice": 1249,
    "prevPrice": 0,
    "firstSeenAt": 1797419871168,
-   "lastSeenAt": 1797521140286,
+   "lastSeenAt": 1797522057172,
    "priceUpdatedAt": 1797419871168,
-   "realPoints": 55,
+   "realPoints": 56,
    "history": [
     {
      "t": 1789678800000,
@@ -30317,9 +30317,9 @@
    "currentPrice": 920.54,
    "prevPrice": 0,
    "firstSeenAt": 1797419871168,
-   "lastSeenAt": 1797521140286,
+   "lastSeenAt": 1797522057172,
    "priceUpdatedAt": 1797419871168,
-   "realPoints": 55,
+   "realPoints": 56,
    "history": [
     {
      "t": 1789678800000,
@@ -31087,7 +31087,7 @@
    "id": "trendyol:1107342299",
    "name": "Shayen Paris BIO REPAIR CREAM 100H I 100 Saat Etkili Nemlendirme - Somon DNA ( PDRN ) Yoğun Onarıcı ve Yüz Kremi 50 ml - FERMANTE BIYOTEKLOJIK PDRN NEMLENDİRİ - Copper Peptide - Squalane - Resveratrol",
    "brand": "Shayen Paris",
-   "category": "kozmetik",
+   "category": "Kozmetik",
    "marketplace": "trendyol",
    "icon": "dropper",
    "tone": [
@@ -31101,9 +31101,9 @@
    "currentPrice": 499,
    "prevPrice": 0,
    "firstSeenAt": 1797419871168,
-   "lastSeenAt": 1797498178101,
+   "lastSeenAt": 1797522057172,
    "priceUpdatedAt": 1797419871168,
-   "realPoints": 23,
+   "realPoints": 24,
    "history": [
     {
      "t": 1789678800000,
@@ -31467,6 +31467,10 @@
     },
     {
      "t": 1797487436734,
+     "price": 499
+    },
+    {
+     "t": 1797522057172,
      "price": 499
     }
    ],
@@ -33122,9 +33126,9 @@
    "currentPrice": 900,
    "prevPrice": 0,
    "firstSeenAt": 1797419890365,
-   "lastSeenAt": 1797521142544,
+   "lastSeenAt": 1797522058707,
    "priceUpdatedAt": 1797419890365,
-   "realPoints": 82,
+   "realPoints": 83,
    "history": [
     {
      "t": 1789678800000,
@@ -33535,9 +33539,9 @@
    "currentPrice": 469,
    "prevPrice": 0,
    "firstSeenAt": 1797419890365,
-   "lastSeenAt": 1797521142544,
+   "lastSeenAt": 1797522058707,
    "priceUpdatedAt": 1797419890365,
-   "realPoints": 82,
+   "realPoints": 83,
    "history": [
     {
      "t": 1789678800000,
@@ -33948,9 +33952,9 @@
    "currentPrice": 854.1,
    "prevPrice": 873.08,
    "firstSeenAt": 1797419890365,
-   "lastSeenAt": 1797521142544,
+   "lastSeenAt": 1797522058707,
    "priceUpdatedAt": 1797498340257,
-   "realPoints": 82,
+   "realPoints": 83,
    "history": [
     {
      "t": 1789678800000,
@@ -39662,9 +39666,9 @@
    "currentPrice": 1079,
    "prevPrice": 1541.43,
    "firstSeenAt": 1797419924833,
-   "lastSeenAt": 1797521142749,
+   "lastSeenAt": 1797522058719,
    "priceUpdatedAt": 1797498342969,
-   "realPoints": 82,
+   "realPoints": 83,
    "history": [
     {
      "t": 1789678800000,
@@ -40078,9 +40082,9 @@
    "currentPrice": 1139,
    "prevPrice": 1349,
    "firstSeenAt": 1797419924833,
-   "lastSeenAt": 1797521142749,
+   "lastSeenAt": 1797522058719,
    "priceUpdatedAt": 1797498342969,
-   "realPoints": 82,
+   "realPoints": 83,
    "history": [
     {
      "t": 1789678800000,
@@ -56046,9 +56050,9 @@
    "currentPrice": 332.2,
    "prevPrice": 0,
    "firstSeenAt": 1797421331563,
-   "lastSeenAt": 1797521147032,
+   "lastSeenAt": 1797522059082,
    "priceUpdatedAt": 1797421331563,
-   "realPoints": 74,
+   "realPoints": 75,
    "history": [
     {
      "t": 1789678800000,
@@ -59285,9 +59289,9 @@
    "currentPrice": 913.54,
    "prevPrice": 0,
    "firstSeenAt": 1797423359064,
-   "lastSeenAt": 1797521145352,
+   "lastSeenAt": 1797522058969,
    "priceUpdatedAt": 1797423359064,
-   "realPoints": 80,
+   "realPoints": 81,
    "history": [
     {
      "t": 1789678800000,
@@ -59698,9 +59702,9 @@
    "currentPrice": 913.54,
    "prevPrice": 0,
    "firstSeenAt": 1797423359064,
-   "lastSeenAt": 1797521145352,
+   "lastSeenAt": 1797522058969,
    "priceUpdatedAt": 1797423359064,
-   "realPoints": 80,
+   "realPoints": 81,
    "history": [
     {
      "t": 1789678800000,
@@ -61727,9 +61731,9 @@
    "currentPrice": 29999,
    "prevPrice": 29900,
    "firstSeenAt": 1797424327032,
-   "lastSeenAt": 1797521135622,
+   "lastSeenAt": 1797522053098,
    "priceUpdatedAt": 1797482720368,
-   "realPoints": 71,
+   "realPoints": 72,
    "history": [
     {
      "t": 1789678800000,
@@ -62545,9 +62549,9 @@
    "currentPrice": 1879.42,
    "prevPrice": 1889.36,
    "firstSeenAt": 1797424338867,
-   "lastSeenAt": 1797521139246,
+   "lastSeenAt": 1797522055673,
    "priceUpdatedAt": 1797515027225,
-   "realPoints": 83,
+   "realPoints": 84,
    "history": [
     {
      "t": 1789678800000,
@@ -62962,9 +62966,9 @@
    "currentPrice": 3520.99,
    "prevPrice": 3298.2,
    "firstSeenAt": 1797424338867,
-   "lastSeenAt": 1797521139246,
+   "lastSeenAt": 1797522055673,
    "priceUpdatedAt": 1797515027225,
-   "realPoints": 83,
+   "realPoints": 84,
    "history": [
     {
      "t": 1789678800000,
@@ -63792,9 +63796,9 @@
    "currentPrice": 1733.98,
    "prevPrice": 0,
    "firstSeenAt": 1797424421124,
-   "lastSeenAt": 1797521143030,
+   "lastSeenAt": 1797522055552,
    "priceUpdatedAt": 1797424421124,
-   "realPoints": 81,
+   "realPoints": 82,
    "history": [
     {
      "t": 1789678800000,
@@ -65821,9 +65825,9 @@
    "currentPrice": 759.05,
    "prevPrice": 0,
    "firstSeenAt": 1797434247267,
-   "lastSeenAt": 1797521138657,
+   "lastSeenAt": 1797522051843,
    "priceUpdatedAt": 1797434247267,
-   "realPoints": 78,
+   "realPoints": 79,
    "history": [
     {
      "t": 1789678800000,
@@ -66230,9 +66234,9 @@
    "currentPrice": 759.05,
    "prevPrice": 0,
    "firstSeenAt": 1797434247267,
-   "lastSeenAt": 1797521138657,
+   "lastSeenAt": 1797522051843,
    "priceUpdatedAt": 1797434247267,
-   "realPoints": 78,
+   "realPoints": 79,
    "history": [
     {
      "t": 1789678800000,
@@ -67445,9 +67449,9 @@
    "currentPrice": 30869.1,
    "prevPrice": 31049.1,
    "firstSeenAt": 1797434249289,
-   "lastSeenAt": 1797521142043,
+   "lastSeenAt": 1797522053859,
    "priceUpdatedAt": 1797518697932,
-   "realPoints": 81,
+   "realPoints": 82,
    "history": [
     {
      "t": 1789678800000,
@@ -68307,9 +68311,9 @@
    "currentPrice": 29999,
    "prevPrice": 0,
    "firstSeenAt": 1797434249289,
-   "lastSeenAt": 1797521142043,
+   "lastSeenAt": 1797522053859,
    "priceUpdatedAt": 1797434249289,
-   "realPoints": 81,
+   "realPoints": 82,
    "history": [
     {
      "t": 1789678800000,
@@ -68716,9 +68720,9 @@
    "currentPrice": 1886.15,
    "prevPrice": 1886.2,
    "firstSeenAt": 1797434251617,
-   "lastSeenAt": 1797510469660,
+   "lastSeenAt": 1797522055310,
    "priceUpdatedAt": 1797493820847,
-   "realPoints": 47,
+   "realPoints": 48,
    "history": [
     {
      "t": 1789678800000,
@@ -69086,6 +69090,10 @@
     },
     {
      "t": 1797493820847,
+     "price": 1886.15
+    },
+    {
+     "t": 1797522055310,
      "price": 1886.15
     }
    ],
@@ -69526,9 +69534,9 @@
    "currentPrice": 1424.98,
    "prevPrice": 0,
    "firstSeenAt": 1797434253529,
-   "lastSeenAt": 1797521143938,
+   "lastSeenAt": 1797522057303,
    "priceUpdatedAt": 1797434253529,
-   "realPoints": 80,
+   "realPoints": 81,
    "history": [
     {
      "t": 1789678800000,
@@ -69935,9 +69943,9 @@
    "currentPrice": 1424.98,
    "prevPrice": 0,
    "firstSeenAt": 1797434253529,
-   "lastSeenAt": 1797521143938,
+   "lastSeenAt": 1797522057303,
    "priceUpdatedAt": 1797434253529,
-   "realPoints": 80,
+   "realPoints": 81,
    "history": [
     {
      "t": 1789678800000,
@@ -70749,9 +70757,9 @@
    "currentPrice": 1862.09,
    "prevPrice": 5999,
    "firstSeenAt": 1797434254551,
-   "lastSeenAt": 1797520220010,
+   "lastSeenAt": 1797522055582,
    "priceUpdatedAt": 1797505731195,
-   "realPoints": 46,
+   "realPoints": 47,
    "history": [
     {
      "t": 1789678800000,
@@ -78816,7 +78824,7 @@
       "name": "The Ordinary Leke ve Gözenek Karşıtı Zinc 1% + 10% 60 ml Niasinamid Serum"
      }
     ],
-    "updatedAt": 1797496871277
+    "updatedAt": 1797522068556
    }
   },
   "trendyol:784787352": {
@@ -79991,7 +79999,7 @@
       "name": "Huaweı Freebuds Se 3 Kulaklık, 42 Saat Pil Ömrü, Igeleceğe Dokunan Zarif Tasarım, 10 Dakikalık Şarjla 3 Saat Dinleme Sür"
      }
     ],
-    "updatedAt": 1797496878236
+    "updatedAt": 1797522076296
    }
   },
   "amazon:B0DPJB86B9": {
@@ -86781,9 +86789,9 @@
    "currentPrice": 4799,
    "prevPrice": 6499,
    "firstSeenAt": 1797438578801,
-   "lastSeenAt": 1797521132200,
+   "lastSeenAt": 1797522050401,
    "priceUpdatedAt": 1797498336247,
-   "realPoints": 76,
+   "realPoints": 77,
    "history": [
     {
      "t": 1789678800000,
@@ -91465,9 +91473,9 @@
    "currentPrice": 19999,
    "prevPrice": 0,
    "firstSeenAt": 1797441373630,
-   "lastSeenAt": 1797521132133,
+   "lastSeenAt": 1797522052380,
    "priceUpdatedAt": 1797441373630,
-   "realPoints": 60,
+   "realPoints": 61,
    "history": [
     {
      "t": 1789678800000,
@@ -105770,9 +105778,9 @@
    "currentPrice": 1258.03,
    "prevPrice": 0,
    "firstSeenAt": 1797450767920,
-   "lastSeenAt": 1797521141257,
+   "lastSeenAt": 1797522056827,
    "priceUpdatedAt": 1797450767920,
-   "realPoints": 36,
+   "realPoints": 37,
    "history": [
     {
      "t": 1789678800000,
@@ -106933,9 +106941,9 @@
    "currentPrice": 1657.49,
    "prevPrice": 0,
    "firstSeenAt": 1797451691460,
-   "lastSeenAt": 1797521143030,
+   "lastSeenAt": 1797522055552,
    "priceUpdatedAt": 1797451691460,
-   "realPoints": 56,
+   "realPoints": 57,
    "history": [
     {
      "t": 1789678800000,
@@ -108485,9 +108493,9 @@
    "currentPrice": 26014,
    "prevPrice": 0,
    "firstSeenAt": 1797452616914,
-   "lastSeenAt": 1797521135622,
+   "lastSeenAt": 1797522053098,
    "priceUpdatedAt": 1797452616914,
-   "realPoints": 49,
+   "realPoints": 50,
    "history": [
     {
      "t": 1789678800000,
@@ -108878,9 +108886,9 @@
    "currentPrice": 28900,
    "prevPrice": 0,
    "firstSeenAt": 1797452616914,
-   "lastSeenAt": 1797521135622,
+   "lastSeenAt": 1797522053098,
    "priceUpdatedAt": 1797452616914,
-   "realPoints": 49,
+   "realPoints": 50,
    "history": [
     {
      "t": 1789678800000,
@@ -118170,9 +118178,9 @@
    "currentPrice": 2870.13,
    "prevPrice": 3299,
    "firstSeenAt": 1797478996031,
-   "lastSeenAt": 1797521142749,
+   "lastSeenAt": 1797522058719,
    "priceUpdatedAt": 1797498342969,
-   "realPoints": 55,
+   "realPoints": 56,
    "history": [
     {
      "t": 1789765200000,
@@ -144799,9 +144807,9 @@
    "currentPrice": 109999,
    "prevPrice": 0,
    "firstSeenAt": 1797495772989,
-   "lastSeenAt": 1797521134078,
+   "lastSeenAt": 1797522053127,
    "priceUpdatedAt": 1797495772989,
-   "realPoints": 31,
+   "realPoints": 32,
    "history": [
     {
      "t": 1789765200000,
@@ -145188,9 +145196,9 @@
    "currentPrice": 91999,
    "prevPrice": 0,
    "firstSeenAt": 1797495772989,
-   "lastSeenAt": 1797521134078,
+   "lastSeenAt": 1797522053127,
    "priceUpdatedAt": 1797495772989,
-   "realPoints": 31,
+   "realPoints": 32,
    "history": [
     {
      "t": 1789765200000,
@@ -145577,9 +145585,9 @@
    "currentPrice": 109999,
    "prevPrice": 0,
    "firstSeenAt": 1797495772989,
-   "lastSeenAt": 1797521134078,
+   "lastSeenAt": 1797522053127,
    "priceUpdatedAt": 1797495772989,
-   "realPoints": 31,
+   "realPoints": 32,
    "history": [
     {
      "t": 1789765200000,
@@ -145966,9 +145974,9 @@
    "currentPrice": 44999,
    "prevPrice": 0,
    "firstSeenAt": 1797495773095,
-   "lastSeenAt": 1797521134934,
+   "lastSeenAt": 1797522053071,
    "priceUpdatedAt": 1797495773095,
-   "realPoints": 30,
+   "realPoints": 31,
    "history": [
     {
      "t": 1789765200000,
@@ -146355,9 +146363,9 @@
    "currentPrice": 25999,
    "prevPrice": 0,
    "firstSeenAt": 1797495773095,
-   "lastSeenAt": 1797521134934,
+   "lastSeenAt": 1797522053071,
    "priceUpdatedAt": 1797495773095,
-   "realPoints": 30,
+   "realPoints": 31,
    "history": [
     {
      "t": 1789765200000,
@@ -147129,9 +147137,9 @@
    "currentPrice": 122399,
    "prevPrice": 0,
    "firstSeenAt": 1797495773488,
-   "lastSeenAt": 1797521133805,
+   "lastSeenAt": 1797522053257,
    "priceUpdatedAt": 1797495773488,
-   "realPoints": 31,
+   "realPoints": 32,
    "history": [
     {
      "t": 1789765200000,
@@ -147518,9 +147526,9 @@
    "currentPrice": 82499,
    "prevPrice": 79000,
    "firstSeenAt": 1797495773488,
-   "lastSeenAt": 1797521133805,
+   "lastSeenAt": 1797522053257,
    "priceUpdatedAt": 1797513124909,
-   "realPoints": 31,
+   "realPoints": 32,
    "history": [
     {
      "t": 1789765200000,
@@ -147911,9 +147919,9 @@
    "currentPrice": 112945.19,
    "prevPrice": 0,
    "firstSeenAt": 1797495773488,
-   "lastSeenAt": 1797521133805,
+   "lastSeenAt": 1797522053257,
    "priceUpdatedAt": 1797495773488,
-   "realPoints": 31,
+   "realPoints": 32,
    "history": [
     {
      "t": 1789765200000,
@@ -150638,9 +150646,9 @@
    "currentPrice": 33999,
    "prevPrice": 0,
    "firstSeenAt": 1797495773987,
-   "lastSeenAt": 1797521134954,
+   "lastSeenAt": 1797522053078,
    "priceUpdatedAt": 1797495773987,
-   "realPoints": 27,
+   "realPoints": 28,
    "history": [
     {
      "t": 1789765200000,
@@ -151027,9 +151035,9 @@
    "currentPrice": 25999,
    "prevPrice": 30999,
    "firstSeenAt": 1797495773987,
-   "lastSeenAt": 1797521134954,
+   "lastSeenAt": 1797522053078,
    "priceUpdatedAt": 1797509393040,
-   "realPoints": 27,
+   "realPoints": 28,
    "history": [
     {
      "t": 1789765200000,
@@ -151416,9 +151424,9 @@
    "currentPrice": 47999,
    "prevPrice": 54999,
    "firstSeenAt": 1797495773987,
-   "lastSeenAt": 1797521134954,
+   "lastSeenAt": 1797522053078,
    "priceUpdatedAt": 1797516626161,
-   "realPoints": 18,
+   "realPoints": 19,
    "history": [
     {
      "t": 1789765200000,
@@ -152968,9 +152976,9 @@
    "currentPrice": 55384.05,
    "prevPrice": 0,
    "firstSeenAt": 1797495775520,
-   "lastSeenAt": 1797521141022,
+   "lastSeenAt": 1797522053620,
    "priceUpdatedAt": 1797495775520,
-   "realPoints": 33,
+   "realPoints": 34,
    "history": [
     {
      "t": 1789765200000,
@@ -153357,9 +153365,9 @@
    "currentPrice": 37999,
    "prevPrice": 0,
    "firstSeenAt": 1797495775520,
-   "lastSeenAt": 1797521141022,
+   "lastSeenAt": 1797522053620,
    "priceUpdatedAt": 1797495775520,
-   "realPoints": 33,
+   "realPoints": 34,
    "history": [
     {
      "t": 1789765200000,
@@ -153746,9 +153754,9 @@
    "currentPrice": 78499,
    "prevPrice": 79639.12,
    "firstSeenAt": 1797495775520,
-   "lastSeenAt": 1797521141022,
+   "lastSeenAt": 1797522053620,
    "priceUpdatedAt": 1797513128919,
-   "realPoints": 33,
+   "realPoints": 34,
    "history": [
     {
      "t": 1789765200000,
@@ -154139,9 +154147,9 @@
    "currentPrice": 2032.05,
    "prevPrice": 0,
    "firstSeenAt": 1797495775521,
-   "lastSeenAt": 1797521137313,
+   "lastSeenAt": 1797522053514,
    "priceUpdatedAt": 1797495775521,
-   "realPoints": 33,
+   "realPoints": 34,
    "history": [
     {
      "t": 1789765200000,
@@ -154528,9 +154536,9 @@
    "currentPrice": 1946.55,
    "prevPrice": 0,
    "firstSeenAt": 1797495775521,
-   "lastSeenAt": 1797521137313,
+   "lastSeenAt": 1797522053514,
    "priceUpdatedAt": 1797495775521,
-   "realPoints": 33,
+   "realPoints": 34,
    "history": [
     {
      "t": 1789765200000,
@@ -154917,9 +154925,9 @@
    "currentPrice": 19299,
    "prevPrice": 18446.34,
    "firstSeenAt": 1797495775521,
-   "lastSeenAt": 1797521137313,
+   "lastSeenAt": 1797522053514,
    "priceUpdatedAt": 1797501352617,
-   "realPoints": 33,
+   "realPoints": 34,
    "history": [
     {
      "t": 1789765200000,
@@ -155306,9 +155314,9 @@
    "currentPrice": 31349,
    "prevPrice": 0,
    "firstSeenAt": 1797495775795,
-   "lastSeenAt": 1797521145609,
+   "lastSeenAt": 1797522053730,
    "priceUpdatedAt": 1797495775795,
-   "realPoints": 33,
+   "realPoints": 34,
    "history": [
     {
      "t": 1789765200000,
@@ -155790,9 +155798,9 @@
    "currentPrice": 155999,
    "prevPrice": 158999,
    "firstSeenAt": 1797495775795,
-   "lastSeenAt": 1797521145609,
+   "lastSeenAt": 1797522053730,
    "priceUpdatedAt": 1797512210890,
-   "realPoints": 33,
+   "realPoints": 34,
    "history": [
     {
      "t": 1789765200000,
@@ -156278,9 +156286,9 @@
    "currentPrice": 23369.05,
    "prevPrice": 0,
    "firstSeenAt": 1797495775795,
-   "lastSeenAt": 1797507562542,
+   "lastSeenAt": 1797522053730,
    "priceUpdatedAt": 1797495775795,
-   "realPoints": 14,
+   "realPoints": 15,
    "history": [
     {
      "t": 1789765200000,
@@ -156641,6 +156649,10 @@
     {
      "t": 1797495775795,
      "price": 23369.05
+    },
+    {
+     "t": 1797522053730,
+     "price": 23369.05
     }
    ],
    "priceCompare": null
@@ -156663,9 +156675,9 @@
    "currentPrice": 24999.25,
    "prevPrice": 0,
    "firstSeenAt": 1797495776159,
-   "lastSeenAt": 1797521132928,
+   "lastSeenAt": 1797522051235,
    "priceUpdatedAt": 1797495776159,
-   "realPoints": 33,
+   "realPoints": 34,
    "history": [
     {
      "t": 1789765200000,
@@ -157052,9 +157064,9 @@
    "currentPrice": 21799,
    "prevPrice": 0,
    "firstSeenAt": 1797495776159,
-   "lastSeenAt": 1797521132928,
+   "lastSeenAt": 1797522051235,
    "priceUpdatedAt": 1797495776159,
-   "realPoints": 33,
+   "realPoints": 34,
    "history": [
     {
      "t": 1789765200000,
@@ -157438,12 +157450,12 @@
    "image": "https://productimages.hepsiburada.net/s/777/500-500/110003214231656.jpg",
    "url": "https://www.hepsiburada.com/xiaomi-tv-a-pro-55-2026-55-140-4k-ultra-hd-qled-google-smart-120hz-game-boost-uydu-alicili-tv-p-HBCV0000AQID07",
    "claimedOldPrice": 0,
-   "currentPrice": 27999,
-   "prevPrice": 0,
+   "currentPrice": 27695,
+   "prevPrice": 27999,
    "firstSeenAt": 1797495776159,
-   "lastSeenAt": 1797518697284,
-   "priceUpdatedAt": 1797495776159,
-   "realPoints": 30,
+   "lastSeenAt": 1797522051235,
+   "priceUpdatedAt": 1797522051235,
+   "realPoints": 31,
    "history": [
     {
      "t": 1789765200000,
@@ -157808,6 +157820,10 @@
     {
      "t": 1797517780493,
      "price": 27999
+    },
+    {
+     "t": 1797522051235,
+     "price": 27695
     }
    ],
    "priceCompare": null
@@ -157830,9 +157846,9 @@
    "currentPrice": 5634.31,
    "prevPrice": 0,
    "firstSeenAt": 1797495776745,
-   "lastSeenAt": 1797521135059,
+   "lastSeenAt": 1797522053073,
    "priceUpdatedAt": 1797495776745,
-   "realPoints": 32,
+   "realPoints": 33,
    "history": [
     {
      "t": 1789765200000,
@@ -158219,9 +158235,9 @@
    "currentPrice": 7619.63,
    "prevPrice": 0,
    "firstSeenAt": 1797495776745,
-   "lastSeenAt": 1797521135059,
+   "lastSeenAt": 1797522053073,
    "priceUpdatedAt": 1797495776745,
-   "realPoints": 32,
+   "realPoints": 33,
    "history": [
     {
      "t": 1789765200000,
@@ -158608,9 +158624,9 @@
    "currentPrice": 6025.61,
    "prevPrice": 0,
    "firstSeenAt": 1797495776745,
-   "lastSeenAt": 1797521135059,
+   "lastSeenAt": 1797522053073,
    "priceUpdatedAt": 1797495776745,
-   "realPoints": 23,
+   "realPoints": 24,
    "history": [
     {
      "t": 1789765200000,
@@ -161323,13 +161339,13 @@
    "query": "dizüstü bilgisayar",
    "image": "https://n11scdn.akamaized.net/a1/640/06/39/70/05/IMG-6213933524893368979.png",
    "url": "https://www.n11.com/urun/lenovo-ideapad-slim-3-15amn8-82xq00jktx-r5-7520u-8-gb-512-gb-ssd-w11h-156-dizustu-bilgisayar-87245634",
-   "claimedOldPrice": 28999,
+   "claimedOldPrice": 29999,
    "currentPrice": 24799,
    "prevPrice": 29999,
    "firstSeenAt": 1797495777989,
-   "lastSeenAt": 1797521139325,
+   "lastSeenAt": 1797522053194,
    "priceUpdatedAt": 1797496720544,
-   "realPoints": 33,
+   "realPoints": 34,
    "history": [
     {
      "t": 1789765200000,
@@ -161720,9 +161736,9 @@
    "currentPrice": 36527.5,
    "prevPrice": 38450,
    "firstSeenAt": 1797495777989,
-   "lastSeenAt": 1797521139325,
+   "lastSeenAt": 1797522053194,
    "priceUpdatedAt": 1797496720544,
-   "realPoints": 33,
+   "realPoints": 34,
    "history": [
     {
      "t": 1789765200000,
@@ -162113,9 +162129,9 @@
    "currentPrice": 49999,
    "prevPrice": 57999,
    "firstSeenAt": 1797495777989,
-   "lastSeenAt": 1797521139325,
+   "lastSeenAt": 1797522053194,
    "priceUpdatedAt": 1797496720544,
-   "realPoints": 33,
+   "realPoints": 34,
    "history": [
     {
      "t": 1789765200000,
@@ -162506,9 +162522,9 @@
    "currentPrice": 854.05,
    "prevPrice": 0,
    "firstSeenAt": 1797495777999,
-   "lastSeenAt": 1797521135895,
+   "lastSeenAt": 1797522053235,
    "priceUpdatedAt": 1797495777999,
-   "realPoints": 32,
+   "realPoints": 33,
    "history": [
     {
      "t": 1789765200000,
@@ -162895,9 +162911,9 @@
    "currentPrice": 1519.05,
    "prevPrice": 0,
    "firstSeenAt": 1797495777999,
-   "lastSeenAt": 1797521135895,
+   "lastSeenAt": 1797522053235,
    "priceUpdatedAt": 1797495777999,
-   "realPoints": 32,
+   "realPoints": 33,
    "history": [
     {
      "t": 1789765200000,
@@ -163284,9 +163300,9 @@
    "currentPrice": 2184.05,
    "prevPrice": 0,
    "firstSeenAt": 1797495777999,
-   "lastSeenAt": 1797521135895,
+   "lastSeenAt": 1797522053235,
    "priceUpdatedAt": 1797495777999,
-   "realPoints": 32,
+   "realPoints": 33,
    "history": [
     {
      "t": 1789765200000,
@@ -163673,9 +163689,9 @@
    "currentPrice": 10598.92,
    "prevPrice": 10599,
    "firstSeenAt": 1797495778078,
-   "lastSeenAt": 1797521132094,
+   "lastSeenAt": 1797522050386,
    "priceUpdatedAt": 1797516624550,
-   "realPoints": 33,
+   "realPoints": 34,
    "history": [
     {
      "t": 1789765200000,
@@ -164066,9 +164082,9 @@
    "currentPrice": 16099.05,
    "prevPrice": 16599.57,
    "firstSeenAt": 1797495778078,
-   "lastSeenAt": 1797521132094,
+   "lastSeenAt": 1797522050386,
    "priceUpdatedAt": 1797512208620,
-   "realPoints": 33,
+   "realPoints": 34,
    "history": [
     {
      "t": 1789765200000,
@@ -164459,9 +164475,9 @@
    "currentPrice": 127461.72,
    "prevPrice": 127498.97,
    "firstSeenAt": 1797495778078,
-   "lastSeenAt": 1797521132094,
+   "lastSeenAt": 1797522050386,
    "priceUpdatedAt": 1797496717362,
-   "realPoints": 33,
+   "realPoints": 34,
    "history": [
     {
      "t": 1789765200000,
@@ -164852,9 +164868,9 @@
    "currentPrice": 20899,
    "prevPrice": 0,
    "firstSeenAt": 1797495778422,
-   "lastSeenAt": 1797521132065,
+   "lastSeenAt": 1797522050418,
    "priceUpdatedAt": 1797495778422,
-   "realPoints": 33,
+   "realPoints": 34,
    "history": [
     {
      "t": 1789765200000,
@@ -165241,9 +165257,9 @@
    "currentPrice": 11235.9,
    "prevPrice": 14999,
    "firstSeenAt": 1797495778422,
-   "lastSeenAt": 1797521132065,
+   "lastSeenAt": 1797522050418,
    "priceUpdatedAt": 1797496720585,
-   "realPoints": 33,
+   "realPoints": 34,
    "history": [
     {
      "t": 1789765200000,
@@ -165634,9 +165650,9 @@
    "currentPrice": 20799,
    "prevPrice": 20899,
    "firstSeenAt": 1797495778422,
-   "lastSeenAt": 1797521132065,
+   "lastSeenAt": 1797522050418,
    "priceUpdatedAt": 1797496720585,
-   "realPoints": 33,
+   "realPoints": 34,
    "history": [
     {
      "t": 1789765200000,
@@ -166027,9 +166043,9 @@
    "currentPrice": 1789.09,
    "prevPrice": 0,
    "firstSeenAt": 1797495778554,
-   "lastSeenAt": 1797521133114,
+   "lastSeenAt": 1797522051519,
    "priceUpdatedAt": 1797495778554,
-   "realPoints": 33,
+   "realPoints": 34,
    "history": [
     {
      "t": 1789765200000,
@@ -166416,9 +166432,9 @@
    "currentPrice": 2464.15,
    "prevPrice": 0,
    "firstSeenAt": 1797495778554,
-   "lastSeenAt": 1797521133114,
+   "lastSeenAt": 1797522051519,
    "priceUpdatedAt": 1797495778554,
-   "realPoints": 33,
+   "realPoints": 34,
    "history": [
     {
      "t": 1789765200000,
@@ -166805,9 +166821,9 @@
    "currentPrice": 2804.15,
    "prevPrice": 0,
    "firstSeenAt": 1797495778554,
-   "lastSeenAt": 1797521133114,
+   "lastSeenAt": 1797522051519,
    "priceUpdatedAt": 1797495778554,
-   "realPoints": 33,
+   "realPoints": 34,
    "history": [
     {
      "t": 1789765200000,
@@ -167194,9 +167210,9 @@
    "currentPrice": 508.13,
    "prevPrice": 502.83,
    "firstSeenAt": 1797495778784,
-   "lastSeenAt": 1797521141391,
+   "lastSeenAt": 1797522051682,
    "priceUpdatedAt": 1797516626752,
-   "realPoints": 32,
+   "realPoints": 33,
    "history": [
     {
      "t": 1789765200000,
@@ -167583,9 +167599,9 @@
    "currentPrice": 889.06,
    "prevPrice": 898.56,
    "firstSeenAt": 1797495778784,
-   "lastSeenAt": 1797521141391,
+   "lastSeenAt": 1797522051682,
    "priceUpdatedAt": 1797518697499,
-   "realPoints": 32,
+   "realPoints": 33,
    "history": [
     {
      "t": 1789765200000,
@@ -167984,9 +168000,9 @@
    "currentPrice": 959,
    "prevPrice": 0,
    "firstSeenAt": 1797495778784,
-   "lastSeenAt": 1797521141391,
+   "lastSeenAt": 1797522051682,
    "priceUpdatedAt": 1797495778784,
-   "realPoints": 32,
+   "realPoints": 33,
    "history": [
     {
      "t": 1789765200000,
@@ -169933,9 +169949,9 @@
    "currentPrice": 17049,
    "prevPrice": 17075,
    "firstSeenAt": 1797495779431,
-   "lastSeenAt": 1797521131997,
+   "lastSeenAt": 1797522053144,
    "priceUpdatedAt": 1797515023193,
-   "realPoints": 33,
+   "realPoints": 34,
    "history": [
     {
      "t": 1789765200000,
@@ -170326,9 +170342,9 @@
    "currentPrice": 10919,
    "prevPrice": 10919.09,
    "firstSeenAt": 1797495779431,
-   "lastSeenAt": 1797521131997,
+   "lastSeenAt": 1797522053144,
    "priceUpdatedAt": 1797515023193,
-   "realPoints": 33,
+   "realPoints": 34,
    "history": [
     {
      "t": 1789765200000,
@@ -170719,9 +170735,9 @@
    "currentPrice": 7899,
    "prevPrice": 0,
    "firstSeenAt": 1797495779942,
-   "lastSeenAt": 1797521135905,
+   "lastSeenAt": 1797522053075,
    "priceUpdatedAt": 1797495779942,
-   "realPoints": 31,
+   "realPoints": 32,
    "history": [
     {
      "t": 1789765200000,
@@ -171108,9 +171124,9 @@
    "currentPrice": 7999,
    "prevPrice": 6985,
    "firstSeenAt": 1797495779942,
-   "lastSeenAt": 1797521135905,
+   "lastSeenAt": 1797522053075,
    "priceUpdatedAt": 1797499522881,
-   "realPoints": 31,
+   "realPoints": 32,
    "history": [
     {
      "t": 1789765200000,
@@ -171509,9 +171525,9 @@
    "currentPrice": 3298.99,
    "prevPrice": 0,
    "firstSeenAt": 1797495779942,
-   "lastSeenAt": 1797521135905,
+   "lastSeenAt": 1797522053075,
    "priceUpdatedAt": 1797495779942,
-   "realPoints": 31,
+   "realPoints": 32,
    "history": [
     {
      "t": 1789765200000,
@@ -173053,9 +173069,9 @@
    "currentPrice": 1999,
    "prevPrice": 2099,
    "firstSeenAt": 1797495780576,
-   "lastSeenAt": 1797521132183,
+   "lastSeenAt": 1797522050445,
    "priceUpdatedAt": 1797496720731,
-   "realPoints": 33,
+   "realPoints": 34,
    "history": [
     {
      "t": 1789765200000,
@@ -173446,9 +173462,9 @@
    "currentPrice": 736,
    "prevPrice": 1179.35,
    "firstSeenAt": 1797495780576,
-   "lastSeenAt": 1797521132183,
+   "lastSeenAt": 1797522050445,
    "priceUpdatedAt": 1797496720731,
-   "realPoints": 33,
+   "realPoints": 34,
    "history": [
     {
      "t": 1789765200000,
@@ -173839,9 +173855,9 @@
    "currentPrice": 859,
    "prevPrice": 1699,
    "firstSeenAt": 1797495780576,
-   "lastSeenAt": 1797521132183,
+   "lastSeenAt": 1797522050445,
    "priceUpdatedAt": 1797496720731,
-   "realPoints": 30,
+   "realPoints": 31,
    "history": [
     {
      "t": 1789765200000,
@@ -174232,9 +174248,9 @@
    "currentPrice": 2299,
    "prevPrice": 0,
    "firstSeenAt": 1797495781237,
-   "lastSeenAt": 1797521136491,
+   "lastSeenAt": 1797522055064,
    "priceUpdatedAt": 1797495781237,
-   "realPoints": 31,
+   "realPoints": 32,
    "history": [
     {
      "t": 1789765200000,
@@ -174621,9 +174637,9 @@
    "currentPrice": 5289,
    "prevPrice": 0,
    "firstSeenAt": 1797495781237,
-   "lastSeenAt": 1797521136491,
+   "lastSeenAt": 1797522055064,
    "priceUpdatedAt": 1797495781237,
-   "realPoints": 29,
+   "realPoints": 30,
    "history": [
     {
      "t": 1789765200000,
@@ -175395,9 +175411,9 @@
    "currentPrice": 2757.57,
    "prevPrice": 0,
    "firstSeenAt": 1797495781369,
-   "lastSeenAt": 1797521141698,
+   "lastSeenAt": 1797522053400,
    "priceUpdatedAt": 1797495781369,
-   "realPoints": 33,
+   "realPoints": 34,
    "history": [
     {
      "t": 1789765200000,
@@ -175784,9 +175800,9 @@
    "currentPrice": 4857.55,
    "prevPrice": 4697,
    "firstSeenAt": 1797495781369,
-   "lastSeenAt": 1797521141698,
+   "lastSeenAt": 1797522053400,
    "priceUpdatedAt": 1797520220123,
-   "realPoints": 33,
+   "realPoints": 34,
    "history": [
     {
      "t": 1789765200000,
@@ -176177,9 +176193,9 @@
    "currentPrice": 2834.67,
    "prevPrice": 0,
    "firstSeenAt": 1797495781369,
-   "lastSeenAt": 1797521141698,
+   "lastSeenAt": 1797522053400,
    "priceUpdatedAt": 1797495781369,
-   "realPoints": 33,
+   "realPoints": 34,
    "history": [
     {
      "t": 1789765200000,
@@ -176566,9 +176582,9 @@
    "currentPrice": 1999,
    "prevPrice": 2174.91,
    "firstSeenAt": 1797495781969,
-   "lastSeenAt": 1797521138266,
+   "lastSeenAt": 1797522053152,
    "priceUpdatedAt": 1797496717398,
-   "realPoints": 33,
+   "realPoints": 34,
    "history": [
     {
      "t": 1789765200000,
@@ -177348,9 +177364,9 @@
    "currentPrice": 2417,
    "prevPrice": 3201,
    "firstSeenAt": 1797495781969,
-   "lastSeenAt": 1797521138266,
+   "lastSeenAt": 1797522053152,
    "priceUpdatedAt": 1797515710786,
-   "realPoints": 33,
+   "realPoints": 34,
    "history": [
     {
      "t": 1789765200000,
@@ -178912,9 +178928,9 @@
    "currentPrice": 8149,
    "prevPrice": 8500,
    "firstSeenAt": 1797495782428,
-   "lastSeenAt": 1797521132230,
+   "lastSeenAt": 1797522050469,
    "priceUpdatedAt": 1797496717368,
-   "realPoints": 33,
+   "realPoints": 34,
    "history": [
     {
      "t": 1789765200000,
@@ -179305,9 +179321,9 @@
    "currentPrice": 29999,
    "prevPrice": 0,
    "firstSeenAt": 1797495782428,
-   "lastSeenAt": 1797521132230,
+   "lastSeenAt": 1797522050469,
    "priceUpdatedAt": 1797495782428,
-   "realPoints": 33,
+   "realPoints": 34,
    "history": [
     {
      "t": 1789765200000,
@@ -179694,9 +179710,9 @@
    "currentPrice": 3399,
    "prevPrice": 3409,
    "firstSeenAt": 1797495782428,
-   "lastSeenAt": 1797521132230,
+   "lastSeenAt": 1797522050469,
    "priceUpdatedAt": 1797496717368,
-   "realPoints": 33,
+   "realPoints": 34,
    "history": [
     {
      "t": 1789765200000,
@@ -181254,9 +181270,9 @@
    "currentPrice": 3189.52,
    "prevPrice": 0,
    "firstSeenAt": 1797495782509,
-   "lastSeenAt": 1797521133953,
+   "lastSeenAt": 1797522051336,
    "priceUpdatedAt": 1797495782509,
-   "realPoints": 33,
+   "realPoints": 34,
    "history": [
     {
      "t": 1789765200000,
@@ -181643,9 +181659,9 @@
    "currentPrice": 2802.4,
    "prevPrice": 0,
    "firstSeenAt": 1797495782509,
-   "lastSeenAt": 1797521133953,
+   "lastSeenAt": 1797522051336,
    "priceUpdatedAt": 1797495782509,
-   "realPoints": 33,
+   "realPoints": 34,
    "history": [
     {
      "t": 1789765200000,
@@ -182032,9 +182048,9 @@
    "currentPrice": 1279.99,
    "prevPrice": 0,
    "firstSeenAt": 1797495782817,
-   "lastSeenAt": 1797521137513,
+   "lastSeenAt": 1797522055096,
    "priceUpdatedAt": 1797495782817,
-   "realPoints": 24,
+   "realPoints": 25,
    "history": [
     {
      "t": 1789765200000,
@@ -183191,9 +183207,9 @@
    "currentPrice": 3250.86,
    "prevPrice": 3464.46,
    "firstSeenAt": 1797495782951,
-   "lastSeenAt": 1797521142488,
+   "lastSeenAt": 1797522055257,
    "priceUpdatedAt": 1797498611643,
-   "realPoints": 33,
+   "realPoints": 34,
    "history": [
     {
      "t": 1789765200000,
@@ -183584,9 +183600,9 @@
    "currentPrice": 2594.13,
    "prevPrice": 2620.34,
    "firstSeenAt": 1797495782951,
-   "lastSeenAt": 1797521142488,
+   "lastSeenAt": 1797522055257,
    "priceUpdatedAt": 1797499523209,
-   "realPoints": 33,
+   "realPoints": 34,
    "history": [
     {
      "t": 1789765200000,
@@ -183977,9 +183993,9 @@
    "currentPrice": 1298.99,
    "prevPrice": 0,
    "firstSeenAt": 1797495782951,
-   "lastSeenAt": 1797521142488,
+   "lastSeenAt": 1797522055257,
    "priceUpdatedAt": 1797495782951,
-   "realPoints": 33,
+   "realPoints": 34,
    "history": [
     {
      "t": 1789765200000,
@@ -184366,9 +184382,9 @@
    "currentPrice": 1399.9,
    "prevPrice": 1899.9,
    "firstSeenAt": 1797495783130,
-   "lastSeenAt": 1797521136686,
+   "lastSeenAt": 1797522055363,
    "priceUpdatedAt": 1797496719027,
-   "realPoints": 33,
+   "realPoints": 34,
    "history": [
     {
      "t": 1789765200000,
@@ -184759,9 +184775,9 @@
    "currentPrice": 579,
    "prevPrice": 649,
    "firstSeenAt": 1797495783130,
-   "lastSeenAt": 1797521136686,
+   "lastSeenAt": 1797522055363,
    "priceUpdatedAt": 1797520217984,
-   "realPoints": 33,
+   "realPoints": 34,
    "history": [
     {
      "t": 1789765200000,
@@ -185152,9 +185168,9 @@
    "currentPrice": 579,
    "prevPrice": 1199,
    "firstSeenAt": 1797495783130,
-   "lastSeenAt": 1797521136686,
+   "lastSeenAt": 1797522055363,
    "priceUpdatedAt": 1797521136686,
-   "realPoints": 33,
+   "realPoints": 34,
    "history": [
     {
      "t": 1789765200000,
@@ -186700,9 +186716,9 @@
    "currentPrice": 2799,
    "prevPrice": 2899,
    "firstSeenAt": 1797495783425,
-   "lastSeenAt": 1797521137797,
+   "lastSeenAt": 1797522051390,
    "priceUpdatedAt": 1797496718748,
-   "realPoints": 33,
+   "realPoints": 34,
    "history": [
     {
      "t": 1789765200000,
@@ -187093,9 +187109,9 @@
    "currentPrice": 2799,
    "prevPrice": 0,
    "firstSeenAt": 1797495783425,
-   "lastSeenAt": 1797521137797,
+   "lastSeenAt": 1797522051390,
    "priceUpdatedAt": 1797495783425,
-   "realPoints": 33,
+   "realPoints": 34,
    "history": [
     {
      "t": 1789765200000,
@@ -187482,9 +187498,9 @@
    "currentPrice": 2899,
    "prevPrice": 3000,
    "firstSeenAt": 1797495783425,
-   "lastSeenAt": 1797521137797,
+   "lastSeenAt": 1797522051390,
    "priceUpdatedAt": 1797496718748,
-   "realPoints": 33,
+   "realPoints": 34,
    "history": [
     {
      "t": 1789765200000,
@@ -189046,9 +189062,9 @@
    "currentPrice": 547,
    "prevPrice": 0,
    "firstSeenAt": 1797495783893,
-   "lastSeenAt": 1797521142851,
+   "lastSeenAt": 1797522055454,
    "priceUpdatedAt": 1797495783893,
-   "realPoints": 33,
+   "realPoints": 34,
    "history": [
     {
      "t": 1789765200000,
@@ -189435,9 +189451,9 @@
    "currentPrice": 1199.9,
    "prevPrice": 0,
    "firstSeenAt": 1797495783893,
-   "lastSeenAt": 1797521142851,
+   "lastSeenAt": 1797522055454,
    "priceUpdatedAt": 1797495783893,
-   "realPoints": 33,
+   "realPoints": 34,
    "history": [
     {
      "t": 1789765200000,
@@ -189824,9 +189840,9 @@
    "currentPrice": 547,
    "prevPrice": 0,
    "firstSeenAt": 1797495783893,
-   "lastSeenAt": 1797521142851,
+   "lastSeenAt": 1797522055454,
    "priceUpdatedAt": 1797495783893,
-   "realPoints": 33,
+   "realPoints": 34,
    "history": [
     {
      "t": 1789765200000,
@@ -192531,9 +192547,9 @@
    "currentPrice": 14939,
    "prevPrice": 14945,
    "firstSeenAt": 1797495784687,
-   "lastSeenAt": 1797521138805,
+   "lastSeenAt": 1797522052033,
    "priceUpdatedAt": 1797511286808,
-   "realPoints": 33,
+   "realPoints": 34,
    "history": [
     {
      "t": 1789765200000,
@@ -192932,9 +192948,9 @@
    "currentPrice": 14999,
    "prevPrice": 16964.13,
    "firstSeenAt": 1797495784687,
-   "lastSeenAt": 1797521138805,
+   "lastSeenAt": 1797522052033,
    "priceUpdatedAt": 1797507562146,
-   "realPoints": 33,
+   "realPoints": 34,
    "history": [
     {
      "t": 1789765200000,
@@ -193325,9 +193341,9 @@
    "currentPrice": 6990,
    "prevPrice": 0,
    "firstSeenAt": 1797495784687,
-   "lastSeenAt": 1797521138805,
+   "lastSeenAt": 1797522052033,
    "priceUpdatedAt": 1797495784687,
-   "realPoints": 33,
+   "realPoints": 34,
    "history": [
     {
      "t": 1789765200000,
@@ -193714,9 +193730,9 @@
    "currentPrice": 2762.48,
    "prevPrice": 6499.95,
    "firstSeenAt": 1797495785127,
-   "lastSeenAt": 1797521136845,
+   "lastSeenAt": 1797522055679,
    "priceUpdatedAt": 1797496720579,
-   "realPoints": 33,
+   "realPoints": 34,
    "history": [
     {
      "t": 1789765200000,
@@ -194107,9 +194123,9 @@
    "currentPrice": 2762.48,
    "prevPrice": 6499.95,
    "firstSeenAt": 1797495785127,
-   "lastSeenAt": 1797521136845,
+   "lastSeenAt": 1797522055679,
    "priceUpdatedAt": 1797496720579,
-   "realPoints": 33,
+   "realPoints": 34,
    "history": [
     {
      "t": 1789765200000,
@@ -194500,9 +194516,9 @@
    "currentPrice": 6799.96,
    "prevPrice": 7999.95,
    "firstSeenAt": 1797495785127,
-   "lastSeenAt": 1797521136845,
+   "lastSeenAt": 1797522055679,
    "priceUpdatedAt": 1797496720579,
-   "realPoints": 33,
+   "realPoints": 34,
    "history": [
     {
      "t": 1789765200000,
@@ -196060,9 +196076,9 @@
    "currentPrice": 512.75,
    "prevPrice": 0,
    "firstSeenAt": 1797495785611,
-   "lastSeenAt": 1797521138202,
+   "lastSeenAt": 1797522055103,
    "priceUpdatedAt": 1797495785611,
-   "realPoints": 27,
+   "realPoints": 28,
    "history": [
     {
      "t": 1789765200000,
@@ -196834,9 +196850,9 @@
    "currentPrice": 489.8,
    "prevPrice": 0,
    "firstSeenAt": 1797495785611,
-   "lastSeenAt": 1797521138202,
+   "lastSeenAt": 1797522055103,
    "priceUpdatedAt": 1797495785611,
-   "realPoints": 22,
+   "realPoints": 23,
    "history": [
     {
      "t": 1789765200000,
@@ -198378,9 +198394,9 @@
    "currentPrice": 393,
    "prevPrice": 0,
    "firstSeenAt": 1797495786096,
-   "lastSeenAt": 1797521143119,
+   "lastSeenAt": 1797522054689,
    "priceUpdatedAt": 1797495786096,
-   "realPoints": 33,
+   "realPoints": 34,
    "history": [
     {
      "t": 1789765200000,
@@ -198767,9 +198783,9 @@
    "currentPrice": 898.8,
    "prevPrice": 0,
    "firstSeenAt": 1797495786096,
-   "lastSeenAt": 1797521143119,
+   "lastSeenAt": 1797522054689,
    "priceUpdatedAt": 1797495786096,
-   "realPoints": 33,
+   "realPoints": 34,
    "history": [
     {
      "t": 1789765200000,
@@ -199156,9 +199172,9 @@
    "currentPrice": 399.9,
    "prevPrice": 0,
    "firstSeenAt": 1797495786096,
-   "lastSeenAt": 1797521143119,
+   "lastSeenAt": 1797522054689,
    "priceUpdatedAt": 1797495786096,
-   "realPoints": 33,
+   "realPoints": 34,
    "history": [
     {
      "t": 1789765200000,
@@ -199545,9 +199561,9 @@
    "currentPrice": 1707.84,
    "prevPrice": 0,
    "firstSeenAt": 1797495786592,
-   "lastSeenAt": 1797521143280,
+   "lastSeenAt": 1797522055879,
    "priceUpdatedAt": 1797495786592,
-   "realPoints": 33,
+   "realPoints": 34,
    "history": [
     {
      "t": 1789765200000,
@@ -199934,9 +199950,9 @@
    "currentPrice": 1400,
    "prevPrice": 0,
    "firstSeenAt": 1797495786592,
-   "lastSeenAt": 1797521143280,
+   "lastSeenAt": 1797522055879,
    "priceUpdatedAt": 1797495786592,
-   "realPoints": 33,
+   "realPoints": 34,
    "history": [
     {
      "t": 1789765200000,
@@ -201863,9 +201879,9 @@
    "currentPrice": 999.99,
    "prevPrice": 1199.99,
    "firstSeenAt": 1797495787419,
-   "lastSeenAt": 1797521142671,
+   "lastSeenAt": 1797522055570,
    "priceUpdatedAt": 1797496720525,
-   "realPoints": 33,
+   "realPoints": 34,
    "history": [
     {
      "t": 1789765200000,
@@ -202256,9 +202272,9 @@
    "currentPrice": 679.98,
    "prevPrice": 1999.95,
    "firstSeenAt": 1797495787419,
-   "lastSeenAt": 1797521142671,
+   "lastSeenAt": 1797522055570,
    "priceUpdatedAt": 1797496720525,
-   "realPoints": 33,
+   "realPoints": 34,
    "history": [
     {
      "t": 1789765200000,
@@ -202649,9 +202665,9 @@
    "currentPrice": 1529.98,
    "prevPrice": 4499.95,
    "firstSeenAt": 1797495787419,
-   "lastSeenAt": 1797521142671,
+   "lastSeenAt": 1797522055570,
    "priceUpdatedAt": 1797496720525,
-   "realPoints": 33,
+   "realPoints": 34,
    "history": [
     {
      "t": 1789765200000,
@@ -204209,9 +204225,9 @@
    "currentPrice": 499,
    "prevPrice": 749,
    "firstSeenAt": 1797495787520,
-   "lastSeenAt": 1797521137679,
+   "lastSeenAt": 1797522055339,
    "priceUpdatedAt": 1797496720590,
-   "realPoints": 33,
+   "realPoints": 34,
    "history": [
     {
      "t": 1789765200000,
@@ -204602,9 +204618,9 @@
    "currentPrice": 281.6,
    "prevPrice": 799,
    "firstSeenAt": 1797495787520,
-   "lastSeenAt": 1797521137679,
+   "lastSeenAt": 1797522055339,
    "priceUpdatedAt": 1797496720590,
-   "realPoints": 33,
+   "realPoints": 34,
    "history": [
     {
      "t": 1789765200000,
@@ -204995,9 +205011,9 @@
    "currentPrice": 499.9,
    "prevPrice": 0,
    "firstSeenAt": 1797495787520,
-   "lastSeenAt": 1797521137679,
+   "lastSeenAt": 1797522055339,
    "priceUpdatedAt": 1797495787520,
-   "realPoints": 33,
+   "realPoints": 34,
    "history": [
     {
      "t": 1789765200000,
@@ -205384,9 +205400,9 @@
    "currentPrice": 350,
    "prevPrice": 844.35,
    "firstSeenAt": 1797495787686,
-   "lastSeenAt": 1797521139420,
+   "lastSeenAt": 1797522055712,
    "priceUpdatedAt": 1797496720507,
-   "realPoints": 33,
+   "realPoints": 34,
    "history": [
     {
      "t": 1789765200000,
@@ -206170,9 +206186,9 @@
    "currentPrice": 849.98,
    "prevPrice": 1999.95,
    "firstSeenAt": 1797495787686,
-   "lastSeenAt": 1797521139420,
+   "lastSeenAt": 1797522055712,
    "priceUpdatedAt": 1797496720507,
-   "realPoints": 33,
+   "realPoints": 34,
    "history": [
     {
      "t": 1789765200000,
@@ -208889,9 +208905,9 @@
    "currentPrice": 987.09,
    "prevPrice": 0,
    "firstSeenAt": 1797495788261,
-   "lastSeenAt": 1797521143621,
+   "lastSeenAt": 1797522058413,
    "priceUpdatedAt": 1797495788261,
-   "realPoints": 33,
+   "realPoints": 34,
    "history": [
     {
      "t": 1789765200000,
@@ -209278,9 +209294,9 @@
    "currentPrice": 645.99,
    "prevPrice": 0,
    "firstSeenAt": 1797495788261,
-   "lastSeenAt": 1797521143621,
+   "lastSeenAt": 1797522058413,
    "priceUpdatedAt": 1797495788261,
-   "realPoints": 33,
+   "realPoints": 34,
    "history": [
     {
      "t": 1789765200000,
@@ -209667,9 +209683,9 @@
    "currentPrice": 535.36,
    "prevPrice": 0,
    "firstSeenAt": 1797495788261,
-   "lastSeenAt": 1797521143621,
+   "lastSeenAt": 1797522058413,
    "priceUpdatedAt": 1797495788261,
-   "realPoints": 33,
+   "realPoints": 34,
    "history": [
     {
      "t": 1789765200000,
@@ -211211,9 +211227,9 @@
    "currentPrice": 1199,
    "prevPrice": 0,
    "firstSeenAt": 1797495789102,
-   "lastSeenAt": 1797521143751,
+   "lastSeenAt": 1797522057498,
    "priceUpdatedAt": 1797495789102,
-   "realPoints": 33,
+   "realPoints": 34,
    "history": [
     {
      "t": 1789765200000,
@@ -211600,9 +211616,9 @@
    "currentPrice": 419.99,
    "prevPrice": 300,
    "firstSeenAt": 1797495789102,
-   "lastSeenAt": 1797521143751,
+   "lastSeenAt": 1797522057498,
    "priceUpdatedAt": 1797510103960,
-   "realPoints": 33,
+   "realPoints": 34,
    "history": [
     {
      "t": 1789765200000,
@@ -211989,9 +212005,9 @@
    "currentPrice": 2209.92,
    "prevPrice": 0,
    "firstSeenAt": 1797495789102,
-   "lastSeenAt": 1797521143751,
+   "lastSeenAt": 1797522057498,
    "priceUpdatedAt": 1797495789102,
-   "realPoints": 33,
+   "realPoints": 34,
    "history": [
     {
      "t": 1789765200000,
@@ -212378,9 +212394,9 @@
    "currentPrice": 1519.2,
    "prevPrice": 0,
    "firstSeenAt": 1797495789118,
-   "lastSeenAt": 1797521143475,
+   "lastSeenAt": 1797522057859,
    "priceUpdatedAt": 1797495789118,
-   "realPoints": 33,
+   "realPoints": 34,
    "history": [
     {
      "t": 1789765200000,
@@ -212767,9 +212783,9 @@
    "currentPrice": 598.54,
    "prevPrice": 0,
    "firstSeenAt": 1797495789118,
-   "lastSeenAt": 1797521143475,
+   "lastSeenAt": 1797522057859,
    "priceUpdatedAt": 1797495789118,
-   "realPoints": 33,
+   "realPoints": 34,
    "history": [
     {
      "t": 1789765200000,
@@ -213156,9 +213172,9 @@
    "currentPrice": 349.9,
    "prevPrice": 0,
    "firstSeenAt": 1797495789118,
-   "lastSeenAt": 1797520223536,
+   "lastSeenAt": 1797522057859,
    "priceUpdatedAt": 1797495789118,
-   "realPoints": 24,
+   "realPoints": 25,
    "history": [
     {
      "t": 1789765200000,
@@ -213545,9 +213561,9 @@
    "currentPrice": 10500,
    "prevPrice": 0,
    "firstSeenAt": 1797495789539,
-   "lastSeenAt": 1797521138875,
+   "lastSeenAt": 1797522057079,
    "priceUpdatedAt": 1797495789539,
-   "realPoints": 32,
+   "realPoints": 33,
    "history": [
     {
      "t": 1789765200000,
@@ -213934,9 +213950,9 @@
    "currentPrice": 10500,
    "prevPrice": 0,
    "firstSeenAt": 1797495789539,
-   "lastSeenAt": 1797521138875,
+   "lastSeenAt": 1797522057079,
    "priceUpdatedAt": 1797495789539,
-   "realPoints": 32,
+   "realPoints": 33,
    "history": [
     {
      "t": 1789765200000,
@@ -214323,9 +214339,9 @@
    "currentPrice": 19900,
    "prevPrice": 0,
    "firstSeenAt": 1797495789539,
-   "lastSeenAt": 1797521138875,
+   "lastSeenAt": 1797522057079,
    "priceUpdatedAt": 1797495789539,
-   "realPoints": 31,
+   "realPoints": 32,
    "history": [
     {
      "t": 1789765200000,
@@ -214712,9 +214728,9 @@
    "currentPrice": 3990,
    "prevPrice": 0,
    "firstSeenAt": 1797495790020,
-   "lastSeenAt": 1797521144151,
+   "lastSeenAt": 1797522057656,
    "priceUpdatedAt": 1797495790020,
-   "realPoints": 33,
+   "realPoints": 34,
    "history": [
     {
      "t": 1789765200000,
@@ -215101,9 +215117,9 @@
    "currentPrice": 10490,
    "prevPrice": 0,
    "firstSeenAt": 1797495790020,
-   "lastSeenAt": 1797521144151,
+   "lastSeenAt": 1797522057656,
    "priceUpdatedAt": 1797495790020,
-   "realPoints": 33,
+   "realPoints": 34,
    "history": [
     {
      "t": 1789765200000,
@@ -215490,9 +215506,9 @@
    "currentPrice": 31970,
    "prevPrice": 0,
    "firstSeenAt": 1797495790020,
-   "lastSeenAt": 1797521144151,
+   "lastSeenAt": 1797522057656,
    "priceUpdatedAt": 1797495790020,
-   "realPoints": 33,
+   "realPoints": 34,
    "history": [
     {
      "t": 1789765200000,
@@ -215879,9 +215895,9 @@
    "currentPrice": 550,
    "prevPrice": 0,
    "firstSeenAt": 1797495790219,
-   "lastSeenAt": 1797521142597,
+   "lastSeenAt": 1797522057179,
    "priceUpdatedAt": 1797495790219,
-   "realPoints": 33,
+   "realPoints": 34,
    "history": [
     {
      "t": 1789765200000,
@@ -216268,9 +216284,9 @@
    "currentPrice": 1618.53,
    "prevPrice": 1636.92,
    "firstSeenAt": 1797495790219,
-   "lastSeenAt": 1797521142597,
+   "lastSeenAt": 1797522057179,
    "priceUpdatedAt": 1797496720562,
-   "realPoints": 33,
+   "realPoints": 34,
    "history": [
     {
      "t": 1789765200000,
@@ -216661,9 +216677,9 @@
    "currentPrice": 4499,
    "prevPrice": 0,
    "firstSeenAt": 1797495790219,
-   "lastSeenAt": 1797521142597,
+   "lastSeenAt": 1797522057179,
    "priceUpdatedAt": 1797495790219,
-   "realPoints": 33,
+   "realPoints": 34,
    "history": [
     {
      "t": 1789765200000,
@@ -220535,9 +220551,9 @@
    "currentPrice": 240,
    "prevPrice": 0,
    "firstSeenAt": 1797495790767,
-   "lastSeenAt": 1797521144062,
+   "lastSeenAt": 1797522058786,
    "priceUpdatedAt": 1797495790767,
-   "realPoints": 33,
+   "realPoints": 34,
    "history": [
     {
      "t": 1789765200000,
@@ -220924,9 +220940,9 @@
    "currentPrice": 300,
    "prevPrice": 0,
    "firstSeenAt": 1797495790767,
-   "lastSeenAt": 1797521144062,
+   "lastSeenAt": 1797522058786,
    "priceUpdatedAt": 1797495790767,
-   "realPoints": 33,
+   "realPoints": 34,
    "history": [
     {
      "t": 1789765200000,
@@ -221313,9 +221329,9 @@
    "currentPrice": 680,
    "prevPrice": 0,
    "firstSeenAt": 1797495790767,
-   "lastSeenAt": 1797521144062,
+   "lastSeenAt": 1797522058786,
    "priceUpdatedAt": 1797495790767,
-   "realPoints": 33,
+   "realPoints": 34,
    "history": [
     {
      "t": 1789765200000,
@@ -221702,9 +221718,9 @@
    "currentPrice": 389.99,
    "prevPrice": 0,
    "firstSeenAt": 1797495791783,
-   "lastSeenAt": 1797521141185,
+   "lastSeenAt": 1797522057109,
    "priceUpdatedAt": 1797495791783,
-   "realPoints": 31,
+   "realPoints": 32,
    "history": [
     {
      "t": 1789765200000,
@@ -222091,9 +222107,9 @@
    "currentPrice": 599.99,
    "prevPrice": 0,
    "firstSeenAt": 1797495791783,
-   "lastSeenAt": 1797521141185,
+   "lastSeenAt": 1797522057109,
    "priceUpdatedAt": 1797495791783,
-   "realPoints": 31,
+   "realPoints": 32,
    "history": [
     {
      "t": 1789765200000,
@@ -222480,9 +222496,9 @@
    "currentPrice": 599.99,
    "prevPrice": 0,
    "firstSeenAt": 1797495791783,
-   "lastSeenAt": 1797521141185,
+   "lastSeenAt": 1797522057109,
    "priceUpdatedAt": 1797495791783,
-   "realPoints": 31,
+   "realPoints": 32,
    "history": [
     {
      "t": 1789765200000,
@@ -222869,9 +222885,9 @@
    "currentPrice": 1399,
    "prevPrice": 0,
    "firstSeenAt": 1797495791820,
-   "lastSeenAt": 1797521144508,
+   "lastSeenAt": 1797522058136,
    "priceUpdatedAt": 1797495791820,
-   "realPoints": 33,
+   "realPoints": 34,
    "history": [
     {
      "t": 1789765200000,
@@ -223258,9 +223274,9 @@
    "currentPrice": 1147,
    "prevPrice": 0,
    "firstSeenAt": 1797495791820,
-   "lastSeenAt": 1797521144508,
+   "lastSeenAt": 1797522058136,
    "priceUpdatedAt": 1797495791820,
-   "realPoints": 33,
+   "realPoints": 34,
    "history": [
     {
      "t": 1789765200000,
@@ -223647,9 +223663,9 @@
    "currentPrice": 1741.65,
    "prevPrice": 0,
    "firstSeenAt": 1797495791820,
-   "lastSeenAt": 1797521144508,
+   "lastSeenAt": 1797522058136,
    "priceUpdatedAt": 1797495791820,
-   "realPoints": 33,
+   "realPoints": 34,
    "history": [
     {
      "t": 1789765200000,
@@ -224036,9 +224052,9 @@
    "currentPrice": 10999.12,
    "prevPrice": 12499,
    "firstSeenAt": 1797495791824,
-   "lastSeenAt": 1797521141931,
+   "lastSeenAt": 1797522057669,
    "priceUpdatedAt": 1797496722769,
-   "realPoints": 33,
+   "realPoints": 34,
    "history": [
     {
      "t": 1789765200000,
@@ -224429,9 +224445,9 @@
    "currentPrice": 17599.12,
    "prevPrice": 19999,
    "firstSeenAt": 1797495791824,
-   "lastSeenAt": 1797521141931,
+   "lastSeenAt": 1797522057669,
    "priceUpdatedAt": 1797496722769,
-   "realPoints": 33,
+   "realPoints": 34,
    "history": [
     {
      "t": 1789765200000,
@@ -224822,9 +224838,9 @@
    "currentPrice": 1046.32,
    "prevPrice": 1189,
    "firstSeenAt": 1797495791824,
-   "lastSeenAt": 1797521141931,
+   "lastSeenAt": 1797522057669,
    "priceUpdatedAt": 1797496722769,
-   "realPoints": 33,
+   "realPoints": 34,
    "history": [
     {
      "t": 1789765200000,
@@ -225215,9 +225231,9 @@
    "currentPrice": 449.99,
    "prevPrice": 0,
    "firstSeenAt": 1797495792404,
-   "lastSeenAt": 1797521139983,
+   "lastSeenAt": 1797522057336,
    "priceUpdatedAt": 1797495792404,
-   "realPoints": 32,
+   "realPoints": 33,
    "history": [
     {
      "t": 1789765200000,
@@ -225604,9 +225620,9 @@
    "currentPrice": 449.99,
    "prevPrice": 0,
    "firstSeenAt": 1797495792404,
-   "lastSeenAt": 1797521139983,
+   "lastSeenAt": 1797522057336,
    "priceUpdatedAt": 1797495792404,
-   "realPoints": 31,
+   "realPoints": 32,
    "history": [
     {
      "t": 1789765200000,
@@ -225993,9 +226009,9 @@
    "currentPrice": 449.99,
    "prevPrice": 0,
    "firstSeenAt": 1797495792404,
-   "lastSeenAt": 1797521139983,
+   "lastSeenAt": 1797522057336,
    "priceUpdatedAt": 1797495792404,
-   "realPoints": 32,
+   "realPoints": 33,
    "history": [
     {
      "t": 1789765200000,
@@ -226382,9 +226398,9 @@
    "currentPrice": 899.99,
    "prevPrice": 0,
    "firstSeenAt": 1797495793048,
-   "lastSeenAt": 1797521141557,
+   "lastSeenAt": 1797522058729,
    "priceUpdatedAt": 1797495793048,
-   "realPoints": 33,
+   "realPoints": 34,
    "history": [
     {
      "t": 1789765200000,
@@ -226771,9 +226787,9 @@
    "currentPrice": 3600,
    "prevPrice": 3680,
    "firstSeenAt": 1797495793048,
-   "lastSeenAt": 1797521141557,
+   "lastSeenAt": 1797522058729,
    "priceUpdatedAt": 1797496720169,
-   "realPoints": 33,
+   "realPoints": 34,
    "history": [
     {
      "t": 1789765200000,
@@ -227164,9 +227180,9 @@
    "currentPrice": 4674.15,
    "prevPrice": 5499,
    "firstSeenAt": 1797495793048,
-   "lastSeenAt": 1797521141557,
+   "lastSeenAt": 1797522058729,
    "priceUpdatedAt": 1797496720169,
-   "realPoints": 33,
+   "realPoints": 34,
    "history": [
     {
      "t": 1789765200000,
@@ -227557,9 +227573,9 @@
    "currentPrice": 399,
    "prevPrice": 449.99,
    "firstSeenAt": 1797495793112,
-   "lastSeenAt": 1797521145109,
+   "lastSeenAt": 1797522058571,
    "priceUpdatedAt": 1797515716517,
-   "realPoints": 33,
+   "realPoints": 34,
    "history": [
     {
      "t": 1789765200000,
@@ -228040,9 +228056,9 @@
    "currentPrice": 449.99,
    "prevPrice": 0,
    "firstSeenAt": 1797495793112,
-   "lastSeenAt": 1797521145109,
+   "lastSeenAt": 1797522058571,
    "priceUpdatedAt": 1797495793112,
-   "realPoints": 33,
+   "realPoints": 34,
    "history": [
     {
      "t": 1789765200000,
@@ -228429,9 +228445,9 @@
    "currentPrice": 449.99,
    "prevPrice": 0,
    "firstSeenAt": 1797495793112,
-   "lastSeenAt": 1797521145109,
+   "lastSeenAt": 1797522058571,
    "priceUpdatedAt": 1797495793112,
-   "realPoints": 33,
+   "realPoints": 34,
    "history": [
     {
      "t": 1789765200000,
@@ -232339,9 +232355,9 @@
    "currentPrice": 10239.2,
    "prevPrice": 12799,
    "firstSeenAt": 1797495794086,
-   "lastSeenAt": 1797521142616,
+   "lastSeenAt": 1797522058788,
    "priceUpdatedAt": 1797496722135,
-   "realPoints": 33,
+   "realPoints": 34,
    "history": [
     {
      "t": 1789765200000,
@@ -232732,9 +232748,9 @@
    "currentPrice": 5251,
    "prevPrice": 5900,
    "firstSeenAt": 1797495794086,
-   "lastSeenAt": 1797521142616,
+   "lastSeenAt": 1797522058788,
    "priceUpdatedAt": 1797498342731,
-   "realPoints": 26,
+   "realPoints": 27,
    "history": [
     {
      "t": 1789765200000,
@@ -233518,9 +233534,9 @@
    "currentPrice": 533.11,
    "prevPrice": 599,
    "firstSeenAt": 1797495794108,
-   "lastSeenAt": 1797521142056,
+   "lastSeenAt": 1797522058477,
    "priceUpdatedAt": 1797496720534,
-   "realPoints": 33,
+   "realPoints": 34,
    "history": [
     {
      "t": 1789765200000,
@@ -233911,9 +233927,9 @@
    "currentPrice": 444.11,
    "prevPrice": 499,
    "firstSeenAt": 1797495794108,
-   "lastSeenAt": 1797521142056,
+   "lastSeenAt": 1797522058477,
    "priceUpdatedAt": 1797496720534,
-   "realPoints": 33,
+   "realPoints": 34,
    "history": [
     {
      "t": 1789765200000,
@@ -234304,9 +234320,9 @@
    "currentPrice": 310.61,
    "prevPrice": 349,
    "firstSeenAt": 1797495794108,
-   "lastSeenAt": 1797521142056,
+   "lastSeenAt": 1797522058477,
    "priceUpdatedAt": 1797496720534,
-   "realPoints": 33,
+   "realPoints": 34,
    "history": [
     {
      "t": 1789765200000,
@@ -234697,9 +234713,9 @@
    "currentPrice": 427.49,
    "prevPrice": 449.99,
    "firstSeenAt": 1797495794204,
-   "lastSeenAt": 1797521143810,
+   "lastSeenAt": 1797522057349,
    "priceUpdatedAt": 1797496720512,
-   "realPoints": 33,
+   "realPoints": 34,
    "history": [
     {
      "t": 1789765200000,
@@ -235090,9 +235106,9 @@
    "currentPrice": 340,
    "prevPrice": 0,
    "firstSeenAt": 1797495794204,
-   "lastSeenAt": 1797521143810,
+   "lastSeenAt": 1797522057349,
    "priceUpdatedAt": 1797495794204,
-   "realPoints": 33,
+   "realPoints": 34,
    "history": [
     {
      "t": 1789765200000,
@@ -235479,9 +235495,9 @@
    "currentPrice": 349,
    "prevPrice": 0,
    "firstSeenAt": 1797495794204,
-   "lastSeenAt": 1797521143810,
+   "lastSeenAt": 1797522057349,
    "priceUpdatedAt": 1797495794204,
-   "realPoints": 33,
+   "realPoints": 34,
    "history": [
     {
      "t": 1789765200000,
@@ -238190,9 +238206,9 @@
    "currentPrice": 42152,
    "prevPrice": 0,
    "firstSeenAt": 1797495795957,
-   "lastSeenAt": 1797521143822,
+   "lastSeenAt": 1797522059308,
    "priceUpdatedAt": 1797495795957,
-   "realPoints": 33,
+   "realPoints": 34,
    "history": [
     {
      "t": 1789765200000,
@@ -238579,9 +238595,9 @@
    "currentPrice": 42152,
    "prevPrice": 0,
    "firstSeenAt": 1797495795957,
-   "lastSeenAt": 1797521143822,
+   "lastSeenAt": 1797522059308,
    "priceUpdatedAt": 1797495795957,
-   "realPoints": 33,
+   "realPoints": 34,
    "history": [
     {
      "t": 1789765200000,
@@ -238968,9 +238984,9 @@
    "currentPrice": 39752,
    "prevPrice": 0,
    "firstSeenAt": 1797495795957,
-   "lastSeenAt": 1797521143822,
+   "lastSeenAt": 1797522059308,
    "priceUpdatedAt": 1797495795957,
-   "realPoints": 33,
+   "realPoints": 34,
    "history": [
     {
      "t": 1789765200000,
@@ -241691,9 +241707,9 @@
    "currentPrice": 13386.91,
    "prevPrice": 0,
    "firstSeenAt": 1797495796422,
-   "lastSeenAt": 1797521144871,
+   "lastSeenAt": 1797522059014,
    "priceUpdatedAt": 1797495796422,
-   "realPoints": 33,
+   "realPoints": 34,
    "history": [
     {
      "t": 1789765200000,
@@ -242080,9 +242096,9 @@
    "currentPrice": 3377.9,
    "prevPrice": 0,
    "firstSeenAt": 1797495796422,
-   "lastSeenAt": 1797521144871,
+   "lastSeenAt": 1797522059014,
    "priceUpdatedAt": 1797495796422,
-   "realPoints": 33,
+   "realPoints": 34,
    "history": [
     {
      "t": 1789765200000,
@@ -242527,9 +242543,9 @@
    "currentPrice": 12799.2,
    "prevPrice": 0,
    "firstSeenAt": 1797495796422,
-   "lastSeenAt": 1797521144871,
+   "lastSeenAt": 1797522059014,
    "priceUpdatedAt": 1797495796422,
-   "realPoints": 33,
+   "realPoints": 34,
    "history": [
     {
      "t": 1789765200000,
@@ -242916,9 +242932,9 @@
    "currentPrice": 199.9,
    "prevPrice": 0,
    "firstSeenAt": 1797495796468,
-   "lastSeenAt": 1797521140813,
+   "lastSeenAt": 1797522058226,
    "priceUpdatedAt": 1797495796468,
-   "realPoints": 32,
+   "realPoints": 33,
    "history": [
     {
      "t": 1789765200000,
@@ -243305,9 +243321,9 @@
    "currentPrice": 199.9,
    "prevPrice": 0,
    "firstSeenAt": 1797495796468,
-   "lastSeenAt": 1797521140813,
+   "lastSeenAt": 1797522058226,
    "priceUpdatedAt": 1797495796468,
-   "realPoints": 32,
+   "realPoints": 33,
    "history": [
     {
      "t": 1789765200000,
@@ -243694,9 +243710,9 @@
    "currentPrice": 199.9,
    "prevPrice": 0,
    "firstSeenAt": 1797495796468,
-   "lastSeenAt": 1797521140813,
+   "lastSeenAt": 1797522058226,
    "priceUpdatedAt": 1797495796468,
-   "realPoints": 32,
+   "realPoints": 33,
    "history": [
     {
      "t": 1789765200000,
@@ -244083,9 +244099,9 @@
    "currentPrice": 694.9,
    "prevPrice": 0,
    "firstSeenAt": 1797495796846,
-   "lastSeenAt": 1797521143787,
+   "lastSeenAt": 1797522059663,
    "priceUpdatedAt": 1797495796846,
-   "realPoints": 33,
+   "realPoints": 34,
    "history": [
     {
      "t": 1789765200000,
@@ -244472,9 +244488,9 @@
    "currentPrice": 740,
    "prevPrice": 750,
    "firstSeenAt": 1797495796846,
-   "lastSeenAt": 1797521143787,
+   "lastSeenAt": 1797522059663,
    "priceUpdatedAt": 1797501359882,
-   "realPoints": 33,
+   "realPoints": 34,
    "history": [
     {
      "t": 1789765200000,
@@ -244865,9 +244881,9 @@
    "currentPrice": 1519,
    "prevPrice": 1950,
    "firstSeenAt": 1797495796846,
-   "lastSeenAt": 1797521143787,
+   "lastSeenAt": 1797522059663,
    "priceUpdatedAt": 1797496722580,
-   "realPoints": 33,
+   "realPoints": 34,
    "history": [
     {
      "t": 1789765200000,
@@ -246413,9 +246429,9 @@
    "currentPrice": 639,
    "prevPrice": 0,
    "firstSeenAt": 1797495798208,
-   "lastSeenAt": 1797521141198,
+   "lastSeenAt": 1797522058453,
    "priceUpdatedAt": 1797495798208,
-   "realPoints": 31,
+   "realPoints": 32,
    "history": [
     {
      "t": 1789765200000,
@@ -246802,9 +246818,9 @@
    "currentPrice": 639,
    "prevPrice": 0,
    "firstSeenAt": 1797495798208,
-   "lastSeenAt": 1797521141198,
+   "lastSeenAt": 1797522058453,
    "priceUpdatedAt": 1797495798208,
-   "realPoints": 31,
+   "realPoints": 32,
    "history": [
     {
      "t": 1789765200000,
@@ -247576,9 +247592,9 @@
    "currentPrice": 660,
    "prevPrice": 800,
    "firstSeenAt": 1797495798558,
-   "lastSeenAt": 1797521144159,
+   "lastSeenAt": 1797522060186,
    "priceUpdatedAt": 1797496721045,
-   "realPoints": 33,
+   "realPoints": 34,
    "history": [
     {
      "t": 1789765200000,
@@ -247969,9 +247985,9 @@
    "currentPrice": 660,
    "prevPrice": 800,
    "firstSeenAt": 1797495798558,
-   "lastSeenAt": 1797521144159,
+   "lastSeenAt": 1797522060186,
    "priceUpdatedAt": 1797496721045,
-   "realPoints": 33,
+   "realPoints": 34,
    "history": [
     {
      "t": 1789765200000,
@@ -248362,9 +248378,9 @@
    "currentPrice": 560.99,
    "prevPrice": 643.99,
    "firstSeenAt": 1797495798558,
-   "lastSeenAt": 1797521144159,
+   "lastSeenAt": 1797522060186,
    "priceUpdatedAt": 1797496721045,
-   "realPoints": 33,
+   "realPoints": 34,
    "history": [
     {
      "t": 1789765200000,
@@ -249922,9 +249938,9 @@
    "currentPrice": 1990,
    "prevPrice": 0,
    "firstSeenAt": 1797495798882,
-   "lastSeenAt": 1797521142297,
+   "lastSeenAt": 1797522058461,
    "priceUpdatedAt": 1797495798882,
-   "realPoints": 32,
+   "realPoints": 33,
    "history": [
     {
      "t": 1789765200000,
@@ -250405,9 +250421,9 @@
    "currentPrice": 2190,
    "prevPrice": 0,
    "firstSeenAt": 1797495798882,
-   "lastSeenAt": 1797521142297,
+   "lastSeenAt": 1797522058461,
    "priceUpdatedAt": 1797495798882,
-   "realPoints": 32,
+   "realPoints": 33,
    "history": [
     {
      "t": 1789765200000,
@@ -250861,9 +250877,9 @@
    "currentPrice": 590,
    "prevPrice": 0,
    "firstSeenAt": 1797495798882,
-   "lastSeenAt": 1797521142297,
+   "lastSeenAt": 1797522058461,
    "priceUpdatedAt": 1797495798882,
-   "realPoints": 32,
+   "realPoints": 33,
    "history": [
     {
      "t": 1789765200000,
@@ -251271,9 +251287,9 @@
    "currentPrice": 5006.5,
    "prevPrice": 0,
    "firstSeenAt": 1797495798884,
-   "lastSeenAt": 1797521146501,
+   "lastSeenAt": 1797522059891,
    "priceUpdatedAt": 1797495798884,
-   "realPoints": 33,
+   "realPoints": 34,
    "history": [
     {
      "t": 1789765200000,
@@ -251660,9 +251676,9 @@
    "currentPrice": 2634.15,
    "prevPrice": 0,
    "firstSeenAt": 1797495798884,
-   "lastSeenAt": 1797521146501,
+   "lastSeenAt": 1797522059891,
    "priceUpdatedAt": 1797495798884,
-   "realPoints": 33,
+   "realPoints": 34,
    "history": [
     {
      "t": 1789765200000,
@@ -252089,9 +252105,9 @@
    "currentPrice": 1529.15,
    "prevPrice": 0,
    "firstSeenAt": 1797495798884,
-   "lastSeenAt": 1797521146501,
+   "lastSeenAt": 1797522059891,
    "priceUpdatedAt": 1797495798884,
-   "realPoints": 33,
+   "realPoints": 34,
    "history": [
     {
      "t": 1789765200000,
@@ -252478,9 +252494,9 @@
    "currentPrice": 544,
    "prevPrice": 0,
    "firstSeenAt": 1797495799016,
-   "lastSeenAt": 1797521145535,
+   "lastSeenAt": 1797522060266,
    "priceUpdatedAt": 1797495799016,
-   "realPoints": 33,
+   "realPoints": 34,
    "history": [
     {
      "t": 1789765200000,
@@ -252916,9 +252932,9 @@
    "currentPrice": 644.67,
    "prevPrice": 741,
    "firstSeenAt": 1797495799364,
-   "lastSeenAt": 1797521144542,
+   "lastSeenAt": 1797522060169,
    "priceUpdatedAt": 1797496722564,
-   "realPoints": 33,
+   "realPoints": 34,
    "history": [
     {
      "t": 1789765200000,
@@ -253309,9 +253325,9 @@
    "currentPrice": 165.21,
    "prevPrice": 189.9,
    "firstSeenAt": 1797495799364,
-   "lastSeenAt": 1797521144542,
+   "lastSeenAt": 1797522060169,
    "priceUpdatedAt": 1797496722564,
-   "realPoints": 33,
+   "realPoints": 34,
    "history": [
     {
      "t": 1789765200000,
@@ -253702,9 +253718,9 @@
    "currentPrice": 370.75,
    "prevPrice": 0,
    "firstSeenAt": 1797495799364,
-   "lastSeenAt": 1797521144542,
+   "lastSeenAt": 1797522060169,
    "priceUpdatedAt": 1797495799364,
-   "realPoints": 33,
+   "realPoints": 34,
    "history": [
     {
      "t": 1789765200000,
@@ -254091,9 +254107,9 @@
    "currentPrice": 1459,
    "prevPrice": 0,
    "firstSeenAt": 1797495799887,
-   "lastSeenAt": 1797521144425,
+   "lastSeenAt": 1797522060429,
    "priceUpdatedAt": 1797495799887,
-   "realPoints": 33,
+   "realPoints": 34,
    "history": [
     {
      "t": 1789765200000,
@@ -254480,9 +254496,9 @@
    "currentPrice": 4488.9,
    "prevPrice": 5890,
    "firstSeenAt": 1797495799887,
-   "lastSeenAt": 1797521144425,
+   "lastSeenAt": 1797522060429,
    "priceUpdatedAt": 1797496722584,
-   "realPoints": 33,
+   "realPoints": 34,
    "history": [
     {
      "t": 1789765200000,
@@ -254873,9 +254889,9 @@
    "currentPrice": 1399,
    "prevPrice": 0,
    "firstSeenAt": 1797495799887,
-   "lastSeenAt": 1797521144425,
+   "lastSeenAt": 1797522060429,
    "priceUpdatedAt": 1797495799887,
-   "realPoints": 33,
+   "realPoints": 34,
    "history": [
     {
      "t": 1789765200000,
@@ -257584,9 +257600,9 @@
    "currentPrice": 869,
    "prevPrice": 1099,
    "firstSeenAt": 1797495801222,
-   "lastSeenAt": 1797521144336,
+   "lastSeenAt": 1797522060470,
    "priceUpdatedAt": 1797496720960,
-   "realPoints": 33,
+   "realPoints": 34,
    "history": [
     {
      "t": 1789765200000,
@@ -257977,9 +257993,9 @@
    "currentPrice": 1455.12,
    "prevPrice": 1548,
    "firstSeenAt": 1797495801222,
-   "lastSeenAt": 1797521144336,
+   "lastSeenAt": 1797522060470,
    "priceUpdatedAt": 1797496720960,
-   "realPoints": 33,
+   "realPoints": 34,
    "history": [
     {
      "t": 1789765200000,
@@ -258370,9 +258386,9 @@
    "currentPrice": 1122.53,
    "prevPrice": 1099.56,
    "firstSeenAt": 1797495801222,
-   "lastSeenAt": 1797521144336,
+   "lastSeenAt": 1797522060470,
    "priceUpdatedAt": 1797504037352,
-   "realPoints": 33,
+   "realPoints": 34,
    "history": [
     {
      "t": 1789765200000,
@@ -259930,9 +259946,9 @@
    "currentPrice": 300,
    "prevPrice": 0,
    "firstSeenAt": 1797495801245,
-   "lastSeenAt": 1797521143863,
+   "lastSeenAt": 1797522058911,
    "priceUpdatedAt": 1797495801245,
-   "realPoints": 33,
+   "realPoints": 34,
    "history": [
     {
      "t": 1789765200000,
@@ -260319,9 +260335,9 @@
    "currentPrice": 210,
    "prevPrice": 280,
    "firstSeenAt": 1797495801245,
-   "lastSeenAt": 1797521143863,
+   "lastSeenAt": 1797522058911,
    "priceUpdatedAt": 1797496720935,
-   "realPoints": 33,
+   "realPoints": 34,
    "history": [
     {
      "t": 1789765200000,
@@ -260712,9 +260728,9 @@
    "currentPrice": 315,
    "prevPrice": 0,
    "firstSeenAt": 1797495801245,
-   "lastSeenAt": 1797521143863,
+   "lastSeenAt": 1797522058911,
    "priceUpdatedAt": 1797495801245,
-   "realPoints": 33,
+   "realPoints": 34,
    "history": [
     {
      "t": 1789765200000,
@@ -261871,9 +261887,9 @@
    "currentPrice": 132.05,
    "prevPrice": 0,
    "firstSeenAt": 1797495801260,
-   "lastSeenAt": 1797521142647,
+   "lastSeenAt": 1797522058848,
    "priceUpdatedAt": 1797495801260,
-   "realPoints": 9,
+   "realPoints": 10,
    "history": [
     {
      "t": 1789765200000,
@@ -265793,9 +265809,9 @@
    "currentPrice": 3999,
    "prevPrice": 0,
    "firstSeenAt": 1797496118332,
-   "lastSeenAt": 1797521136416,
+   "lastSeenAt": 1797522055063,
    "priceUpdatedAt": 1797496118332,
-   "realPoints": 29,
+   "realPoints": 30,
    "history": [
     {
      "t": 1789765200000,
@@ -266182,9 +266198,9 @@
    "currentPrice": 2499,
    "prevPrice": 0,
    "firstSeenAt": 1797496118332,
-   "lastSeenAt": 1797521136416,
+   "lastSeenAt": 1797522055063,
    "priceUpdatedAt": 1797496118332,
-   "realPoints": 29,
+   "realPoints": 30,
    "history": [
     {
      "t": 1789765200000,
@@ -266571,9 +266587,9 @@
    "currentPrice": 2599,
    "prevPrice": 0,
    "firstSeenAt": 1797496118332,
-   "lastSeenAt": 1797521136416,
+   "lastSeenAt": 1797522055063,
    "priceUpdatedAt": 1797496118332,
-   "realPoints": 15,
+   "realPoints": 16,
    "history": [
     {
      "t": 1789765200000,
@@ -266960,9 +266976,9 @@
    "currentPrice": 739.99,
    "prevPrice": 0,
    "firstSeenAt": 1797496118432,
-   "lastSeenAt": 1797521137513,
+   "lastSeenAt": 1797522055096,
    "priceUpdatedAt": 1797496118432,
-   "realPoints": 24,
+   "realPoints": 25,
    "history": [
     {
      "t": 1789765200000,
@@ -267349,9 +267365,9 @@
    "currentPrice": 6999,
    "prevPrice": 6299.1,
    "firstSeenAt": 1797496118624,
-   "lastSeenAt": 1797521133953,
+   "lastSeenAt": 1797522051336,
    "priceUpdatedAt": 1797516971948,
-   "realPoints": 32,
+   "realPoints": 33,
    "history": [
     {
      "t": 1789765200000,
@@ -267738,9 +267754,9 @@
    "currentPrice": 1760.16,
    "prevPrice": 0,
    "firstSeenAt": 1797496122866,
-   "lastSeenAt": 1797521137956,
+   "lastSeenAt": 1797522055150,
    "priceUpdatedAt": 1797496122866,
-   "realPoints": 19,
+   "realPoints": 20,
    "history": [
     {
      "t": 1789765200000,
@@ -268127,9 +268143,9 @@
    "currentPrice": 2101.66,
    "prevPrice": 0,
    "firstSeenAt": 1797496122866,
-   "lastSeenAt": 1797521137956,
+   "lastSeenAt": 1797522055150,
    "priceUpdatedAt": 1797496122866,
-   "realPoints": 19,
+   "realPoints": 20,
    "history": [
     {
      "t": 1789765200000,
@@ -278542,9 +278558,9 @@
    "currentPrice": 324.44,
    "prevPrice": 0,
    "firstSeenAt": 1797496721860,
-   "lastSeenAt": 1797521141455,
+   "lastSeenAt": 1797522056747,
    "priceUpdatedAt": 1797496721860,
-   "realPoints": 29,
+   "realPoints": 30,
    "history": [
     {
      "t": 1789765200000,
@@ -278931,9 +278947,9 @@
    "currentPrice": 337.44,
    "prevPrice": 0,
    "firstSeenAt": 1797496721860,
-   "lastSeenAt": 1797521141455,
+   "lastSeenAt": 1797522056747,
    "priceUpdatedAt": 1797496721860,
-   "realPoints": 29,
+   "realPoints": 30,
    "history": [
     {
      "t": 1789765200000,
@@ -279320,9 +279336,9 @@
    "currentPrice": 329.49,
    "prevPrice": 0,
    "firstSeenAt": 1797496721860,
-   "lastSeenAt": 1797521141455,
+   "lastSeenAt": 1797522056747,
    "priceUpdatedAt": 1797496721860,
-   "realPoints": 29,
+   "realPoints": 30,
    "history": [
     {
      "t": 1789765200000,
@@ -279709,9 +279725,9 @@
    "currentPrice": 5251,
    "prevPrice": 0,
    "firstSeenAt": 1797496722135,
-   "lastSeenAt": 1797517786804,
+   "lastSeenAt": 1797522058788,
    "priceUpdatedAt": 1797496722135,
-   "realPoints": 23,
+   "realPoints": 24,
    "history": [
     {
      "t": 1789765200000,
@@ -280071,6 +280087,10 @@
     },
     {
      "t": 1797496722135,
+     "price": 5251
+    },
+    {
+     "t": 1797522058788,
      "price": 5251
     }
    ],
@@ -281249,9 +281269,9 @@
    "currentPrice": 1365.3,
    "prevPrice": 0,
    "firstSeenAt": 1797496725169,
-   "lastSeenAt": 1797521146686,
+   "lastSeenAt": 1797522060909,
    "priceUpdatedAt": 1797496725169,
-   "realPoints": 31,
+   "realPoints": 32,
    "history": [
     {
      "t": 1789765200000,
@@ -289375,9 +289395,9 @@
    "currentPrice": 1566,
    "prevPrice": 0,
    "firstSeenAt": 1797496939881,
-   "lastSeenAt": 1797521136491,
+   "lastSeenAt": 1797522055064,
    "priceUpdatedAt": 1797496939881,
-   "realPoints": 15,
+   "realPoints": 16,
    "history": [
     {
      "t": 1789765200000,
@@ -292078,9 +292098,9 @@
    "currentPrice": 1704.45,
    "prevPrice": 3099,
    "firstSeenAt": 1797497792613,
-   "lastSeenAt": 1797521142092,
+   "lastSeenAt": 1797522057380,
    "priceUpdatedAt": 1797498338697,
-   "realPoints": 23,
+   "realPoints": 24,
    "history": [
     {
      "t": 1789765200000,
@@ -296321,9 +296341,9 @@
    "currentPrice": 2314.95,
    "prevPrice": 4072.9,
    "firstSeenAt": 1797498340521,
-   "lastSeenAt": 1797521138477,
+   "lastSeenAt": 1797522055293,
    "priceUpdatedAt": 1797513126633,
-   "realPoints": 21,
+   "realPoints": 22,
    "history": [
     {
      "t": 1789765200000,
@@ -296714,9 +296734,9 @@
    "currentPrice": 1430.74,
    "prevPrice": 0,
    "firstSeenAt": 1797498340521,
-   "lastSeenAt": 1797521138477,
+   "lastSeenAt": 1797522055293,
    "priceUpdatedAt": 1797498340521,
-   "realPoints": 21,
+   "realPoints": 22,
    "history": [
     {
      "t": 1789765200000,
@@ -315607,9 +315627,9 @@
    "currentPrice": 25999,
    "prevPrice": 0,
    "firstSeenAt": 1797501353664,
-   "lastSeenAt": 1797521134934,
+   "lastSeenAt": 1797522053071,
    "priceUpdatedAt": 1797501353664,
-   "realPoints": 23,
+   "realPoints": 24,
    "history": [
     {
      "t": 1789765200000,
@@ -315992,9 +316012,9 @@
    "currentPrice": 1924.9,
    "prevPrice": 2314.95,
    "firstSeenAt": 1797501355785,
-   "lastSeenAt": 1797521138477,
+   "lastSeenAt": 1797522055293,
    "priceUpdatedAt": 1797518707069,
-   "realPoints": 20,
+   "realPoints": 21,
    "history": [
     {
      "t": 1789765200000,
@@ -316381,9 +316401,9 @@
    "currentPrice": 1199,
    "prevPrice": 0,
    "firstSeenAt": 1797501356929,
-   "lastSeenAt": 1797521139250,
+   "lastSeenAt": 1797522057014,
    "priceUpdatedAt": 1797501356929,
-   "realPoints": 23,
+   "realPoints": 24,
    "history": [
     {
      "t": 1789765200000,
@@ -316766,9 +316786,9 @@
    "currentPrice": 959,
    "prevPrice": 0,
    "firstSeenAt": 1797501356929,
-   "lastSeenAt": 1797521139250,
+   "lastSeenAt": 1797522057014,
    "priceUpdatedAt": 1797501356929,
-   "realPoints": 23,
+   "realPoints": 24,
    "history": [
     {
      "t": 1789765200000,
@@ -317151,9 +317171,9 @@
    "currentPrice": 8599,
    "prevPrice": 0,
    "firstSeenAt": 1797501356929,
-   "lastSeenAt": 1797521139250,
+   "lastSeenAt": 1797522057014,
    "priceUpdatedAt": 1797501356929,
-   "realPoints": 23,
+   "realPoints": 24,
    "history": [
     {
      "t": 1789765200000,
@@ -328701,9 +328721,9 @@
    "currentPrice": 799.99,
    "prevPrice": 0,
    "firstSeenAt": 1797503118485,
-   "lastSeenAt": 1797521137513,
+   "lastSeenAt": 1797522055096,
    "priceUpdatedAt": 1797503118485,
-   "realPoints": 21,
+   "realPoints": 22,
    "history": [
     {
      "t": 1789765200000,
@@ -330626,9 +330646,9 @@
    "currentPrice": 1189.15,
    "prevPrice": 0,
    "firstSeenAt": 1797503121234,
-   "lastSeenAt": 1797521143280,
+   "lastSeenAt": 1797522055879,
    "priceUpdatedAt": 1797503121234,
-   "realPoints": 12,
+   "realPoints": 13,
    "history": [
     {
      "t": 1789765200000,
@@ -336016,9 +336036,9 @@
    "currentPrice": 1937.89,
    "prevPrice": 0,
    "firstSeenAt": 1797504035620,
-   "lastSeenAt": 1797521140336,
+   "lastSeenAt": 1797522056683,
    "priceUpdatedAt": 1797504035620,
-   "realPoints": 19,
+   "realPoints": 20,
    "history": [
     {
      "t": 1789765200000,
@@ -354508,9 +354528,9 @@
    "currentPrice": 477.68,
    "prevPrice": 0,
    "firstSeenAt": 1797507565807,
-   "lastSeenAt": 1797521138202,
+   "lastSeenAt": 1797522055103,
    "priceUpdatedAt": 1797507565807,
-   "realPoints": 16,
+   "realPoints": 17,
    "history": [
     {
      "t": 1789765200000,
@@ -356048,9 +356068,9 @@
    "currentPrice": 589,
    "prevPrice": 607.25,
    "firstSeenAt": 1797508476674,
-   "lastSeenAt": 1797521138266,
+   "lastSeenAt": 1797522053152,
    "priceUpdatedAt": 1797515023202,
-   "realPoints": 17,
+   "realPoints": 18,
    "history": [
     {
      "t": 1789765200000,
@@ -359231,9 +359251,9 @@
    "currentPrice": 6799,
    "prevPrice": 0,
    "firstSeenAt": 1797509396416,
-   "lastSeenAt": 1797521140772,
+   "lastSeenAt": 1797522056583,
    "priceUpdatedAt": 1797509396416,
-   "realPoints": 15,
+   "realPoints": 16,
    "history": [
     {
      "t": 1789765200000,
@@ -359616,9 +359636,9 @@
    "currentPrice": 6799,
    "prevPrice": 0,
    "firstSeenAt": 1797509396416,
-   "lastSeenAt": 1797521140772,
+   "lastSeenAt": 1797522056583,
    "priceUpdatedAt": 1797509396416,
-   "realPoints": 15,
+   "realPoints": 16,
    "history": [
     {
      "t": 1789765200000,
@@ -360001,9 +360021,9 @@
    "currentPrice": 5399,
    "prevPrice": 0,
    "firstSeenAt": 1797509396416,
-   "lastSeenAt": 1797521140772,
+   "lastSeenAt": 1797522056583,
    "priceUpdatedAt": 1797509396416,
-   "realPoints": 15,
+   "realPoints": 16,
    "history": [
     {
      "t": 1789765200000,
@@ -371170,9 +371190,9 @@
    "currentPrice": 6524.1,
    "prevPrice": 0,
    "firstSeenAt": 1797511289787,
-   "lastSeenAt": 1797521138780,
+   "lastSeenAt": 1797522056564,
    "priceUpdatedAt": 1797511289787,
-   "realPoints": 11,
+   "realPoints": 12,
    "history": [
     {
      "t": 1789765200000,
@@ -371555,9 +371575,9 @@
    "currentPrice": 6399,
    "prevPrice": 0,
    "firstSeenAt": 1797511289787,
-   "lastSeenAt": 1797521138780,
+   "lastSeenAt": 1797522056564,
    "priceUpdatedAt": 1797511289787,
-   "realPoints": 11,
+   "realPoints": 12,
    "history": [
     {
      "t": 1789765200000,
@@ -371940,9 +371960,9 @@
    "currentPrice": 5200,
    "prevPrice": 0,
    "firstSeenAt": 1797511289787,
-   "lastSeenAt": 1797515714289,
+   "lastSeenAt": 1797522056564,
    "priceUpdatedAt": 1797511289787,
-   "realPoints": 5,
+   "realPoints": 6,
    "history": [
     {
      "t": 1789765200000,
@@ -373480,9 +373500,9 @@
    "currentPrice": 2199,
    "prevPrice": 0,
    "firstSeenAt": 1797512210139,
-   "lastSeenAt": 1797521131997,
+   "lastSeenAt": 1797522053144,
    "priceUpdatedAt": 1797512210139,
-   "realPoints": 11,
+   "realPoints": 12,
    "history": [
     {
      "t": 1789765200000,
@@ -377715,9 +377735,9 @@
    "currentPrice": 2297.69,
    "prevPrice": 0,
    "firstSeenAt": 1797513128934,
-   "lastSeenAt": 1797521141502,
+   "lastSeenAt": 1797522058455,
    "priceUpdatedAt": 1797513128934,
-   "realPoints": 8,
+   "realPoints": 9,
    "history": [
     {
      "t": 1789765200000,
@@ -378100,9 +378120,9 @@
    "currentPrice": 1650,
    "prevPrice": 0,
    "firstSeenAt": 1797513128934,
-   "lastSeenAt": 1797521141502,
+   "lastSeenAt": 1797522058455,
    "priceUpdatedAt": 1797513128934,
-   "realPoints": 8,
+   "realPoints": 9,
    "history": [
     {
      "t": 1789765200000,
@@ -378485,9 +378505,9 @@
    "currentPrice": 2850,
    "prevPrice": 0,
    "firstSeenAt": 1797513128934,
-   "lastSeenAt": 1797521141502,
+   "lastSeenAt": 1797522058455,
    "priceUpdatedAt": 1797513128934,
-   "realPoints": 8,
+   "realPoints": 9,
    "history": [
     {
      "t": 1789765200000,
@@ -381180,9 +381200,9 @@
    "currentPrice": 639,
    "prevPrice": 0,
    "firstSeenAt": 1797515029088,
-   "lastSeenAt": 1797521141198,
+   "lastSeenAt": 1797522058453,
    "priceUpdatedAt": 1797515029088,
-   "realPoints": 7,
+   "realPoints": 8,
    "history": [
     {
      "t": 1789765200000,
@@ -383490,9 +383510,9 @@
    "currentPrice": 1599.99,
    "prevPrice": 0,
    "firstSeenAt": 1797516628079,
-   "lastSeenAt": 1797521137956,
+   "lastSeenAt": 1797522055150,
    "priceUpdatedAt": 1797516628079,
-   "realPoints": 6,
+   "realPoints": 7,
    "history": [
     {
      "t": 1789765200000,
@@ -383875,9 +383895,9 @@
    "currentPrice": 539.1,
    "prevPrice": 0,
    "firstSeenAt": 1797516628138,
-   "lastSeenAt": 1797521138436,
+   "lastSeenAt": 1797522055148,
    "priceUpdatedAt": 1797516628138,
-   "realPoints": 4,
+   "realPoints": 5,
    "history": [
     {
      "t": 1789765200000,
@@ -404449,9 +404469,9 @@
    "currentPrice": 173.33,
    "prevPrice": 0,
    "firstSeenAt": 1797518727046,
-   "lastSeenAt": 1797521142647,
+   "lastSeenAt": 1797522058848,
    "priceUpdatedAt": 1797518727046,
-   "realPoints": 3,
+   "realPoints": 4,
    "history": [
     {
      "t": 1789765200000,
@@ -406759,9 +406779,9 @@
    "currentPrice": 1115.91,
    "prevPrice": 0,
    "firstSeenAt": 1797519304775,
-   "lastSeenAt": 1797521138198,
+   "lastSeenAt": 1797522055275,
    "priceUpdatedAt": 1797519304775,
-   "realPoints": 3,
+   "realPoints": 4,
    "history": [
     {
      "t": 1789765200000,
@@ -407144,9 +407164,9 @@
    "currentPrice": 1891.89,
    "prevPrice": 0,
    "firstSeenAt": 1797519304775,
-   "lastSeenAt": 1797521138198,
+   "lastSeenAt": 1797522055275,
    "priceUpdatedAt": 1797519304775,
-   "realPoints": 3,
+   "realPoints": 4,
    "history": [
     {
      "t": 1789765200000,
@@ -407529,9 +407549,9 @@
    "currentPrice": 1125.96,
    "prevPrice": 0,
    "firstSeenAt": 1797519304775,
-   "lastSeenAt": 1797521138198,
+   "lastSeenAt": 1797522055275,
    "priceUpdatedAt": 1797519304775,
-   "realPoints": 3,
+   "realPoints": 4,
    "history": [
     {
      "t": 1789765200000,
@@ -413304,9 +413324,9 @@
    "currentPrice": 681.81,
    "prevPrice": 0,
    "firstSeenAt": 1797520219830,
-   "lastSeenAt": 1797521138436,
+   "lastSeenAt": 1797522055148,
    "priceUpdatedAt": 1797520219830,
-   "realPoints": 2,
+   "realPoints": 3,
    "history": [
     {
      "t": 1789765200000,
@@ -413689,9 +413709,9 @@
    "currentPrice": 3719,
    "prevPrice": 0,
    "firstSeenAt": 1797520223316,
-   "lastSeenAt": 1797521142647,
+   "lastSeenAt": 1797522058848,
    "priceUpdatedAt": 1797520223316,
-   "realPoints": 2,
+   "realPoints": 3,
    "history": [
     {
      "t": 1789765200000,
@@ -419079,9 +419099,9 @@
    "currentPrice": 1979,
    "prevPrice": 0,
    "firstSeenAt": 1797521141257,
-   "lastSeenAt": 1797521141257,
+   "lastSeenAt": 1797522056827,
    "priceUpdatedAt": 1797521141257,
-   "realPoints": 1,
+   "realPoints": 2,
    "history": [
     {
      "t": 1789765200000,
@@ -419464,9 +419484,9 @@
    "currentPrice": 7249,
    "prevPrice": 0,
    "firstSeenAt": 1797521141257,
-   "lastSeenAt": 1797521141257,
+   "lastSeenAt": 1797522056827,
    "priceUpdatedAt": 1797521141257,
-   "realPoints": 1,
+   "realPoints": 2,
    "history": [
     {
      "t": 1789765200000,
@@ -422525,9 +422545,788 @@
     }
    ],
    "priceCompare": null
+  },
+  "trendyol:1138513328": {
+   "id": "trendyol:1138513328",
+   "name": "Uzun Kollu Kuşaklı Şifon Uzun Boy Kadın Abiye Elbise 6030",
+   "brand": "Uzun",
+   "category": "Moda",
+   "marketplace": "trendyol",
+   "icon": "shirt",
+   "tone": [
+    "#2a1826",
+    "#63355a"
+   ],
+   "query": "kadın elbise",
+   "image": "https://cdn.dsmcdn.com/mnresize/400/-/ty1861/prod/QC_PREP/20260426/03/77773e10-aecb-3523-b865-f5c183bf2d05/1_org_zoom.jpg",
+   "url": "https://www.trendyol.com/klex/uzun-kollu-kusakli-sifon-uzun-boy-kadin-abiye-elbise-6030-p-1138513328?boutiqueId=61&merchantId=1135142",
+   "claimedOldPrice": 0,
+   "currentPrice": 2603.07,
+   "prevPrice": 0,
+   "firstSeenAt": 1797522055148,
+   "lastSeenAt": 1797522055148,
+   "priceUpdatedAt": 1797522055148,
+   "realPoints": 1,
+   "history": [
+    {
+     "t": 1789765200000,
+     "price": 3046.86
+    },
+    {
+     "t": 1789851600000,
+     "price": 3054.94
+    },
+    {
+     "t": 1789938000000,
+     "price": 3047.21
+    },
+    {
+     "t": 1790024400000,
+     "price": 3070.03
+    },
+    {
+     "t": 1790110800000,
+     "price": 3035.19
+    },
+    {
+     "t": 1790197200000,
+     "price": 3057.85
+    },
+    {
+     "t": 1790283600000,
+     "price": 3053.69
+    },
+    {
+     "t": 1790370000000,
+     "price": 3034.92
+    },
+    {
+     "t": 1790456400000,
+     "price": 3018.09
+    },
+    {
+     "t": 1790542800000,
+     "price": 3013.6
+    },
+    {
+     "t": 1790629200000,
+     "price": 3021.59
+    },
+    {
+     "t": 1790715600000,
+     "price": 2994.67
+    },
+    {
+     "t": 1790802000000,
+     "price": 3002.72
+    },
+    {
+     "t": 1790888400000,
+     "price": 2995.86
+    },
+    {
+     "t": 1790974800000,
+     "price": 2967.76
+    },
+    {
+     "t": 1791061200000,
+     "price": 2962.24
+    },
+    {
+     "t": 1791147600000,
+     "price": 2957.09
+    },
+    {
+     "t": 1791234000000,
+     "price": 2950.53
+    },
+    {
+     "t": 1791320400000,
+     "price": 2971.93
+    },
+    {
+     "t": 1791406800000,
+     "price": 2940.73
+    },
+    {
+     "t": 1791493200000,
+     "price": 2937.94
+    },
+    {
+     "t": 1791579600000,
+     "price": 2962.6
+    },
+    {
+     "t": 1791666000000,
+     "price": 2930.59
+    },
+    {
+     "t": 1791752400000,
+     "price": 2939.14
+    },
+    {
+     "t": 1791838800000,
+     "price": 2927.27
+    },
+    {
+     "t": 1791925200000,
+     "price": 2933.67
+    },
+    {
+     "t": 1792011600000,
+     "price": 2924.36
+    },
+    {
+     "t": 1792098000000,
+     "price": 2924.07
+    },
+    {
+     "t": 1792184400000,
+     "price": 2936.08
+    },
+    {
+     "t": 1792270800000,
+     "price": 2925.24
+    },
+    {
+     "t": 1792357200000,
+     "price": 2933.19
+    },
+    {
+     "t": 1792443600000,
+     "price": 2950.59
+    },
+    {
+     "t": 1792530000000,
+     "price": 2961.53
+    },
+    {
+     "t": 1792616400000,
+     "price": 2942.85
+    },
+    {
+     "t": 1792702800000,
+     "price": 2956.03
+    },
+    {
+     "t": 1792789200000,
+     "price": 2972.59
+    },
+    {
+     "t": 1792875600000,
+     "price": 2962.92
+    },
+    {
+     "t": 1792962000000,
+     "price": 2954.73
+    },
+    {
+     "t": 1793048400000,
+     "price": 2971.68
+    },
+    {
+     "t": 1793134800000,
+     "price": 2961.54
+    },
+    {
+     "t": 1793221200000,
+     "price": 2982.76
+    },
+    {
+     "t": 1793307600000,
+     "price": 2989.01
+    },
+    {
+     "t": 1793394000000,
+     "price": 2970.38
+    },
+    {
+     "t": 1793480400000,
+     "price": 2994.08
+    },
+    {
+     "t": 1793566800000,
+     "price": 2990.66
+    },
+    {
+     "t": 1793653200000,
+     "price": 2985.04
+    },
+    {
+     "t": 1793739600000,
+     "price": 2998.78
+    },
+    {
+     "t": 1793826000000,
+     "price": 3006.52
+    },
+    {
+     "t": 1793912400000,
+     "price": 2986.61
+    },
+    {
+     "t": 1793998800000,
+     "price": 2984.13
+    },
+    {
+     "t": 1794085200000,
+     "price": 2979.02
+    },
+    {
+     "t": 1794171600000,
+     "price": 2998.76
+    },
+    {
+     "t": 1794258000000,
+     "price": 2970.58
+    },
+    {
+     "t": 1794344400000,
+     "price": 2970.67
+    },
+    {
+     "t": 1794430800000,
+     "price": 2993.24
+    },
+    {
+     "t": 1794517200000,
+     "price": 2988.48
+    },
+    {
+     "t": 1794603600000,
+     "price": 2968.91
+    },
+    {
+     "t": 1794690000000,
+     "price": 2980.69
+    },
+    {
+     "t": 1794776400000,
+     "price": 2960.78
+    },
+    {
+     "t": 1794862800000,
+     "price": 2955.5
+    },
+    {
+     "t": 1794949200000,
+     "price": 2937.86
+    },
+    {
+     "t": 1795035600000,
+     "price": 2947.45
+    },
+    {
+     "t": 1795122000000,
+     "price": 2939.64
+    },
+    {
+     "t": 1795208400000,
+     "price": 2920.72
+    },
+    {
+     "t": 1795294800000,
+     "price": 2909.1
+    },
+    {
+     "t": 1795381200000,
+     "price": 2913.37
+    },
+    {
+     "t": 1795467600000,
+     "price": 2903.57
+    },
+    {
+     "t": 1795554000000,
+     "price": 2894.47
+    },
+    {
+     "t": 1795640400000,
+     "price": 2877.33
+    },
+    {
+     "t": 1795726800000,
+     "price": 2882.07
+    },
+    {
+     "t": 1795813200000,
+     "price": 2867.15
+    },
+    {
+     "t": 1795899600000,
+     "price": 2891.21
+    },
+    {
+     "t": 1795986000000,
+     "price": 2891.9
+    },
+    {
+     "t": 1796072400000,
+     "price": 2874.18
+    },
+    {
+     "t": 1796158800000,
+     "price": 2855.91
+    },
+    {
+     "t": 1796245200000,
+     "price": 2864.19
+    },
+    {
+     "t": 1796331600000,
+     "price": 2858.05
+    },
+    {
+     "t": 1796418000000,
+     "price": 2861.95
+    },
+    {
+     "t": 1796504400000,
+     "price": 2869.84
+    },
+    {
+     "t": 1796590800000,
+     "price": 2866.64
+    },
+    {
+     "t": 1796677200000,
+     "price": 2879.22
+    },
+    {
+     "t": 1796763600000,
+     "price": 2870.25
+    },
+    {
+     "t": 1796850000000,
+     "price": 2875.9
+    },
+    {
+     "t": 1796936400000,
+     "price": 2874.68
+    },
+    {
+     "t": 1797022800000,
+     "price": 2881.28
+    },
+    {
+     "t": 1797109200000,
+     "price": 2884.21
+    },
+    {
+     "t": 1797195600000,
+     "price": 2651.88
+    },
+    {
+     "t": 1797282000000,
+     "price": 2635.61
+    },
+    {
+     "t": 1797368400000,
+     "price": 2619.34
+    },
+    {
+     "t": 1797522055148,
+     "price": 2603.07
+    }
+   ],
+   "priceCompare": null
+  },
+  "n11:119464473": {
+   "id": "n11:119464473",
+   "name": "Tudors Erkek Relax Fit Rahat Kesim Çift Cep Denim Siyah Kot Mont Gömlek-42021 Siyah",
+   "brand": "Tudors",
+   "category": "Moda",
+   "marketplace": "n11",
+   "icon": "shirt",
+   "tone": [
+    "#16202b",
+    "#2c4a66"
+   ],
+   "query": "erkek gömlek",
+   "image": "https://n11scdn.akamaized.net/a1/640/10/65/08/72/IMG-3065159066226596149.jpg",
+   "url": "https://www.n11.com/urun/tudors-erkek-relax-fit-rahat-kesim-cift-cep-denim-siyah-kot-mont-gomlek-42021-siyah-119464473",
+   "claimedOldPrice": 1974.97,
+   "currentPrice": 1046.73,
+   "prevPrice": 0,
+   "firstSeenAt": 1797522055712,
+   "lastSeenAt": 1797522055712,
+   "priceUpdatedAt": 1797522055712,
+   "realPoints": 1,
+   "history": [
+    {
+     "t": 1789765200000,
+     "price": 948.3
+    },
+    {
+     "t": 1789851600000,
+     "price": 945.51
+    },
+    {
+     "t": 1789938000000,
+     "price": 949.65
+    },
+    {
+     "t": 1790024400000,
+     "price": 950.03
+    },
+    {
+     "t": 1790110800000,
+     "price": 951.94
+    },
+    {
+     "t": 1790197200000,
+     "price": 952.83
+    },
+    {
+     "t": 1790283600000,
+     "price": 953.52
+    },
+    {
+     "t": 1790370000000,
+     "price": 950.27
+    },
+    {
+     "t": 1790456400000,
+     "price": 951.94
+    },
+    {
+     "t": 1790542800000,
+     "price": 953.84
+    },
+    {
+     "t": 1790629200000,
+     "price": 953.74
+    },
+    {
+     "t": 1790715600000,
+     "price": 948.67
+    },
+    {
+     "t": 1790802000000,
+     "price": 955.9
+    },
+    {
+     "t": 1790888400000,
+     "price": 947.65
+    },
+    {
+     "t": 1790974800000,
+     "price": 955.22
+    },
+    {
+     "t": 1791061200000,
+     "price": 950.65
+    },
+    {
+     "t": 1791147600000,
+     "price": 945.82
+    },
+    {
+     "t": 1791234000000,
+     "price": 950.45
+    },
+    {
+     "t": 1791320400000,
+     "price": 951.04
+    },
+    {
+     "t": 1791406800000,
+     "price": 947.55
+    },
+    {
+     "t": 1791493200000,
+     "price": 945.25
+    },
+    {
+     "t": 1791579600000,
+     "price": 945.57
+    },
+    {
+     "t": 1791666000000,
+     "price": 939.34
+    },
+    {
+     "t": 1791752400000,
+     "price": 943.98
+    },
+    {
+     "t": 1791838800000,
+     "price": 942.63
+    },
+    {
+     "t": 1791925200000,
+     "price": 940.64
+    },
+    {
+     "t": 1792011600000,
+     "price": 934.97
+    },
+    {
+     "t": 1792098000000,
+     "price": 934.19
+    },
+    {
+     "t": 1792184400000,
+     "price": 940.61
+    },
+    {
+     "t": 1792270800000,
+     "price": 930.83
+    },
+    {
+     "t": 1792357200000,
+     "price": 932.75
+    },
+    {
+     "t": 1792443600000,
+     "price": 929.41
+    },
+    {
+     "t": 1792530000000,
+     "price": 928.5
+    },
+    {
+     "t": 1792616400000,
+     "price": 934.91
+    },
+    {
+     "t": 1792702800000,
+     "price": 928.56
+    },
+    {
+     "t": 1792789200000,
+     "price": 926.03
+    },
+    {
+     "t": 1792875600000,
+     "price": 934.08
+    },
+    {
+     "t": 1792962000000,
+     "price": 932.28
+    },
+    {
+     "t": 1793048400000,
+     "price": 933.51
+    },
+    {
+     "t": 1793134800000,
+     "price": 931.37
+    },
+    {
+     "t": 1793221200000,
+     "price": 929.41
+    },
+    {
+     "t": 1793307600000,
+     "price": 928.89
+    },
+    {
+     "t": 1793394000000,
+     "price": 927.34
+    },
+    {
+     "t": 1793480400000,
+     "price": 932.36
+    },
+    {
+     "t": 1793566800000,
+     "price": 932.71
+    },
+    {
+     "t": 1793653200000,
+     "price": 933.06
+    },
+    {
+     "t": 1793739600000,
+     "price": 935.35
+    },
+    {
+     "t": 1793826000000,
+     "price": 929.39
+    },
+    {
+     "t": 1793912400000,
+     "price": 929.79
+    },
+    {
+     "t": 1793998800000,
+     "price": 935.69
+    },
+    {
+     "t": 1794085200000,
+     "price": 935.75
+    },
+    {
+     "t": 1794171600000,
+     "price": 939.39
+    },
+    {
+     "t": 1794258000000,
+     "price": 941.46
+    },
+    {
+     "t": 1794344400000,
+     "price": 941.37
+    },
+    {
+     "t": 1794430800000,
+     "price": 937.92
+    },
+    {
+     "t": 1794517200000,
+     "price": 941.98
+    },
+    {
+     "t": 1794603600000,
+     "price": 941.73
+    },
+    {
+     "t": 1794690000000,
+     "price": 940.78
+    },
+    {
+     "t": 1794776400000,
+     "price": 947.94
+    },
+    {
+     "t": 1794862800000,
+     "price": 948.48
+    },
+    {
+     "t": 1794949200000,
+     "price": 952.66
+    },
+    {
+     "t": 1795035600000,
+     "price": 946.09
+    },
+    {
+     "t": 1795122000000,
+     "price": 948.77
+    },
+    {
+     "t": 1795208400000,
+     "price": 952.54
+    },
+    {
+     "t": 1795294800000,
+     "price": 946.71
+    },
+    {
+     "t": 1795381200000,
+     "price": 955.94
+    },
+    {
+     "t": 1795467600000,
+     "price": 947.27
+    },
+    {
+     "t": 1795554000000,
+     "price": 948.65
+    },
+    {
+     "t": 1795640400000,
+     "price": 952.59
+    },
+    {
+     "t": 1795726800000,
+     "price": 947.63
+    },
+    {
+     "t": 1795813200000,
+     "price": 950.95
+    },
+    {
+     "t": 1795899600000,
+     "price": 946.97
+    },
+    {
+     "t": 1795986000000,
+     "price": 953.78
+    },
+    {
+     "t": 1796072400000,
+     "price": 953.66
+    },
+    {
+     "t": 1796158800000,
+     "price": 949.02
+    },
+    {
+     "t": 1796245200000,
+     "price": 944.18
+    },
+    {
+     "t": 1796331600000,
+     "price": 950.62
+    },
+    {
+     "t": 1796418000000,
+     "price": 1519.5
+    },
+    {
+     "t": 1796504400000,
+     "price": 1554.61
+    },
+    {
+     "t": 1796590800000,
+     "price": 1540.58
+    },
+    {
+     "t": 1796677200000,
+     "price": 1643.34
+    },
+    {
+     "t": 1796763600000,
+     "price": 1532.29
+    },
+    {
+     "t": 1796850000000,
+     "price": 1607.12
+    },
+    {
+     "t": 1796936400000,
+     "price": 1553.82
+    },
+    {
+     "t": 1797022800000,
+     "price": 1587.99
+    },
+    {
+     "t": 1797109200000,
+     "price": 1646.61
+    },
+    {
+     "t": 1797195600000,
+     "price": 1046.8
+    },
+    {
+     "t": 1797282000000,
+     "price": 1045.23
+    },
+    {
+     "t": 1797368400000,
+     "price": 1050.35
+    },
+    {
+     "t": 1797522055712,
+     "price": 1046.73
+    }
+   ],
+   "priceCompare": null
   }
  },
  "events": [
+  {
+   "id": "drop-hepsiburada:HBCV0000AQID07-1797522051235",
+   "type": "drop",
+   "productId": "hepsiburada:HBCV0000AQID07",
+   "price": 27695,
+   "oldPrice": 27999,
+   "discountPct": 1,
+   "at": 1797522051235
+  },
   {
    "id": "drop-amazon:B0GR67J3CH-1797521143142",
    "type": "drop",

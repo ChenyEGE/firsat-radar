@@ -691,6 +691,7 @@ export async function updatePriceComparisons(maxProducts = 30) {
 
   let updated = 0
   let checked = 0
+  let nulls = 0
   const CONC = Number(process.env.COMPARE_CONCURRENCY || 4)
   let cursor = 0
   const worker = async () => {
@@ -702,14 +703,17 @@ export async function updatePriceComparisons(maxProducts = 30) {
         if (result) {
           p.priceCompare = result
           updated++
+        } else {
+          nulls++
         }
       } catch {
-        /* ürün bazlı hata yoksay */
+        nulls++
       }
     }
   }
   await Promise.all(Array.from({ length: Math.min(CONC, products.length) }, () => worker()))
   if (updated) saveState(state)
+  if (nulls > 0) console.log(`[compares] ${nulls} ürün için eşleşme bulunamadı`)
   return { checked, updated }
 }
 

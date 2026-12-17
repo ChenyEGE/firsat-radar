@@ -239,6 +239,7 @@ export async function fetchAkakce(query) {
     })
     if (searchRes.status() !== 200) {
       const val = { error: `arama HTTP ${searchRes.status()}` }
+      console.log('[akakce]', val.error, query.slice(0, 40))
       cache.set(key, { ts: Date.now(), val })
       return val
     }
@@ -374,6 +375,7 @@ export async function fetchAkakce(query) {
     cache.set(key, { ts: Date.now(), val: result })
     return result
   } catch (err) {
+    console.log('[akakce] hata:', String(err?.message || err).slice(0, 80))
     return { error: String(err?.message || err).slice(0, 120) }
   } finally {
     void t0
