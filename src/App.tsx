@@ -69,7 +69,6 @@ import { useDayTheme } from '@/hooks/useDayTheme'
 import { useDealRadar } from '@/hooks/useDealRadar'
 import { FlashDeal } from '@/components/FlashDeal'
 import { DealCard } from '@/components/DealCard'
-import { HeroDeal, MiniDeal } from '@/components/HeroDeal'
 import { ProductDetail } from '@/components/ProductDetail'
 import { cn } from '@/lib/utils'
 
@@ -111,10 +110,6 @@ const TABS: { key: Tab; label: string; short: string; icon: LucideIcon }[] = [
   { key: 'alerts', label: 'Bildirimler', short: 'Bildirim', icon: Bell },
   { key: 'settings', label: 'Ayarlar', short: 'Ayarlar', icon: Settings },
 ]
-
-function isPromo(name: string) {
-  return /reklam|sponsorlu/i.test(name)
-}
 
 export default function App() {
   const {
@@ -250,43 +245,6 @@ export default function App() {
     return out
   }, [feed, productMap])
 
-  // Hero ve "senin için" şeridi kategori/pazar/karar filtresine uyar, aramadan etkilenmez
-  const highlights = useMemo(() => {
-    const base = allDeals.filter(({ deal, product }) => {
-      if (verdictFilter !== 'all' && deal.verdict !== verdictFilter) return false
-      if (marketFilter !== 'all' && product.marketplace !== marketFilter) return false
-      if (categoryFilter !== 'all' && categoryLabel(product.category) !== categoryFilter) return false
-      return true
-    })
-    const pickable = base.filter(
-      ({ deal, product }) =>
-        product.image &&
-        product.name.length > 16 &&
-        product.name.length < 64 &&
-        !isPromo(product.name) &&
-        product.oldPrice > product.currentPrice * 1.15 &&
-        product.currentPrice >= 150 &&
-        deal.discountPct >= 15,
-    )
-    const ranked = pickable
-      .map((x) => ({
-        x,
-        score:
-          (x.deal.verdict === 'real' ? 120 : x.deal.verdict === 'unverified' ? 30 : -40) +
-          Math.min(x.deal.discountPct, 70) +
-          (x.product.currentPrice >= 400 ? 18 : 0) +
-          (x.product.category === 'Moda' || x.product.category === 'Kozmetik' ? -14 : 0),
-      }))
-      .sort((a, b) => b.score - a.score)
-      .map((v) => v.x)
-    const hero = ranked[0] ?? null
-    const featured = ranked
-      .slice(1)
-      .filter((x) => hero && x.product.name !== hero.product.name && x.product.category !== hero.product.category)
-      .slice(0, 10)
-    return { hero, featured }
-  }, [allDeals, verdictFilter, marketFilter, categoryFilter])
-
   const filtered = useMemo(() => {
     const q = query.trim().toLocaleLowerCase('tr-TR')
     const list = feed.filter((deal) => {
@@ -309,15 +267,7 @@ export default function App() {
     })
   }, [feed, productMap, verdictFilter, marketFilter, categoryFilter, query, sort])
 
-  const defaultView = !query.trim() && verdictFilter === 'all' && marketFilter === 'all' && categoryFilter === 'all' && sort === 'new'
-  const gridDeals = useMemo(() => {
-    if (!defaultView) return filtered
-    const skip = new Set<string>()
-    if (highlights.hero) skip.add(highlights.hero.deal.id)
-    for (const f of highlights.featured) skip.add(f.deal.id)
-    return filtered.filter((d) => !skip.has(d.id))
-  }, [filtered, defaultView, highlights])
-
+  const gridDeals = filtered
   const visibleDeals = useMemo(() => gridDeals.slice(0, visibleCount), [gridDeals, visibleCount])
 
   const savedDeals = useMemo(() => {
@@ -353,6 +303,27 @@ export default function App() {
     window.scrollTo({ top: 0 })
   }
 
+  // Donanım/yazılım geri tuşu: detay → ana sayfa, sekme → Fırsatlar, ana sayfada → çıkış onayı
+  useEffect(() => {
+    const w = window as unknown as { firsatHandleBack?: () => string }
+    w.firsatHandleBack = () => {
+      if (selectedId) {
+        setSelectedId(null)
+        window.scrollTo({ top: 0 })
+        return 'handled'
+      }
+      if (tab !== 'radar') {
+        setTab('radar')
+        window.scrollTo({ top: 0 })
+        return 'handled'
+      }
+      return 'exit'
+    }
+    return () => {
+      delete w.firsatHandleBack
+    }
+  }, [selectedId, tab])
+
   const scanSec =
     status.lastScanDurationMs > 0
       ? (status.lastScanDurationMs / 1000).toLocaleString('tr-TR', { maximumFractionDigits: 1 })
@@ -379,15 +350,15 @@ export default function App() {
   )
 
   const brand = (
-    <button type="button" onClick={() => changeTab('radar')} className="press inline-flex items-center gap-2" aria-label="Fırsat Radarı ana sayfa">
-      <span className="flex size-9 items-center justify-center rounded-[13px] bg-coral text-coral-foreground shadow-[0_8px_18px_-8px_color-mix(in_srgb,var(--coral)_85%,transparent)]">
-        <Radar className="size-5" strokeWidth={2.3} />
+    <button type="button" onClick={() => changeTab('radar')} className="press inline-flex items-center gap-1.5" aria-label="Fırsat Radarı ana sayfa">
+      <span className="flex size-8 items-center justify-center rounded-[11px] bg-coral text-coral-foreground shadow-[0_6px_14px_-6px_color-mix(in_srgb,var(--coral)_85%,transparent)]">
+        <Radar className="size-[18px]" strokeWidth={2.3} />
       </span>
-      <span className="text-[20px] font-bold leading-none tracking-[-0.045em] text-coral md:text-[22px]">fırsat radarı</span>
+      <span className="text-[17px] font-bold leading-none tracking-[-0.045em] text-coral md:text-[19px]">fırsat radarı</span>
     </button>
   )
 
-  const skyHeight = tab === 'radar' ? 'h-[410px] md:h-[560px]' : 'h-[190px] md:h-[210px]'
+  const skyHeight = tab === 'radar' ? 'h-[330px] md:h-[450px]' : 'h-[150px] md:h-[170px]'
 
   return (
     <div className="relative min-h-svh">
@@ -418,9 +389,9 @@ export default function App() {
 
           <div className="relative z-10">
             {/* Üst gezinme */}
-            <div className="mx-auto flex w-full max-w-6xl items-center justify-between gap-3 px-5 pt-5 md:px-6 md:pt-6">
+            <div className="mx-auto flex w-full max-w-6xl items-center justify-between gap-3 px-4 pt-4 md:px-6 md:pt-5">
               {brand}
-              <nav className="sky-glass hidden items-center gap-1 rounded-full p-1 md:flex" aria-label="Ana gezinme">
+              <nav className="sky-glass hidden items-center gap-0.5 rounded-full p-1 md:flex" aria-label="Ana gezinme">
                 {TABS.map((t) => (
                   <button
                     key={t.key}
@@ -428,7 +399,7 @@ export default function App() {
                     onClick={() => changeTab(t.key)}
                     aria-current={tab === t.key ? 'page' : undefined}
                     className={cn(
-                      'press rounded-full px-4 py-2 text-[13px] font-semibold leading-none transition-colors',
+                      'press rounded-full px-3.5 py-1.5 text-[12.5px] font-semibold leading-none transition-colors',
                       tab === t.key ? 'bg-white text-[#1b1a24] shadow-[0_6px_16px_-8px_rgba(20,20,60,0.45)]' : 'hover:bg-white/25',
                     )}
                     style={tab === t.key ? undefined : { color: 'var(--on-sky)' }}
@@ -447,9 +418,9 @@ export default function App() {
                   onClick={() => void handleRefresh()}
                   disabled={refreshing}
                   aria-label="Yenile ve tara"
-                  className="press inline-flex h-10 items-center gap-2 rounded-full bg-coral pl-4 pr-3 text-[13px] font-bold text-coral-foreground shadow-[0_10px_22px_-10px_color-mix(in_srgb,var(--coral)_85%,transparent)] disabled:opacity-70 md:h-11 md:pl-5 md:pr-4"
+                  className="press inline-flex size-9 items-center justify-center gap-1.5 rounded-full bg-coral text-[12.5px] font-bold text-coral-foreground shadow-[0_8px_18px_-8px_color-mix(in_srgb,var(--coral)_85%,transparent)] disabled:opacity-70 md:h-9 md:w-auto md:pl-4 md:pr-3"
                 >
-                  <RefreshCw className={cn('size-4', refreshing && 'animate-spin')} strokeWidth={2.4} />
+                  <RefreshCw className={cn('size-[15px]', refreshing && 'animate-spin')} strokeWidth={2.4} />
                   <span className="hidden md:inline">{refreshing ? 'Taranıyor…' : 'Yenile'}</span>
                 </button>
               </div>
@@ -458,18 +429,16 @@ export default function App() {
             {tab === 'radar' && (
               <>
                 {/* Selamlama + arama + kategoriler */}
-                <header className="mx-auto w-full max-w-6xl px-5 pt-6 md:px-6 md:pt-10">
+                <header className="mx-auto w-full max-w-6xl px-4 pt-4 md:px-6 md:pt-7">
                   <div className="flex items-end justify-between gap-4">
                     <div className="min-w-0">
-                      <p className="text-[12.5px] font-semibold capitalize tracking-[-0.005em]" style={{ color: 'var(--on-sky-soft)' }}>
+                      <p className="text-[11px] font-semibold capitalize tracking-[-0.005em]" style={{ color: 'var(--on-sky-soft)' }}>
                         {dateLine} · {dayInfo.periodLabel}
                       </p>
-                      <h1 className="mt-1.5 text-[34px] font-bold leading-[0.98] tracking-[-0.045em] sm:text-[42px] md:text-[58px]" style={{ color: 'var(--on-sky)' }}>
-                        {dayInfo.greeting},
-                        <br />
-                        {userName}
+                      <h1 className="mt-1 text-[25px] font-bold leading-[1.02] tracking-[-0.045em] sm:text-[32px] md:text-[42px]" style={{ color: 'var(--on-sky)' }}>
+                        {dayInfo.greeting}, {userName}
                       </h1>
-                      <p className="mt-2.5 text-[12.5px] font-medium md:mt-3 md:text-[14px]" style={{ color: 'var(--on-sky-soft)' }}>
+                      <p className="mt-1.5 text-[11.5px] font-medium md:mt-2 md:text-[12.5px]" style={{ color: 'var(--on-sky-soft)' }}>
                         {refreshing && autoLive
                           ? 'Tarama başlatıldı, sonuçlar birazdan geliyor…'
                           : `${formatNumber(products.length)} ürün${scanInfo ? ` · ${scanInfo}` : ''}`}
@@ -479,7 +448,7 @@ export default function App() {
                       type="button"
                       onClick={() => changeTab('settings')}
                       aria-label="Profil ve ayarlar"
-                      className="press relative hidden size-12 shrink-0 items-center justify-center rounded-full bg-white/85 text-[17px] font-bold text-coral shadow-[0_10px_24px_-12px_rgba(20,20,60,0.55)] ring-2 ring-white/70 sm:flex md:size-14 md:text-[19px]"
+                      className="press relative hidden size-9 shrink-0 items-center justify-center rounded-full bg-white/85 text-[14px] font-bold text-coral shadow-[0_8px_18px_-10px_rgba(20,20,60,0.55)] ring-2 ring-white/70 sm:flex md:size-10 md:text-[15px]"
                     >
                       {initial}
                       <span className="absolute -right-0.5 -top-0.5 size-3.5 rounded-full border-2 border-white bg-coral" />
@@ -487,24 +456,24 @@ export default function App() {
                   </div>
 
                   {/* Arama hapı */}
-                  <div className="relative mt-5 max-w-[640px] md:mt-7">
-                    <div className="flex h-[58px] items-center gap-3 rounded-full bg-white/95 pl-4 pr-1.5 shadow-[0_22px_48px_-24px_rgba(20,20,60,0.6)] ring-1 ring-white/70 backdrop-blur-xl md:h-[66px] md:pl-5 md:pr-2">
-                      <Search className="size-[19px] shrink-0 text-[#1b1a24]" strokeWidth={2.2} />
+                  <div className="relative mt-3 max-w-[560px] md:mt-4">
+                    <div className="flex h-[46px] items-center gap-2.5 rounded-full bg-white/95 pl-3.5 pr-1 shadow-[0_16px_36px_-22px_rgba(20,20,60,0.55)] ring-1 ring-white/70 backdrop-blur-xl md:h-[50px] md:pl-4">
+                      <Search className="size-[16px] shrink-0 text-[#1b1a24]" strokeWidth={2.2} />
                       <input
                         value={query}
                         onChange={(e) => setQuery(e.target.value)}
                         placeholder="Ürün, marka ya da kategori ara"
                         aria-label="Fırsat ara"
-                        className="h-full w-full min-w-0 bg-transparent text-[15px] font-semibold text-[#1b1a24] outline-none placeholder:font-medium placeholder:text-[#8b8798] md:text-[16px]"
+                        className="h-full w-full min-w-0 bg-transparent text-[13px] font-semibold text-[#1b1a24] outline-none placeholder:font-medium placeholder:text-[#8b8798] md:text-[14px]"
                       />
                       {query && (
                         <button
                           type="button"
                           aria-label="Aramayı temizle"
                           onClick={() => setQuery('')}
-                          className="flex size-8 shrink-0 items-center justify-center rounded-full bg-[#f1eff4] text-[#1b1a24]"
+                          className="flex size-7 shrink-0 items-center justify-center rounded-full bg-[#f1eff4] text-[#1b1a24]"
                         >
-                          <X className="size-4" />
+                          <X className="size-3.5" />
                         </button>
                       )}
                       <button
@@ -514,15 +483,15 @@ export default function App() {
                           ;(document.activeElement as HTMLElement | null)?.blur()
                           document.getElementById('tum-firsatlar')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
                         }}
-                        className="press flex size-[46px] shrink-0 items-center justify-center rounded-full bg-coral text-coral-foreground shadow-[0_10px_22px_-8px_color-mix(in_srgb,var(--coral)_80%,transparent)] md:size-[52px]"
+                        className="press flex size-[38px] shrink-0 items-center justify-center rounded-full bg-coral text-coral-foreground shadow-[0_8px_16px_-6px_color-mix(in_srgb,var(--coral)_80%,transparent)] md:size-[42px]"
                       >
-                        <ArrowRight className="size-5" strokeWidth={2.5} />
+                        <ArrowRight className="size-[17px]" strokeWidth={2.5} />
                       </button>
                     </div>
                   </div>
 
                   {/* Kategori karoları */}
-                  <div className="no-scrollbar -mx-5 mt-5 flex gap-2.5 overflow-x-auto px-5 pb-1 md:mx-0 md:flex-wrap md:px-0">
+                  <div className="no-scrollbar -mx-4 mt-3.5 flex gap-2 overflow-x-auto px-4 pb-1 md:mx-0 md:flex-wrap md:px-0">
                     <CategoryTile icon={LayoutGrid} label="Tümü" active={categoryFilter === 'all'} onClick={() => setCategoryFilter('all')} />
                     {categories.map((cat) => {
                       const Icon = CATEGORY_ICONS[cat] ?? Sparkles
@@ -539,16 +508,16 @@ export default function App() {
                   </div>
                 </header>
 
-                <main className="mx-auto w-full max-w-6xl px-4 pb-32 pt-5 md:px-6 md:pb-16 md:pt-8">
+                <main className="mx-auto w-full max-w-6xl px-4 pb-28 pt-4 md:px-6 md:pb-16 md:pt-6">
                   {status.fallback && (
                     <div className="ios-card mb-4 flex items-center justify-between gap-3 rounded-[24px] border-warn/30 bg-warn/10 p-3.5">
                       <div>
                         <p className="text-[13px] font-semibold text-warn">
                           {mode === 'remote' ? 'İnternet yok — gömülü veri gösteriliyor' : 'Sunucuya ulaşılamıyor — gömülü veri'}
                         </p>
-                        <p className="mt-0.5 text-[11.5px] text-ink">Bağlantı gelince otomatik canlıya döner.</p>
+                        <p className="mt-0.5 text-[11px] text-ink">Bağlantı gelince otomatik canlıya döner.</p>
                       </div>
-                      <button type="button" onClick={() => void handleRefresh()} className="press rounded-full bg-coral px-4 py-2 text-[12px] font-bold text-coral-foreground">
+                      <button type="button" onClick={() => void handleRefresh()} className="press rounded-full bg-coral px-3.5 py-1.5 text-[11.5px] font-bold text-coral-foreground">
                         Dene
                       </button>
                     </div>
@@ -562,71 +531,22 @@ export default function App() {
                   )}
 
                   {!snapshot && !loadError && (
-                    <div className="space-y-5">
-                      <div className="ios-card h-[330px] animate-pulse rounded-[32px] md:h-[460px]" />
-                      <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
-                        {Array.from({ length: 4 }).map((_, i) => (
-                          <div key={i} className="ios-card h-[200px] animate-pulse rounded-[24px] md:h-[280px]" />
-                        ))}
-                      </div>
+                    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
+                      {Array.from({ length: 6 }).map((_, i) => (
+                        <div key={i} className="ios-card h-[230px] animate-pulse rounded-[22px] md:h-[280px]" />
+                      ))}
                     </div>
                   )}
 
                   {snapshot && (
                     <>
-                      {highlights.hero && (
-                        <section aria-label="Günün fırsatı">
-                          <HeroDeal
-                            deal={highlights.hero.deal}
-                            product={highlights.hero.product}
-                            now={now.getTime()}
-                            onOpen={openProduct}
-                            saved={savedMap.has(highlights.hero.product.id)}
-                            onToggleSave={toggleFav}
-                          />
-                        </section>
-                      )}
-
-                      {highlights.featured.length > 0 && (
-                        <section className="mt-7 md:mt-10" aria-label="Senin için seçilenler">
-                          <SectionHead
-                            title="Senin için seçilenler"
-                            hint="En yüksek indirimli gerçek fırsatlar"
-                            right={
-                              <button
-                                type="button"
-                                onClick={() => {
-                                  setSort('discount')
-                                  document.getElementById('tum-firsatlar')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
-                                }}
-                                className="press inline-flex items-center gap-1 rounded-full bg-card px-3.5 py-2 text-[12px] font-bold text-foreground shadow-[var(--shadow-card)] ring-1 ring-border"
-                              >
-                                Tümünü gör <ArrowRight className="size-3.5" strokeWidth={2.5} />
-                              </button>
-                            }
-                          />
-                          <div className="no-scrollbar -mx-4 mt-3.5 flex gap-3 overflow-x-auto px-4 pb-2 md:mx-0 md:grid md:grid-cols-5 md:gap-4 md:overflow-visible md:px-0 md:pb-0">
-                            {highlights.featured.map(({ deal, product }) => (
-                              <MiniDeal
-                                key={deal.id}
-                                deal={deal}
-                                product={product}
-                                onOpen={openProduct}
-                                saved={savedMap.has(product.id)}
-                                onToggleSave={toggleFav}
-                              />
-                            ))}
-                          </div>
-                        </section>
-                      )}
-
                       {/* Tüm fırsatlar */}
-                      <section id="tum-firsatlar" className="mt-8 scroll-mt-24 md:mt-12" aria-label="Tüm fırsatlar">
+                      <section id="tum-firsatlar" className="scroll-mt-20" aria-label="Tüm fırsatlar">
                         <SectionHead
                           title="Tüm fırsatlar"
                           hint={`${formatNumber(filtered.length)} fırsat · ${stats.real} gerçek · ${stats.suspicious} şüpheli`}
                           right={
-                            <div className="flex items-center gap-2">
+                            <div className="flex items-center gap-1.5">
                               <button
                                 type="button"
                                 onClick={() => {
@@ -636,19 +556,19 @@ export default function App() {
                                 }}
                                 aria-label="Görünümü değiştir (tek sıra / 2 sütun / 4 sütun)"
                                 title={gridCols === 1 ? 'Tek sıra' : gridCols === 2 ? '2 sütun' : '4 sütun'}
-                                className="press inline-flex h-10 items-center gap-1.5 rounded-full bg-card px-3.5 text-[12px] font-bold text-foreground shadow-[var(--shadow-card)] ring-1 ring-border"
+                                className="press inline-flex h-8 items-center gap-1 rounded-full bg-card px-2.5 text-[11px] font-bold text-foreground shadow-[var(--shadow-card)] ring-1 ring-border"
                               >
-                                {gridCols === 1 ? <LayoutGrid className="size-4" /> : gridCols === 2 ? <Columns2 className="size-4" /> : <Grid2x2 className="size-4" />}
+                                {gridCols === 1 ? <LayoutGrid className="size-3.5" /> : gridCols === 2 ? <Columns2 className="size-3.5" /> : <Grid2x2 className="size-3.5" />}
                                 <span>{gridCols === 1 ? '1 sıra' : gridCols === 2 ? '2 sütun' : '4 sütun'}</span>
                               </button>
                               <button
                                 type="button"
                                 onClick={() => setSort((s) => (s === 'new' ? 'discount' : s === 'discount' ? 'price' : 'new'))}
                                 aria-label="Sıralamayı değiştir"
-                                className="press hidden h-10 items-center gap-1.5 rounded-full bg-card px-3.5 text-[12px] font-bold text-foreground shadow-[var(--shadow-card)] ring-1 ring-border sm:inline-flex"
+                                className="press inline-flex h-8 items-center gap-1 rounded-full bg-card px-2.5 text-[11px] font-bold text-foreground shadow-[var(--shadow-card)] ring-1 ring-border"
                               >
-                                <SlidersHorizontal className="size-4" />
-                                {SORT_LABEL[sort]}
+                                <SlidersHorizontal className="size-3.5" />
+                                <span className="hidden sm:inline">{SORT_LABEL[sort]}</span>
                               </button>
                             </div>
                           }
@@ -697,10 +617,10 @@ export default function App() {
                           <>
                             <div
                               className={cn(
-                                'mt-4 grid',
-                                gridCols === 1 && 'grid-cols-1 gap-3.5 sm:grid-cols-2 sm:gap-4 xl:grid-cols-3',
-                                gridCols === 2 && 'grid-cols-2 gap-3 sm:gap-4',
-                                gridCols === 4 && 'grid-cols-4 gap-2 sm:gap-3',
+                                'mt-3 grid',
+                                gridCols === 1 && 'grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-3.5 xl:grid-cols-3',
+                                gridCols === 2 && 'grid-cols-2 gap-2.5 sm:gap-3.5',
+                                gridCols === 4 && 'grid-cols-4 gap-1.5 sm:gap-2.5',
                               )}
                             >
                               {visibleDeals.map((deal) => {
@@ -723,11 +643,11 @@ export default function App() {
                               })}
                             </div>
                             {visibleDeals.length < gridDeals.length && (
-                              <div className="mt-7 flex justify-center">
+                              <div className="mt-5 flex justify-center">
                                 <button
                                   type="button"
                                   onClick={() => setVisibleCount((c) => c + 24)}
-                                  className="press rounded-full bg-card px-6 py-3 text-[13px] font-bold text-foreground shadow-[var(--shadow-card)] ring-1 ring-border"
+                                  className="press rounded-full bg-card px-5 py-2.5 text-[12px] font-bold text-foreground shadow-[var(--shadow-card)] ring-1 ring-border"
                                 >
                                   Daha fazla göster · {formatNumber(gridDeals.length - visibleDeals.length)} kaldı
                                 </button>
@@ -735,16 +655,16 @@ export default function App() {
                             )}
                           </>
                         ) : (
-                          <div className="ios-card mt-4 flex flex-col items-center rounded-[28px] px-6 py-12 text-center">
-                            <div className="flex size-14 items-center justify-center rounded-full bg-coral/10 text-coral">
-                              <Search className="size-6" />
+                          <div className="ios-card mt-3 flex flex-col items-center rounded-[24px] px-6 py-10 text-center">
+                            <div className="flex size-11 items-center justify-center rounded-full bg-coral/10 text-coral">
+                              <Search className="size-5" />
                             </div>
-                            <h3 className="mt-4 text-[16px] font-bold">Bu filtrelerle fırsat yok</h3>
-                            <p className="mt-1 max-w-xs text-[13px] text-ink">Aramayı kısalt ya da filtreleri gevşet.</p>
+                            <h3 className="mt-3 text-[14px] font-bold">Bu filtrelerle fırsat yok</h3>
+                            <p className="mt-1 max-w-xs text-[12px] text-ink">Aramayı kısalt ya da filtreleri gevşet.</p>
                             <button
                               type="button"
                               onClick={clearFilters}
-                              className="press mt-5 rounded-full bg-coral px-5 py-2.5 text-[13px] font-bold text-coral-foreground"
+                              className="press mt-4 rounded-full bg-coral px-4 py-2 text-[12px] font-bold text-coral-foreground"
                             >
                               Filtreleri temizle
                             </button>
@@ -781,20 +701,20 @@ export default function App() {
                     ))}
                   </div>
                 ) : (
-                  <div className="ios-card mt-5 flex flex-col items-center rounded-[28px] px-6 py-14 text-center">
-                    <div className="flex size-16 items-center justify-center rounded-full bg-coral/10 text-coral">
-                      <Heart className="size-7" />
+                  <div className="ios-card mt-4 flex flex-col items-center rounded-[24px] px-6 py-10 text-center">
+                    <div className="flex size-12 items-center justify-center rounded-full bg-coral/10 text-coral">
+                      <Heart className="size-5" />
                     </div>
-                    <h3 className="mt-4 text-[17px] font-bold">Henüz kaydettiğin bir şey yok</h3>
-                    <p className="mt-1.5 max-w-sm text-[13px] leading-relaxed text-ink">
+                    <h3 className="mt-3 text-[14px] font-bold">Henüz kaydettiğin bir şey yok</h3>
+                    <p className="mt-1 max-w-sm text-[12px] leading-relaxed text-ink">
                       Kartlardaki kalbe dokun; ürünler burada, güncel fiyatlarıyla seni bekler.
                     </p>
                     <button
                       type="button"
                       onClick={() => changeTab('radar')}
-                      className="press mt-5 inline-flex items-center gap-1.5 rounded-full bg-coral px-5 py-2.5 text-[13px] font-bold text-coral-foreground"
+                      className="press mt-4 inline-flex items-center gap-1 rounded-full bg-coral px-4 py-2 text-[12px] font-bold text-coral-foreground"
                     >
-                      Fırsatlara göz at <ArrowRight className="size-4" strokeWidth={2.5} />
+                      Fırsatlara göz at <ArrowRight className="size-3.5" strokeWidth={2.5} />
                     </button>
                   </div>
                 )}
@@ -851,8 +771,8 @@ export default function App() {
           </div>
 
           {/* Mobil: yüzen alt bar (ortada yükselen mercan tarama butonu) */}
-          <nav className="pointer-events-none fixed inset-x-0 bottom-0 z-40 flex justify-center px-4 pb-4 md:hidden" aria-label="Alt gezinme">
-            <div className="glass-strong pointer-events-auto flex items-center gap-0.5 rounded-full px-2 py-2">
+          <nav className="pointer-events-none fixed inset-x-0 bottom-0 z-40 flex justify-center px-4 pb-3 md:hidden" aria-label="Alt gezinme">
+            <div className="glass-strong pointer-events-auto flex items-center gap-0 rounded-full px-1.5 py-1.5">
               <DockItem icon={Home} label="Fırsatlar" active={tab === 'radar'} onClick={() => changeTab('radar')} />
               <DockItem icon={Heart} label="Kaydedilen" active={tab === 'saved'} onClick={() => changeTab('saved')} badge={favs.length || undefined} />
               <button
@@ -860,9 +780,9 @@ export default function App() {
                 onClick={() => void handleRefresh()}
                 disabled={refreshing}
                 aria-label="Yenile ve tara"
-                className="press mx-1.5 -mt-8 flex size-[58px] shrink-0 items-center justify-center rounded-full bg-coral text-coral-foreground shadow-[0_14px_28px_-10px_color-mix(in_srgb,var(--coral)_85%,transparent)] ring-[5px] ring-[color:var(--glass-strong)] disabled:opacity-80"
+                className="press mx-1 -mt-5 flex size-[46px] shrink-0 items-center justify-center rounded-full bg-coral text-coral-foreground shadow-[0_10px_22px_-8px_color-mix(in_srgb,var(--coral)_85%,transparent)] ring-4 ring-[color:var(--glass-strong)] disabled:opacity-80"
               >
-                <RefreshCw className={cn('size-6', refreshing && 'animate-spin')} strokeWidth={2.4} />
+                <RefreshCw className={cn('size-[19px]', refreshing && 'animate-spin')} strokeWidth={2.4} />
               </button>
               <DockItem icon={Bell} label="Bildirim" active={tab === 'alerts'} onClick={() => changeTab('alerts')} />
               <DockItem icon={Settings} label="Ayarlar" active={tab === 'settings'} onClick={() => changeTab('settings')} />
@@ -883,10 +803,10 @@ function CategoryTile({ icon: Icon, label, active, onClick }: { icon: LucideIcon
       onClick={onClick}
       data-active={active}
       aria-pressed={active}
-      className="sky-tile press flex h-[78px] w-[80px] shrink-0 flex-col items-center justify-center gap-1.5 rounded-[22px] px-1.5 text-center md:h-[84px] md:w-[88px]"
+      className="sky-tile press flex h-[62px] w-[66px] shrink-0 flex-col items-center justify-center gap-1 rounded-[18px] px-1 text-center md:h-[68px] md:w-[72px]"
     >
-      <Icon className="size-[22px]" strokeWidth={2} />
-      <span className="line-clamp-1 w-full text-[11px] font-semibold leading-none tracking-[-0.01em]">{label}</span>
+      <Icon className="size-[19px]" strokeWidth={2} />
+      <span className="line-clamp-1 w-full text-[10px] font-semibold leading-none tracking-[-0.01em]">{label}</span>
     </button>
   )
 }
@@ -895,8 +815,8 @@ function SectionHead({ title, hint, right }: { title: string; hint?: string; rig
   return (
     <div className="flex items-end justify-between gap-3">
       <div className="min-w-0">
-        <h2 className="text-[21px] font-bold leading-tight tracking-[-0.035em] text-foreground md:text-[25px]">{title}</h2>
-        {hint && <p className="mt-0.5 truncate text-[12px] text-ink">{hint}</p>}
+        <h2 className="text-[18px] font-bold leading-tight tracking-[-0.035em] text-foreground md:text-[21px]">{title}</h2>
+        {hint && <p className="mt-0.5 truncate text-[11px] text-ink">{hint}</p>}
       </div>
       {right && <div className="shrink-0">{right}</div>}
     </div>
@@ -910,15 +830,15 @@ function SegChip({ active, onClick, children, count, color }: { active: boolean;
       onClick={onClick}
       aria-pressed={active}
       className={cn(
-        'press inline-flex shrink-0 items-center gap-1.5 rounded-full px-3.5 py-2 text-[12.5px] font-semibold leading-none transition-colors',
+        'press inline-flex shrink-0 items-center gap-1.5 rounded-full px-3 py-1.5 text-[11.5px] font-semibold leading-none transition-colors',
         active ? 'bg-foreground text-background' : 'bg-card text-foreground ring-1 ring-border',
       )}
       style={active ? undefined : color ? { color } : undefined}
     >
-      {color && <span className="size-2 rounded-full" style={{ background: color }} />}
+      {color && <span className="size-1.5 rounded-full" style={{ background: color }} />}
       {children}
       {typeof count === 'number' && (
-        <span className={cn('rounded-full px-1.5 py-0.5 text-[10.5px] font-bold', active ? 'bg-background/20' : 'bg-surface text-ink')}>{formatNumber(count)}</span>
+        <span className={cn('rounded-full px-1.5 py-0.5 text-[10px] font-bold', active ? 'bg-background/20' : 'bg-surface text-ink')}>{formatNumber(count)}</span>
       )}
     </button>
   )
@@ -931,11 +851,11 @@ function MarketChip({ active, onClick, children, color }: { active: boolean; onC
       onClick={onClick}
       aria-pressed={active}
       className={cn(
-        'press inline-flex shrink-0 items-center gap-1.5 rounded-full px-3.5 py-2 text-[12.5px] font-semibold leading-none transition-colors',
+        'press inline-flex shrink-0 items-center gap-1.5 rounded-full px-3 py-1.5 text-[11.5px] font-semibold leading-none transition-colors',
         active ? 'bg-foreground text-background' : 'bg-card text-foreground ring-1 ring-border',
       )}
     >
-      {color && <span className="size-2 rounded-full" style={{ background: color }} />}
+      {color && <span className="size-1.5 rounded-full" style={{ background: color }} />}
       {children}
     </button>
   )
@@ -960,14 +880,14 @@ function DockItem({
       onClick={onClick}
       aria-current={active ? 'page' : undefined}
       className={cn(
-        'press relative flex w-[62px] flex-col items-center gap-1 rounded-full py-1.5 text-[9.5px] font-semibold leading-none transition-colors',
+        'press relative flex w-[52px] flex-col items-center gap-0.5 rounded-full py-1 text-[8.5px] font-semibold leading-none transition-colors',
         active ? 'text-coral' : 'text-ink',
       )}
     >
       <span className="relative">
-        <Icon className="size-[21px]" strokeWidth={active ? 2.4 : 2} fill={active && Icon === Heart ? 'currentColor' : 'none'} />
+        <Icon className="size-[18px]" strokeWidth={active ? 2.4 : 2} fill={active && Icon === Heart ? 'currentColor' : 'none'} />
         {badge ? (
-          <span className="absolute -right-2 -top-1.5 min-w-[15px] rounded-full bg-coral px-1 py-0.5 text-center text-[8.5px] font-bold leading-none text-white">{badge}</span>
+          <span className="absolute -right-2 -top-1.5 min-w-[14px] rounded-full bg-coral px-1 py-0.5 text-center text-[8px] font-bold leading-none text-white">{badge}</span>
         ) : null}
       </span>
       {label}
@@ -978,10 +898,10 @@ function DockItem({
 function SkyTitle({ title, subtitle }: { title: string; subtitle: string }) {
   return (
     <header className="pt-1">
-      <h1 className="text-[32px] font-bold leading-[1.02] tracking-[-0.04em] md:text-[46px]" style={{ color: 'var(--on-sky)' }}>
+      <h1 className="text-[25px] font-bold leading-[1.04] tracking-[-0.04em] md:text-[34px]" style={{ color: 'var(--on-sky)' }}>
         {title}
       </h1>
-      <p className="mt-1.5 max-w-xl text-[13px] font-medium md:text-[14px]" style={{ color: 'var(--on-sky-soft)' }}>
+      <p className="mt-1 max-w-xl text-[11.5px] font-medium md:text-[12.5px]" style={{ color: 'var(--on-sky-soft)' }}>
         {subtitle}
       </p>
     </header>

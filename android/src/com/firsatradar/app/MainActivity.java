@@ -51,6 +51,7 @@ public class MainActivity extends Activity {
     private static final int REQ_NOTIF = 101;
 
     private WebView webView;
+    private FrameLayout rootView;
     private String pendingProductId = null;
 
     @SuppressLint({"SetJavaScriptEnabled", "AddJavascriptInterface"})
@@ -59,14 +60,17 @@ public class MainActivity extends Activity {
         super.onCreate(savedInstanceState);
 
         Window window = getWindow();
+        // Android 15+ edge-to-edge: durum çubuğu alanında kök görünümün rengi görünür.
+        // Başlangıçta gökyüzünün üst rengi (mavi) verilir; JS tema değişince günceller.
         window.setStatusBarColor(Color.parseColor("#7FBDF8"));
-        window.setNavigationBarColor(Color.parseColor("#F3F4F7"));
+        window.setNavigationBarColor(Color.parseColor("#F7F8FB"));
         applyBarIcons(true, true);
 
         handleIntent(getIntent());
 
         FrameLayout root = new FrameLayout(this);
-        root.setBackgroundColor(Color.parseColor("#F3F4F7"));
+        rootView = root;
+        applyRootBackground(Color.parseColor("#7FBDF8"), Color.parseColor("#F3F4F7"));
         root.setOnApplyWindowInsetsListener(new View.OnApplyWindowInsetsListener() {
             @Override
             public android.view.WindowInsets onApplyWindowInsets(View v, android.view.WindowInsets insets) {
@@ -301,6 +305,7 @@ public class MainActivity extends Activity {
                         Window w = getWindow();
                         w.setStatusBarColor(Color.parseColor(statusHex));
                         w.setNavigationBarColor(Color.parseColor(navHex));
+                        applyRootBackground(Color.parseColor(statusHex), Color.parseColor(navHex));
                         applyBarIcons(lightStatus, lightNav);
                     } catch (Exception ignored) {
                     }
@@ -315,6 +320,58 @@ public class MainActivity extends Activity {
             } catch (Exception e) {
                 return "1.0.0";
             }
+        }
+    }
+
+    /**
+     * Kök görünümün zemini: üstteki sistem çubuğu (ön kamera/çentik) bölgesi gökyüzünün üst rengi,
+     * alt kısım sayfa zemini. Böylece Android 15 edge-to-edge'de üstte beyaz kesik kalmaz.
+     */
+    private void applyRootBackground(int statusColor, int navColor) {
+        if (rootView == null) return;
+        try {
+            rootView.setBackground(new TopBandDrawable(statusColor, navColor));
+        } catch (Exception e) {
+            rootView.setBackgroundColor(navColor);
+        }
+    }
+
+    /** Üstte ince bir şerit (sistem çubuğu / çentik bölgesi) bir renk, gerisi başka renk olan zemin */
+    private static final class TopBandDrawable extends android.graphics.drawable.Drawable {
+        private final int top;
+        private final int rest;
+        private final android.graphics.Paint paint = new android.graphics.Paint();
+
+        TopBandDrawable(int top, int rest) {
+            this.top = top;
+            this.rest = rest;
+        }
+
+        @Override
+        public void draw(android.graphics.Canvas canvas) {
+            android.graphics.Rect b = getBounds();
+            float h = Math.max(b.height(), 1);
+            float band = Math.min(h, Math.max(64f * b.width() / 1080f, b.height() * 0.09f));
+            paint.setColor(rest);
+            canvas.drawRect(b.left, b.top, b.right, b.bottom, paint);
+            paint.setColor(top);
+            canvas.drawRect(b.left, b.top, b.right, b.top + band, paint);
+        }
+
+        @Override
+        public void setAlpha(int alpha) {
+            paint.setAlpha(alpha);
+        }
+
+        @Override
+        public void setColorFilter(android.graphics.ColorFilter colorFilter) {
+            paint.setColorFilter(colorFilter);
+        }
+
+        @Override
+        @SuppressWarnings("deprecation")
+        public int getOpacity() {
+            return android.graphics.PixelFormat.OPAQUE;
         }
     }
 
@@ -381,12 +438,44 @@ public class MainActivity extends Activity {
         return "application/octet-stream";
     }
 
+    /**
+     * Geri tuşu: önce sayfadaki JS'e sorulur (detay → ana sayfa, sekme → Fırsatlar).
+     * "exit" yanıtı gelirse uygulamadan çıkmadan önce onay sorulur.
+     */
     @Override
     public void onBackPressed() {
-        if (webView != null && webView.canGoBack()) {
-            webView.goBack();
-        } else {
-            super.onBackPressed();
+        if (webView == null) {
+            confirmExit();
+            return;
+        }
+        webView.evaluateJavascript(
+                "(window.firsatHandleBack && window.firsatHandleBack()) || 'exit'",
+                new android.webkit.ValueCallback<String>() {
+                    @Override
+                    public void onReceiveValue(String value) {
+                        String v = value == null ? "" : value.replace("\"", "");
+                        if ("handled".equals(v)) return;
+                        confirmExit();
+                    }
+                });
+    }
+
+    private void confirmExit() {
+        if (isFinishing()) return;
+        try {
+            new android.app.AlertDialog.Builder(MainActivity.this, android.R.style.Theme_Material_Light_Dialog_Alert)
+                    .setTitle("Fırsat Radarı")
+                    .setMessage("Uygulamadan çıkmak istiyor musun?")
+                    .setPositiveButton("Çık", new android.content.DialogInterface.OnClickListener() {
+                        @Override
+                        public void onClick(android.content.DialogInterface dialog, int which) {
+                            finishAffinity();
+                        }
+                    })
+                    .setNegativeButton("Kal", null)
+                    .show();
+        } catch (Exception e) {
+            finish();
         }
     }
 

@@ -116,21 +116,21 @@ export function DealCard({ deal, product, now, onOpen, compact, dense, saved, on
         onClick={() => onOpen(product.id)}
         className={cn(
           'ios-card press flex w-full flex-col overflow-hidden text-left hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/70',
-          dense ? 'rounded-[22px] p-1.5' : 'rounded-[28px] p-2',
+          dense ? 'rounded-[18px] p-1.5' : 'rounded-[22px] p-1.5',
         )}
       >
         <div className="relative">
           <ProductTile
             product={product}
-            className={cn('w-full', dense ? 'aspect-square rounded-[17px]' : 'aspect-[4/3] rounded-[22px]')}
-            iconClassName={dense ? 'size-10' : 'size-14'}
-            imageClassName={dense ? 'p-2' : 'p-4'}
+            className={cn('w-full', dense ? 'aspect-square rounded-[14px]' : 'aspect-[4/3] rounded-[17px]')}
+            iconClassName={dense ? 'size-8' : 'size-11'}
+            imageClassName={dense ? 'p-1.5' : 'p-3'}
           />
 
           <span
             className={cn(
-              'absolute rounded-full bg-coral font-bold leading-none text-coral-foreground shadow-[0_6px_16px_-6px_color-mix(in_srgb,var(--coral)_70%,transparent)]',
-              dense ? 'left-2 top-2 px-2 py-1 text-[11px]' : 'left-3 top-3 px-2.5 py-1.5 text-[13px] tracking-tight',
+              'absolute rounded-full bg-coral font-bold leading-none text-coral-foreground',
+              dense ? 'left-1.5 top-1.5 px-1.5 py-0.5 text-[10px]' : 'left-2 top-2 px-2 py-1 text-[11.5px] tracking-tight',
             )}
           >
             %{deal.discountPct} indirim
@@ -143,8 +143,8 @@ export function DealCard({ deal, product, now, onOpen, compact, dense, saved, on
           )}
         </div>
 
-        <div className={cn('flex flex-1 flex-col pb-1', dense ? 'px-1 pt-2.5' : 'px-1.5 pt-3.5')}>
-          <div className={cn('flex items-center gap-1.5 text-ink', dense ? 'text-[10px]' : 'text-[11.5px]')}>
+        <div className={cn('flex flex-1 flex-col pb-0.5', dense ? 'px-1 pt-2' : 'px-1 pt-2.5')}>
+          <div className={cn('flex items-center gap-1.5 text-ink', dense ? 'text-[10px]' : 'text-[10.5px]')}>
             <span className="inline-flex items-center gap-1.5 font-semibold" style={{ color: market.color }}>
               <span className="size-1.5 rounded-full" style={{ background: market.color }} />
               {market.name}
@@ -168,28 +168,28 @@ export function DealCard({ deal, product, now, onOpen, compact, dense, saved, on
           <h3
             className={cn(
               'line-clamp-2 font-semibold tracking-[-0.015em] text-foreground',
-              dense ? 'mt-1.5 min-h-[2.4em] text-[12.5px] leading-[1.22]' : 'mt-1.5 min-h-[2.5em] text-[15.5px] leading-[1.26]',
+              dense ? 'mt-1 min-h-[2.4em] text-[11.5px] leading-[1.22]' : 'mt-1 min-h-[2.4em] text-[13px] leading-[1.24]',
             )}
           >
             {product.name}
           </h3>
 
-          <div className={cn('flex items-end justify-between gap-2', dense ? 'mt-2' : 'mt-2.5')}>
+          <div className={cn('flex items-end justify-between gap-2', dense ? 'mt-1.5' : 'mt-1.5')}>
             <div className="min-w-0">
-              <div className={cn('flex flex-wrap items-baseline gap-x-1.5 gap-y-0.5', !dense && 'gap-x-2')}>
-                <span className={cn('font-bold leading-none tracking-[-0.035em] text-foreground', dense ? 'text-[17px]' : 'text-[23px]')}>
+              <div className={cn('flex flex-wrap items-baseline gap-x-1.5 gap-y-0.5', !dense && 'gap-x-1.5')}>
+                <span className={cn('font-bold leading-none tracking-[-0.035em] text-foreground', dense ? 'text-[15px]' : 'text-[19px]')}>
                   {formatTL(deal.price)}
                 </span>
-                <span className={cn('text-ink line-through tnum', dense ? 'text-[10px]' : 'text-[12.5px]')}>{formatTL(deal.oldPrice)}</span>
+                <span className={cn('text-ink line-through tnum', dense ? 'text-[10px]' : 'text-[11px]')}>{formatTL(deal.oldPrice)}</span>
               </div>
               {!dense && (
-                <p className="mt-1.5 truncate text-[11.5px] text-ink">
+                <p className="mt-1 truncate text-[10.5px] text-ink">
                   {product.hook}
                   <span className="text-ink/55"> · {timeShort(deal.at, now)}</span>
                 </p>
               )}
             </div>
-            {!dense && <Sparkline history={product.history} verdict={deal.verdict} className="shrink-0" />}
+            {!dense && <Sparkline history={product.history} verdict={deal.verdict} className="shrink-0 scale-90 origin-right" />}
           </div>
         </div>
       </button>
@@ -198,7 +198,7 @@ export function DealCard({ deal, product, now, onOpen, compact, dense, saved, on
           saved={Boolean(saved)}
           onToggle={() => onToggleSave(product.id)}
           productName={product.name}
-          className={cn('absolute', dense ? 'right-3 top-3 size-7 [&_svg]:size-3.5' : 'right-4 top-4 size-9')}
+          className={cn('absolute', dense ? 'right-2.5 top-2.5 size-7 [&_svg]:size-3.5' : 'right-3 top-3 size-8 [&_svg]:size-4')}
         />
       )}
     </div>

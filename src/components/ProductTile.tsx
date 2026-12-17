@@ -96,7 +96,7 @@ export function ProductTile({ product, className, iconClassName, imageClassName,
     <div
       className={cn(
         'relative isolate flex items-center justify-center overflow-hidden',
-        showImage ? 'tile-soft' : 'tile-fallback',
+        showImage ? 'tile-soft bg-white' : 'tile-fallback',
         className,
       )}
       style={

@@ -560,9 +560,13 @@ html[data-theme='night'] .ios-card {
   background:
     radial-gradient(120% 95% at 50% 8%, #ffffff 0%, color-mix(in srgb, var(--tone-1, #e8e6f0) 22%, #ffffff) 58%, color-mix(in srgb, var(--tone-0, #ddd8e8) 30%, #ffffff) 100%);
 }
+/* Ürün fotoğrafının arkası her temada açık kalır (koyu "karartı" olmaz) */
 html[data-theme='night'] .tile-soft {
   background:
-    radial-gradient(120% 95% at 50% 8%, color-mix(in srgb, var(--tone-1, #333) 55%, #ffffff) 0%, color-mix(in srgb, var(--tone-0, #222) 42%, #14162c) 100%);
+    radial-gradient(120% 95% at 50% 8%, #ffffff 0%, #f1eff5 60%, #e4e2ea 100%);
+}
+html[data-theme='night'] .tile-soft img {
+  mix-blend-mode: normal;
 }
 
 /* ---------- Küçük kontroller ---------- */

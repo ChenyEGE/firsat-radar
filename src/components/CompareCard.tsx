@@ -60,14 +60,14 @@ export function CompareCard({ product, standalone, comparing, compareError, onRe
   }
 
   return (
-    <section className="ios-card min-w-0 overflow-hidden rounded-[28px] p-4 md:p-6">
+    <section className="ios-card min-w-0 overflow-hidden rounded-[24px] p-3.5 md:p-5">
       <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
         <div className="flex items-start gap-3">
-          <div className="flex size-11 shrink-0 items-center justify-center rounded-[15px] bg-coral/10 text-coral">
+          <div className="flex size-9 shrink-0 items-center justify-center rounded-[13px] bg-coral/10 text-coral">
             <Globe className="size-5" />
           </div>
           <div className="min-w-0">
-            <h2 className="text-[18px] font-bold tracking-[-0.03em] md:text-[20px]">Tüm satıcılar · en düşük fiyat</h2>
+            <h2 className="text-[15px] font-bold tracking-[-0.03em] md:text-[16.5px]">Tüm satıcılar · en düşük fiyat</h2>
             <p className="mt-0.5 text-[12px] leading-relaxed text-ink">
               Akakçe'deki satıcı listesi taranır; en düşük <strong className="font-semibold text-foreground/85">kargo dahil toplam</strong>{' '}
               fiyatla karşılaştırılır.
@@ -80,7 +80,7 @@ export function CompareCard({ product, standalone, comparing, compareError, onRe
             type="button"
             onClick={onRefresh}
             disabled={comparing}
-            className="press inline-flex h-10 shrink-0 items-center gap-1.5 self-start rounded-full bg-foreground px-4 text-[12px] font-bold text-background disabled:opacity-60"
+            className="press inline-flex h-8 shrink-0 items-center gap-1.5 self-start rounded-full bg-foreground px-3.5 text-[11px] font-bold text-background disabled:opacity-60"
           >
             <RefreshCw className={cn('size-3.5', comparing && 'animate-spin')} />
             {comparing ? 'Sorgulanıyor…' : compare ? 'Yenile' : 'Fiyatları sorgula'}
@@ -97,18 +97,18 @@ export function CompareCard({ product, standalone, comparing, compareError, onRe
       {best && bestTotal != null ? (
         <>
           <div
-            className="mb-4 rounded-[22px] p-4"
+            className="mb-3 rounded-[18px] p-3.5"
             style={{ background: `color-mix(in srgb, ${accent} 9%, transparent)` }}
           >
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-2">
                 {isCheaper ? <TriangleAlert className="size-4" style={{ color: accent }} /> : <CheckCircle2 className="size-4" style={{ color: accent }} />}
-                <span className="text-[14px] font-bold" style={{ color: accent }}>
+                <span className="text-[12.5px] font-bold" style={{ color: accent }}>
                   {isCheaper ? 'Daha ucuza satan satıcı var' : 'En düşük fiyat sende'}
                 </span>
                 <span className="rounded-full bg-amber-500/15 px-2 py-0.5 text-[10.5px] font-bold text-amber-600">Akakçe</span>
               </div>
-              <span className="text-[24px] font-bold leading-none tracking-[-0.04em] tnum" style={{ color: accent }}>
+              <span className="text-[20px] font-bold leading-none tracking-[-0.04em] tnum" style={{ color: accent }}>
                 {formatTL(isCheaper ? bestTotal : product.currentPrice)}
               </span>
             </div>
@@ -164,7 +164,7 @@ export function CompareCard({ product, standalone, comparing, compareError, onRe
           </div>
 
           {rows.length > 1 && (
-            <div className="overflow-hidden rounded-[22px] bg-surface">
+            <div className="overflow-hidden rounded-[18px] bg-surface">
               <div className="flex items-center justify-between px-4 py-2.5 text-[10.5px] font-bold uppercase tracking-[0.1em] text-ink">
                 <span>Satıcı</span>
                 <span>Toplam (kargo dahil)</span>
@@ -173,7 +173,7 @@ export function CompareCard({ product, standalone, comparing, compareError, onRe
                 <div
                   key={r.key}
                   className={cn(
-                    'flex items-center justify-between gap-3 border-t border-border/60 px-4 py-3',
+                    'flex items-center justify-between gap-3 border-t border-border/60 px-3.5 py-2.5',
                     r.isBest && 'bg-signal/[0.07]',
                     r.isCurrent && 'bg-card',
                   )}
@@ -181,14 +181,14 @@ export function CompareCard({ product, standalone, comparing, compareError, onRe
                   <div className="flex min-w-0 items-center gap-2.5">
                     <span
                       className={cn(
-                        'flex size-8 shrink-0 items-center justify-center rounded-full text-[11px] font-bold',
+                        'flex size-7 shrink-0 items-center justify-center rounded-full text-[10px] font-bold',
                         r.isBest ? 'bg-signal text-signal-foreground' : 'bg-card text-ink ring-1 ring-border',
                       )}
                     >
                       {r.isBest ? <CheckCircle2 className="size-4" /> : <span className="size-2 rounded-full" style={{ background: r.color }} />}
                     </span>
                     <div className="min-w-0">
-                      <p className="flex items-center gap-1.5 truncate text-[13.5px] font-semibold">
+                      <p className="flex items-center gap-1.5 truncate text-[12.5px] font-semibold">
                         {r.name}
                         {r.isCurrent && <span className="rounded-full bg-coral/10 px-1.5 py-0.5 text-[9.5px] font-bold text-coral">bu sayfa</span>}
                         {r.isBest && <span className="rounded-full bg-signal/15 px-1.5 py-0.5 text-[9.5px] font-bold text-signal">en ucuz</span>}
@@ -201,7 +201,7 @@ export function CompareCard({ product, standalone, comparing, compareError, onRe
                   </div>
                   <span
                     className={cn(
-                      'shrink-0 text-[15px] font-bold tnum',
+                      'shrink-0 text-[13.5px] font-bold tnum',
                       r.isBest ? 'text-signal' : r.total < product.currentPrice ? 'text-warn' : 'text-foreground',
                     )}
                   >
@@ -213,7 +213,7 @@ export function CompareCard({ product, standalone, comparing, compareError, onRe
           )}
         </>
       ) : (
-        <div className="rounded-[22px] border border-dashed border-border bg-surface px-4 py-8 text-center">
+        <div className="rounded-[18px] border border-dashed border-border bg-surface px-4 py-6 text-center">
           <p className="text-[14px] font-semibold text-foreground/85">Bu ürün için güvenilir bir fiyat karşılaştırması bulunamadı.</p>
           <p className="mx-auto mt-1 max-w-md text-[12px] leading-relaxed text-ink">
             {standalone
