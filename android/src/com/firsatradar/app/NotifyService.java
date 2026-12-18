@@ -36,9 +36,10 @@ import java.util.Set;
 public class NotifyService extends Service {
 
     // Veri kaynakları: önce raw.githubusercontent.com (anında güncel), olmazsa GitHub Pages
+    // Önce GitHub Pages (taze), yedek raw.githubusercontent (CDN'de 5 dk önbelleklenebilir)
     private static final String[] BASES = {
-            "https://raw.githubusercontent.com/ChenyEGE/firsat-radar/gh-pages",
-            "https://chenyege.github.io/firsat-radar"
+            "https://chenyege.github.io/firsat-radar",
+            "https://raw.githubusercontent.com/ChenyEGE/firsat-radar/gh-pages"
     };
     private static final String LIVE_FILE = "/live.json";
     private static final String STATE_FILE = "/state.json";

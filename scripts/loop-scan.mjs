@@ -51,20 +51,20 @@ const SLOW_MARKETS = new Set(['pttavm', 'teknosa'])
 async function runScan() {
   const t0 = Date.now()
   cycle++
-  // Yavaş (tarayıcı gerektiren) pazar yerleri her 3 turda bir taranır
-  const includeSlow = cycle % 3 === 1
+  // Yavaş (tarayıcı gerektiren) pazar yerleri her 4 turda bir taranır; süre 95 sn ile sınırlı
+  const includeSlow = cycle % 4 === 1
   const markets = includeSlow ? MARKETPLACES : MARKETPLACES.filter((m) => !SLOW_MARKETS.has(m))
   const r = await scanAll(
     (evt) => log(`DÜŞÜŞ ${evt.productId} ${evt.oldPrice} → ${evt.price} (%${evt.discountPct})`),
     null,
-    { markets, maxMs: includeSlow ? 150_000 : 75_000 },
+    { markets, maxMs: includeSlow ? 95_000 : 60_000 },
   )
   log(`tarama: ${r.found} ürün, ${r.failed} hata, ${Math.round(r.durationMs / 1000)} sn`)
   await exportMobileData()
   publish()
   log('yayınlandı', Math.round((Date.now() - t0) / 1000) + 'sn')
   // Akakçe karşılaştırması yayından SONRA ayrı süreçte çalışır; yayını bloklamaz
-  const c = spawnSync(process.execPath, ['scripts/update-compares.mjs', process.env.COMPARE_BATCH || '8', '35000'], {
+  const c = spawnSync(process.execPath, ['scripts/update-compares.mjs', process.env.COMPARE_BATCH || '8', '25000'], {
     cwd: root,
     stdio: 'inherit',
     env: process.env,

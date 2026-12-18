@@ -9,9 +9,12 @@ const APP_PORT = '8123'
  * dal-derleme hız sınırı nedeniyle önce raw.githubusercontent.com denenir; o
  * erişilemezse Pages adresine düşülür.
  */
+// ÖNEMLİ: Önce GitHub Pages denenir. raw.githubusercontent.com yanıtları CDN'de
+// 5 dakikaya kadar önbelleğe alınıyor (max-age=300) ve sorgu dizesi bunu atlatmıyor;
+// bu yüzden "Yenile" sonrası eski tarama görünüyordu. Pages taze dosyayı hemen verir.
 export const REMOTE_BASES = [
-  'https://raw.githubusercontent.com/ChenyEGE/firsat-radar/gh-pages',
   'https://chenyege.github.io/firsat-radar',
+  'https://raw.githubusercontent.com/ChenyEGE/firsat-radar/gh-pages',
 ] as const
 export const REMOTE_BASE = REMOTE_BASES[0]
 
