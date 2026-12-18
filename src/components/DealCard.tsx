@@ -74,18 +74,20 @@ export function FavButton({
 }
 
 /** Görselin sol alt köşesindeki karar etiketi: indirim gerçek mi, şişirilmiş mi? */
-function VerdictPill({ verdict, small }: { verdict: Deal['verdict']; small?: boolean }) {
+function VerdictPill({ verdict, small, iconOnly }: { verdict: Deal['verdict']; small?: boolean; iconOnly?: boolean }) {
   const s = VERDICT_STYLE[verdict]
   return (
     <span
       className={cn(
-        'inline-flex items-center gap-1 rounded-full font-bold leading-none shadow-[0_6px_16px_-8px_rgba(10,10,30,0.55)]',
-        small ? 'px-1.5 py-1 text-[9px]' : 'px-2 py-1.5 text-[11px]',
+        'inline-flex max-w-full items-center gap-1 overflow-hidden whitespace-nowrap rounded-full font-bold leading-none shadow-[0_6px_16px_-8px_rgba(10,10,30,0.55)]',
+        iconOnly ? 'size-[22px] justify-center' : small ? 'px-1.5 py-1 text-[9px]' : 'px-2 py-1.5 text-[11px]',
       )}
       style={{ background: s.bg, color: s.fg }}
+      title={s.label}
+      aria-label={s.label}
     >
-      <VerdictIcon verdict={verdict} className={small ? 'size-2.5' : 'size-3'} />
-      {small ? s.short : s.label}
+      <VerdictIcon verdict={verdict} className={small || iconOnly ? 'size-2.5' : 'size-3'} />
+      {!iconOnly && (small ? s.short : s.label)}
     </span>
   )
 }
@@ -114,7 +116,7 @@ export function DealCard({ deal, product, now, onOpen, compact, dense, saved, on
               %{deal.discountPct}
             </span>
             <span className="absolute bottom-1.5 left-1.5">
-              <VerdictPill verdict={deal.verdict} small />
+              <VerdictPill verdict={deal.verdict} iconOnly />
             </span>
           </div>
           <div className="min-w-0 px-0.5 pb-0.5 pt-1.5">
@@ -260,11 +262,7 @@ export function DealCard({ deal, product, now, onOpen, compact, dense, saved, on
             <span className="text-ink/40">·</span>
             <Clock className="size-2.5 shrink-0" />
             <span className="shrink-0">{ago.replace(' önce', '')}</span>
-            {deal.live && (
-              <span className="ml-auto inline-flex shrink-0 items-center gap-1 rounded-full bg-coral/10 px-1.5 py-0.5 text-[9px] font-bold leading-none text-coral">
-                <span className="size-1.5 rounded-full bg-coral" /> yeni
-              </span>
-            )}
+            {deal.live && <span className="ml-auto size-1.5 shrink-0 rounded-full bg-coral" aria-label="yeni düştü" />}
           </div>
         </div>
       </button>
