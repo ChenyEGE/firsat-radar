@@ -23,6 +23,17 @@ export const REMOTE_BASE = REMOTE_BASES[0]
 export const TRIGGER_TOPIC = 'firsat-radar-f45cbb6c7a9e4d73'
 
 export async function requestRemoteScan(): Promise<boolean> {
+  // GET ile yayınlama: gövde/CORS ön kontrolü yok, WebView'da da güvenilir çalışır
+  try {
+    const res = await fetch(`https://ntfy.sh/${TRIGGER_TOPIC}/publish?message=scan`, {
+      mode: 'no-cors',
+      cache: 'no-store',
+      signal: AbortSignal.timeout(6000),
+    })
+    if (res) return true
+  } catch {
+    /* POST yedeğini dene */
+  }
   try {
     await fetch(`https://ntfy.sh/${TRIGGER_TOPIC}`, {
       method: 'POST',

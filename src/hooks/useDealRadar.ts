@@ -299,11 +299,11 @@ export function useDealRadar() {
       const before = snapshotRef.current?.status?.lastScanAt ?? 0
       // Sunucudaki sürekli döngüye "şimdi tara" sinyali gönder
       await requestRemoteScan()
-      // Tarama (~20 sn) + Pages yayını (~30-50 sn) tamamlanana kadar bekle
-      const deadline = Date.now() + 150_000
+      // Döngü tetiklemeyi ≤6 sn içinde alır, tarama ~15-40 sn, yayın ~5 sn → 3 dk beklemek yeterli
+      const deadline = Date.now() + 180_000
       let started = false
       while (Date.now() < deadline) {
-        await new Promise((r) => setTimeout(r, 6000))
+        await new Promise((r) => setTimeout(r, 3500))
         const live = await fetchLive()
         if (live && live.lastScanAt > before) {
           started = true

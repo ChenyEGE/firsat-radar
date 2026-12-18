@@ -1,14 +1,17 @@
 # Fırsat Radarı — sürekli tarama ve canlı veri yayını
 #
-# Tek uzun ömürlü job içinde döngü çalışır: ~2 dakikada bir Trendyol / Hepsiburada /
-# N11 / Amazon TR taranır, sonuç gh-pages dalına yazılır (GitHub Pages oradan yayınlar).
+# Tek uzun ömürlü job içinde döngü çalışır: ~2 dakikada bir tüm pazar yerleri taranır,
+# sonuç gh-pages dalına yazılır (GitHub Pages oradan yayınlar).
 # Uygulamadan "Yenile"ye basılınca ntfy.sh tetikleme konusu dinlendiği için tarama hemen
 # başlar. Job bitmeden (~5.5 saat) bir sonraki çalışma API ile kendini tetikler.
+#
+# ÖNEMLİ: Bu workflow'da zamanlanmış (schedule) tetikleyici YOKTUR. Eskiden her 15 dk'da
+# bir cron çalışıp `cancel-in-progress` ile aktif döngüyü iptal ediyor, her seferinde
+# sıfırdan kurulum (2-4 dk) yaşanıyordu; "Yenile" istekleri bu boşlukta kayboluyordu.
+# Döngü ölürse yenisini `watchdog.yml` başlatır (aktif çalışma yoksa dispatch eder).
 name: Scan & Publish
 
 on:
-  schedule:
-    - cron: '*/15 * * * *'
   workflow_dispatch:
     inputs:
       loop_minutes:
@@ -22,7 +25,7 @@ permissions:
 
 concurrency:
   group: firsat-scan
-  # Yeni bir tetikleme gelirse eski döngü iptal edilir, yenisi hemen kodla başlar
+  # Elle/dağıtımda yeni bir tetikleme gelirse eski döngü iptal edilir, yenisi hemen kodla başlar
   cancel-in-progress: true
 
 jobs:

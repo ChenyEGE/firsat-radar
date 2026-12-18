@@ -203,11 +203,18 @@ export default function App() {
     setFavs(next)
   }, [])
 
+  const [refreshMsg, setRefreshMsg] = useState<string | null>(null)
+
   const handleRefresh = async () => {
     if (refreshing) return
     setRefreshing(true)
+    setRefreshMsg(null)
     try {
-      await triggerScan()
+      const res = (await triggerScan()) as { started?: boolean } | undefined
+      if (res && res.started === false) {
+        setRefreshMsg('Tarama başlatılamadı — bağlantını kontrol edip biraz sonra tekrar dene.')
+        setTimeout(() => setRefreshMsg(null), 6000)
+      }
     } finally {
       setRefreshing(false)
       setPerm(notificationPermission())
@@ -354,11 +361,11 @@ export default function App() {
       <span className="flex size-8 items-center justify-center rounded-[11px] bg-coral text-coral-foreground shadow-[0_6px_14px_-6px_color-mix(in_srgb,var(--coral)_85%,transparent)]">
         <Radar className="size-[18px]" strokeWidth={2.3} />
       </span>
-      <span className="text-[17px] font-bold leading-none tracking-[-0.045em] text-coral md:text-[19px]">fırsat radarı</span>
+      <span className="text-[17px] font-bold leading-none tracking-[-0.045em] text-coral lg:text-[19px]">fırsat radarı</span>
     </button>
   )
 
-  const skyHeight = tab === 'radar' ? 'h-[330px] md:h-[450px]' : 'h-[150px] md:h-[170px]'
+  const skyHeight = tab === 'radar' ? 'h-[330px] max-lg:landscape:h-[230px] lg:h-[450px]' : 'h-[150px] max-lg:landscape:h-[120px] lg:h-[170px]'
 
   return (
     <div className="relative min-h-svh">
@@ -389,9 +396,9 @@ export default function App() {
 
           <div className="relative z-10">
             {/* Üst gezinme */}
-            <div className="mx-auto flex w-full max-w-6xl items-center justify-between gap-3 px-4 pt-4 md:px-6 md:pt-5">
+            <div className="mx-auto flex w-full max-w-6xl items-center justify-between gap-3 px-4 pt-4 lg:px-6 lg:pt-5">
               {brand}
-              <nav className="sky-glass hidden items-center gap-0.5 rounded-full p-1 md:flex" aria-label="Ana gezinme">
+              <nav className="sky-glass hidden items-center gap-0.5 rounded-full p-1 lg:flex" aria-label="Ana gezinme">
                 {TABS.map((t) => (
                   <button
                     key={t.key}
@@ -418,10 +425,10 @@ export default function App() {
                   onClick={() => void handleRefresh()}
                   disabled={refreshing}
                   aria-label="Yenile ve tara"
-                  className="press inline-flex size-9 items-center justify-center gap-1.5 rounded-full bg-coral text-[12.5px] font-bold text-coral-foreground shadow-[0_8px_18px_-8px_color-mix(in_srgb,var(--coral)_85%,transparent)] disabled:opacity-70 md:h-9 md:w-auto md:pl-4 md:pr-3"
+                  className="press inline-flex size-9 items-center justify-center gap-1.5 rounded-full bg-coral text-[12.5px] font-bold text-coral-foreground shadow-[0_8px_18px_-8px_color-mix(in_srgb,var(--coral)_85%,transparent)] disabled:opacity-70 lg:h-9 lg:w-auto lg:pl-4 lg:pr-3"
                 >
                   <RefreshCw className={cn('size-[15px]', refreshing && 'animate-spin')} strokeWidth={2.4} />
-                  <span className="hidden md:inline">{refreshing ? 'Taranıyor…' : 'Yenile'}</span>
+                  <span className="hidden lg:inline">{refreshing ? 'Taranıyor…' : 'Yenile'}</span>
                 </button>
               </div>
             </div>
@@ -429,26 +436,31 @@ export default function App() {
             {tab === 'radar' && (
               <>
                 {/* Selamlama + arama + kategoriler */}
-                <header className="mx-auto w-full max-w-6xl px-4 pt-4 md:px-6 md:pt-7">
+                <header className="mx-auto w-full max-w-6xl px-4 pt-4 lg:px-6 lg:pt-7">
                   <div className="flex items-end justify-between gap-4">
                     <div className="min-w-0">
                       <p className="text-[11px] font-semibold capitalize tracking-[-0.005em]" style={{ color: 'var(--on-sky-soft)' }}>
                         {dateLine} · {dayInfo.periodLabel}
                       </p>
-                      <h1 className="mt-1 text-[25px] font-bold leading-[1.02] tracking-[-0.045em] sm:text-[32px] md:text-[42px]" style={{ color: 'var(--on-sky)' }}>
+                      <h1 className="mt-1 text-[25px] font-bold leading-[1.02] tracking-[-0.045em] sm:text-[32px] lg:text-[42px]" style={{ color: 'var(--on-sky)' }}>
                         {dayInfo.greeting}, {userName}
                       </h1>
-                      <p className="mt-1.5 text-[11.5px] font-medium md:mt-2 md:text-[12.5px]" style={{ color: 'var(--on-sky-soft)' }}>
+                      <p className="mt-1.5 text-[11.5px] font-medium lg:mt-2 lg:text-[12.5px]" style={{ color: 'var(--on-sky-soft)' }}>
                         {refreshing && autoLive
                           ? 'Tarama başlatıldı, sonuçlar birazdan geliyor…'
                           : `${formatNumber(products.length)} ürün${scanInfo ? ` · ${scanInfo}` : ''}`}
                       </p>
+                      {refreshMsg && (
+                        <p className="mt-1.5 inline-flex rounded-full bg-white/80 px-3 py-1 text-[11px] font-semibold text-coral">
+                          {refreshMsg}
+                        </p>
+                      )}
                     </div>
                     <button
                       type="button"
                       onClick={() => changeTab('settings')}
                       aria-label="Profil ve ayarlar"
-                      className="press relative hidden size-9 shrink-0 items-center justify-center rounded-full bg-white/85 text-[14px] font-bold text-coral shadow-[0_8px_18px_-10px_rgba(20,20,60,0.55)] ring-2 ring-white/70 sm:flex md:size-10 md:text-[15px]"
+                      className="press relative hidden size-9 shrink-0 items-center justify-center rounded-full bg-white/85 text-[14px] font-bold text-coral shadow-[0_8px_18px_-10px_rgba(20,20,60,0.55)] ring-2 ring-white/70 sm:flex lg:size-10 lg:text-[15px]"
                     >
                       {initial}
                       <span className="absolute -right-0.5 -top-0.5 size-3.5 rounded-full border-2 border-white bg-coral" />
@@ -456,15 +468,15 @@ export default function App() {
                   </div>
 
                   {/* Arama hapı */}
-                  <div className="relative mt-3 max-w-[560px] md:mt-4">
-                    <div className="flex h-[46px] items-center gap-2.5 rounded-full bg-white/95 pl-3.5 pr-1 shadow-[0_16px_36px_-22px_rgba(20,20,60,0.55)] ring-1 ring-white/70 backdrop-blur-xl md:h-[50px] md:pl-4">
+                  <div className="relative mt-3 max-w-[560px] lg:mt-4">
+                    <div className="flex h-[46px] items-center gap-2.5 rounded-full bg-white/95 pl-3.5 pr-1 shadow-[0_16px_36px_-22px_rgba(20,20,60,0.55)] ring-1 ring-white/70 backdrop-blur-xl lg:h-[50px] lg:pl-4">
                       <Search className="size-[16px] shrink-0 text-[#1b1a24]" strokeWidth={2.2} />
                       <input
                         value={query}
                         onChange={(e) => setQuery(e.target.value)}
                         placeholder="Ürün, marka ya da kategori ara"
                         aria-label="Fırsat ara"
-                        className="h-full w-full min-w-0 bg-transparent text-[13px] font-semibold text-[#1b1a24] outline-none placeholder:font-medium placeholder:text-[#8b8798] md:text-[14px]"
+                        className="h-full w-full min-w-0 bg-transparent text-[13px] font-semibold text-[#1b1a24] outline-none placeholder:font-medium placeholder:text-[#8b8798] lg:text-[14px]"
                       />
                       {query && (
                         <button
@@ -483,7 +495,7 @@ export default function App() {
                           ;(document.activeElement as HTMLElement | null)?.blur()
                           document.getElementById('tum-firsatlar')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
                         }}
-                        className="press flex size-[38px] shrink-0 items-center justify-center rounded-full bg-coral text-coral-foreground shadow-[0_8px_16px_-6px_color-mix(in_srgb,var(--coral)_80%,transparent)] md:size-[42px]"
+                        className="press flex size-[38px] shrink-0 items-center justify-center rounded-full bg-coral text-coral-foreground shadow-[0_8px_16px_-6px_color-mix(in_srgb,var(--coral)_80%,transparent)] lg:size-[42px]"
                       >
                         <ArrowRight className="size-[17px]" strokeWidth={2.5} />
                       </button>
@@ -491,7 +503,7 @@ export default function App() {
                   </div>
 
                   {/* Kategori karoları */}
-                  <div className="no-scrollbar -mx-4 mt-3.5 flex gap-2 overflow-x-auto px-4 pb-1 md:mx-0 md:flex-wrap md:px-0">
+                  <div className="no-scrollbar -mx-4 mt-3.5 flex gap-2 overflow-x-auto px-4 pb-1 lg:mx-0 lg:flex-wrap lg:px-0">
                     <CategoryTile icon={LayoutGrid} label="Tümü" active={categoryFilter === 'all'} onClick={() => setCategoryFilter('all')} />
                     {categories.map((cat) => {
                       const Icon = CATEGORY_ICONS[cat] ?? Sparkles
@@ -508,7 +520,7 @@ export default function App() {
                   </div>
                 </header>
 
-                <main className="mx-auto w-full max-w-6xl px-4 pb-28 pt-4 md:px-6 md:pb-16 md:pt-6">
+                <main className="mx-auto w-full max-w-6xl px-4 pb-28 pt-4 lg:px-6 lg:pb-16 lg:pt-6">
                   {status.fallback && (
                     <div className="ios-card mb-4 flex items-center justify-between gap-3 rounded-[24px] border-warn/30 bg-warn/10 p-3.5">
                       <div>
@@ -533,7 +545,7 @@ export default function App() {
                   {!snapshot && !loadError && (
                     <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
                       {Array.from({ length: 6 }).map((_, i) => (
-                        <div key={i} className="ios-card h-[230px] animate-pulse rounded-[22px] md:h-[280px]" />
+                        <div key={i} className="ios-card h-[230px] animate-pulse rounded-[22px] lg:h-[280px]" />
                       ))}
                     </div>
                   )}
@@ -684,7 +696,7 @@ export default function App() {
             )}
 
             {tab === 'saved' && (
-              <main className="mx-auto w-full max-w-6xl px-4 pb-32 pt-2 md:px-6 md:pb-16 md:pt-4">
+              <main className="mx-auto w-full max-w-6xl px-4 pb-32 pt-2 lg:px-6 lg:pb-16 lg:pt-4">
                 <SkyTitle title="Kaydedilenler" subtitle="Beğendiğin fırsatları kalp ile sakla, fiyatı düşünce burada bul." />
                 {savedDeals.length > 0 ? (
                   <div className="mt-5 grid grid-cols-1 gap-3.5 sm:grid-cols-2 sm:gap-4 xl:grid-cols-3">
@@ -771,7 +783,7 @@ export default function App() {
           </div>
 
           {/* Mobil: yüzen alt bar (ortada yükselen mercan tarama butonu) */}
-          <nav className="pointer-events-none fixed inset-x-0 bottom-0 z-40 flex justify-center px-4 pb-3 md:hidden" aria-label="Alt gezinme">
+          <nav className="pointer-events-none fixed inset-x-0 bottom-0 z-40 flex justify-center px-4 pb-3 lg:hidden" aria-label="Alt gezinme">
             <div className="glass-strong pointer-events-auto flex items-center gap-0 rounded-full px-1.5 py-1.5">
               <DockItem icon={Home} label="Fırsatlar" active={tab === 'radar'} onClick={() => changeTab('radar')} />
               <DockItem icon={Heart} label="Kaydedilen" active={tab === 'saved'} onClick={() => changeTab('saved')} badge={favs.length || undefined} />
@@ -803,7 +815,7 @@ function CategoryTile({ icon: Icon, label, active, onClick }: { icon: LucideIcon
       onClick={onClick}
       data-active={active}
       aria-pressed={active}
-      className="sky-tile press flex h-[62px] w-[66px] shrink-0 flex-col items-center justify-center gap-1 rounded-[18px] px-1 text-center md:h-[68px] md:w-[72px]"
+      className="sky-tile press flex h-[62px] w-[66px] shrink-0 flex-col items-center justify-center gap-1 rounded-[18px] px-1 text-center lg:h-[68px] lg:w-[72px]"
     >
       <Icon className="size-[19px]" strokeWidth={2} />
       <span className="line-clamp-1 w-full text-[10px] font-semibold leading-none tracking-[-0.01em]">{label}</span>
@@ -815,7 +827,7 @@ function SectionHead({ title, hint, right }: { title: string; hint?: string; rig
   return (
     <div className="flex items-end justify-between gap-3">
       <div className="min-w-0">
-        <h2 className="text-[18px] font-bold leading-tight tracking-[-0.035em] text-foreground md:text-[21px]">{title}</h2>
+        <h2 className="text-[18px] font-bold leading-tight tracking-[-0.035em] text-foreground lg:text-[21px]">{title}</h2>
         {hint && <p className="mt-0.5 truncate text-[11px] text-ink">{hint}</p>}
       </div>
       {right && <div className="shrink-0">{right}</div>}
@@ -898,10 +910,10 @@ function DockItem({
 function SkyTitle({ title, subtitle }: { title: string; subtitle: string }) {
   return (
     <header className="pt-1">
-      <h1 className="text-[25px] font-bold leading-[1.04] tracking-[-0.04em] md:text-[34px]" style={{ color: 'var(--on-sky)' }}>
+      <h1 className="text-[25px] font-bold leading-[1.04] tracking-[-0.04em] lg:text-[34px]" style={{ color: 'var(--on-sky)' }}>
         {title}
       </h1>
-      <p className="mt-1 max-w-xl text-[11.5px] font-medium md:text-[12.5px]" style={{ color: 'var(--on-sky-soft)' }}>
+      <p className="mt-1 max-w-xl text-[11.5px] font-medium lg:text-[12.5px]" style={{ color: 'var(--on-sky-soft)' }}>
         {subtitle}
       </p>
     </header>
@@ -969,7 +981,7 @@ function AlertsTab({
   const native = hasNativeBridge()
   const granted = perm === 'granted'
   return (
-    <main className="mx-auto w-full max-w-3xl px-4 pb-32 pt-2 md:px-6 md:pb-16 md:pt-4">
+    <main className="mx-auto w-full max-w-3xl px-4 pb-32 pt-2 lg:px-6 lg:pb-16 lg:pt-4">
       <SkyTitle title="Bildirimler" subtitle="Uygulamayı kullanmadığın zamanlarda da yeni fırsatları kaçırma." />
       <div className="mt-5 space-y-4">
         {!granted && (
@@ -1136,7 +1148,7 @@ function SettingsTab({
 }) {
   const version = nativeVersion() || '1.1.0'
   return (
-    <main className="mx-auto w-full max-w-3xl px-4 pb-32 pt-2 md:px-6 md:pb-16 md:pt-4">
+    <main className="mx-auto w-full max-w-3xl px-4 pb-32 pt-2 lg:px-6 lg:pb-16 lg:pt-4">
       <SkyTitle title="Ayarlar" subtitle="Sana göre kişiselleştir." />
       <div className="mt-5 space-y-4">
         {/* İsim */}

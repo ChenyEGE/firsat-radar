@@ -1,0 +1,42 @@
+# Fırsat Radarı — bekçi (watchdog)
+#
+# scan.yml döngüsü ~5.5 saatte bir kendini yeniden başlatır. Bu bekçi 10 dakikada bir
+# çalışır; scan.yml için AKTİF (in_progress/queued) bir çalışma yoksa yenisini başlatır.
+# Böylece döngü çökse bile en geç ~10 dk içinde tarama geri gelir; aktif döngü asla iptal edilmez.
+name: Scan Watchdog
+
+on:
+  schedule:
+    - cron: '*/10 * * * *'
+  workflow_dispatch:
+
+permissions:
+  actions: write
+
+jobs:
+  watchdog:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Aktif tarama döngüsü yoksa başlat
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          echo "Bekçi: scan.yml durumu kontrol ediliyor..."
+          RUNS=$(curl -s \
+            -H "Authorization: Bearer $GH_TOKEN" \
+            -H "Accept: application/vnd.github+json" \
+            -H "User-Agent: firsat-radar-watchdog" \
+            "https://api.github.com/repos/${{ github.repository }}/actions/workflows/scan.yml/runs?per_page=10")
+          ACTIVE=$(echo "$RUNS" | jq '[.workflow_runs[] | select(.status == "in_progress" or .status == "queued" or .status == "waiting" or .status == "requested")] | length')
+          echo "Aktif çalışma sayısı: $ACTIVE"
+          if [ "$ACTIVE" -gt 0 ]; then
+            echo "Döngü çalışıyor, bir şey yapılmadı."
+            exit 0
+          fi
+          echo "Aktif döngü yok — yeni tarama döngüsü başlatılıyor."
+          curl -s -X POST \
+            -H "Authorization: Bearer $GH_TOKEN" \
+            -H "Accept: application/vnd.github+json" \
+            -H "User-Agent: firsat-radar-watchdog" \
+            "https://api.github.com/repos/${{ github.repository }}/actions/workflows/scan.yml/dispatches" \
+            -d '{"ref":"main"}'

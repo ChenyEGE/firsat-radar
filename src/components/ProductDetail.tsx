@@ -121,15 +121,15 @@ export function ProductDetail({ product, onBack, theme, saved, onToggleSave }: P
       transition={{ duration: 0.35, ease: [0.2, 0.8, 0.2, 1] }}
       className="relative min-h-svh overflow-x-clip pb-16"
     >
-      <div className="sky h-[240px] md:h-[340px]" aria-hidden>
+      <div className="sky h-[240px] lg:h-[340px]" aria-hidden>
         <span className="sky-stars" />
         <span className="sky-cloud left-[-8%] top-[10%] h-[70px] w-[240px] opacity-60" />
         <span className="sky-cloud right-[-6%] top-[34%] h-[90px] w-[300px] opacity-45" style={{ animationDelay: '-11s' }} />
       </div>
 
-      <div className="relative z-10 mx-auto w-full max-w-6xl px-4 md:px-6">
+      <div className="relative z-10 mx-auto w-full max-w-6xl px-4 lg:px-6">
         {/* Üst bar */}
-        <div className="flex items-center justify-between gap-2 py-3 md:py-4">
+        <div className="flex items-center justify-between gap-2 py-3 lg:py-4">
           <button
             type="button"
             onClick={onBack}
@@ -176,7 +176,7 @@ export function ProductDetail({ product, onBack, theme, saved, onToggleSave }: P
               )}
             </div>
 
-            <div className="px-1.5 pb-1.5 pt-3 md:px-2.5 md:pb-2.5">
+            <div className="px-1.5 pb-1.5 pt-3 lg:px-2.5 lg:pb-2.5">
               <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[10.5px]">
                 <span className="inline-flex items-center gap-1.5 font-bold" style={{ color: market.color }}>
                   <span className="size-1.5 rounded-full" style={{ background: market.color }} />
@@ -195,13 +195,13 @@ export function ProductDetail({ product, onBack, theme, saved, onToggleSave }: P
                 </span>
               </div>
 
-              <h1 className="mt-1.5 break-words text-balance text-[18px] font-bold leading-[1.14] tracking-[-0.035em] md:text-[22px]">
+              <h1 className="mt-1.5 break-words text-balance text-[18px] font-bold leading-[1.14] tracking-[-0.035em] lg:text-[22px]">
                 {product.name}
               </h1>
               <p className="mt-1 text-[11.5px] leading-relaxed text-ink">{product.hook}</p>
 
               <div className="mt-3 flex flex-wrap items-end gap-x-2.5 gap-y-1">
-                <span className="text-[30px] font-bold leading-none tracking-[-0.045em] tnum md:text-[34px]">{formatTL(product.currentPrice)}</span>
+                <span className="text-[30px] font-bold leading-none tracking-[-0.045em] tnum lg:text-[34px]">{formatTL(product.currentPrice)}</span>
                 <span className="pb-0.5 text-[12.5px] text-ink line-through tnum">{formatTL(product.oldPrice)}</span>
                 <span className="mb-0.5 ml-auto rounded-full px-2 py-0.5 text-[10.5px] font-bold leading-none" style={{ color: vColor, background: `color-mix(in srgb, ${vColor} 12%, transparent)` }}>
                   %{product.discountPct} · {verdictMeta.short}
@@ -244,7 +244,7 @@ export function ProductDetail({ product, onBack, theme, saved, onToggleSave }: P
 
           <div className="flex min-w-0 flex-col gap-4">
             {/* Karar kartı */}
-            <div className="ios-card animate-rise min-w-0 rounded-[24px] p-4 md:p-5">
+            <div className="ios-card animate-rise min-w-0 rounded-[24px] p-4 lg:p-5">
               <div className="flex items-start gap-2.5">
                 <span className="flex size-10 shrink-0 items-center justify-center rounded-[13px]" style={{ color: vColor, background: `color-mix(in srgb, ${vColor} 13%, transparent)` }}>
                   <VerdictIcon className="size-5" />
@@ -311,7 +311,7 @@ export function ProductDetail({ product, onBack, theme, saved, onToggleSave }: P
             </div>
 
             {/* Neden bu karar */}
-            <div className="ios-card min-w-0 rounded-[24px] p-4 md:p-5">
+            <div className="ios-card min-w-0 rounded-[24px] p-4 lg:p-5">
               <h2 className="inline-flex items-center gap-1.5 text-[14.5px] font-bold tracking-[-0.03em]">
                 <span className="flex size-7 items-center justify-center rounded-[10px]" style={{ color: vColor, background: `color-mix(in srgb, ${vColor} 13%, transparent)` }}>
                   <VerdictIcon className="size-3.5" />
@@ -375,10 +375,10 @@ export function ProductDetail({ product, onBack, theme, saved, onToggleSave }: P
         </div>
 
         {/* Fiyat geçmişi */}
-        <div className="ios-card mt-3.5 rounded-[24px] p-3.5 md:p-5">
+        <div className="ios-card mt-3.5 rounded-[24px] p-3.5 lg:p-5">
           <div className="mb-3 flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between">
             <div>
-              <h2 className="inline-flex items-center gap-1.5 text-[14.5px] font-bold tracking-[-0.03em] md:text-[16px]">
+              <h2 className="inline-flex items-center gap-1.5 text-[14.5px] font-bold tracking-[-0.03em] lg:text-[16px]">
                 <span className="flex size-7 items-center justify-center rounded-[10px] bg-coral/10 text-coral">
                   <ChartLine className="size-3.5" />
                 </span>
@@ -411,12 +411,12 @@ export function ProductDetail({ product, onBack, theme, saved, onToggleSave }: P
         </div>
 
         {/* Satıcı karşılaştırması */}
-        <div className="mt-3.5 md:mt-4">
+        <div className="mt-3.5 lg:mt-4">
           <CompareCard product={product} standalone={standalone} comparing={comparing} compareError={compareError} onRefresh={() => void refreshCompare()} />
         </div>
 
         {/* Fiyat değişim günlüğü */}
-        <div className="ios-card mt-3.5 min-w-0 rounded-[24px] p-3.5 md:p-5">
+        <div className="ios-card mt-3.5 min-w-0 rounded-[24px] p-3.5 lg:p-5">
           <h2 className="inline-flex items-center gap-1.5 text-[14.5px] font-bold tracking-[-0.03em]">
             <span className="flex size-7 items-center justify-center rounded-[10px] bg-coral/10 text-coral">
               <History className="size-3.5" />

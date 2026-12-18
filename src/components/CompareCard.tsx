@@ -60,14 +60,14 @@ export function CompareCard({ product, standalone, comparing, compareError, onRe
   }
 
   return (
-    <section className="ios-card min-w-0 overflow-hidden rounded-[24px] p-3.5 md:p-5">
+    <section className="ios-card min-w-0 overflow-hidden rounded-[24px] p-3.5 lg:p-5">
       <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
         <div className="flex items-start gap-3">
           <div className="flex size-9 shrink-0 items-center justify-center rounded-[13px] bg-coral/10 text-coral">
             <Globe className="size-5" />
           </div>
           <div className="min-w-0">
-            <h2 className="text-[15px] font-bold tracking-[-0.03em] md:text-[16.5px]">Tüm satıcılar · en düşük fiyat</h2>
+            <h2 className="text-[15px] font-bold tracking-[-0.03em] lg:text-[16.5px]">Tüm satıcılar · en düşük fiyat</h2>
             <p className="mt-0.5 text-[12px] leading-relaxed text-ink">
               Akakçe'deki satıcı listesi taranır; en düşük <strong className="font-semibold text-foreground/85">kargo dahil toplam</strong>{' '}
               fiyatla karşılaştırılır.

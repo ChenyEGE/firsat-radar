@@ -64,7 +64,7 @@ async function runScan() {
   publish()
   log('yayınlandı', Math.round((Date.now() - t0) / 1000) + 'sn')
   // Akakçe karşılaştırması yayından SONRA ayrı süreçte çalışır; yayını bloklamaz
-  const c = spawnSync(process.execPath, ['scripts/update-compares.mjs', process.env.COMPARE_BATCH || '12', '60000'], {
+  const c = spawnSync(process.execPath, ['scripts/update-compares.mjs', process.env.COMPARE_BATCH || '8', '35000'], {
     cwd: root,
     stdio: 'inherit',
     env: process.env,
@@ -87,6 +87,8 @@ function withTimeout(promise, ms, label) {
 }
 
 let ntfyFails = 0
+/** İşlenmiş ntfy mesaj kimlikleri: `since` kapsayıcı olduğu için aynı mesaj tekrar gelebilir */
+const seenNtfy = new Set()
 
 async function checkTrigger() {
   if (!NTFY) return false
@@ -108,13 +110,22 @@ async function checkTrigger() {
       if (!line.trim()) continue
       try {
         const j = JSON.parse(line)
+        const id = String(j.id || '')
+        if (id && seenNtfy.has(id)) continue
+        if (id) {
+          seenNtfy.add(id)
+          if (seenNtfy.size > 300) {
+            const first = seenNtfy.values().next().value
+            seenNtfy.delete(first)
+          }
+        }
         if (j.event === 'message' && String(j.message || '').includes('scan')) hit = true
       } catch {
         /* ignore */
       }
     }
     // ÖNEMLİ: ntfy `since` kapsayıcıdır; mesajın kendi zamanını since yapmak aynı
-    // mesajı tekrar tekrar döndürür (sonsuz tetikleme). Bu yüzden "şimdi"ye ilerlet.
+    // mesajı tekrar tekrar döndürür. Bu yüzden "şimdi"ye ilerlet (yinelenenler seenNtfy ile elenir).
     if (hit || text.length > 0) lastNtfy = Math.floor(Date.now() / 1000)
     return hit
   } catch (e) {
@@ -148,7 +159,8 @@ async function main() {
       nextScanAt = scanStart + SCAN_EVERY_MS
       if (Date.now() >= nextScanAt) nextScanAt = Date.now()
     } else {
-      await new Promise((r) => setTimeout(r, 6000))
+      // "Yenile" tetiklemesini hızlı yakala (ntfy yoklaması 2.5 sn'de bir)
+      await new Promise((r) => setTimeout(r, 2500))
     }
   }
   await closeEngineBrowser()
