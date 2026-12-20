@@ -138,11 +138,68 @@ export interface ScanStatus {
   } | null
 }
 
+/** Akakçe aktif kampanyası (api6.akakce.com/campaign/active?v=v2) */
+export interface Campaign {
+  id: string
+  source: 'akakce'
+  title: string
+  image: string
+  imageDesktop?: string
+  vendorLogo?: string
+  storeSlug?: string
+  storeName?: string
+  dateRange?: string
+  startAt?: number | null
+  endAt?: number | null
+  url: string
+  external?: boolean
+  color?: string
+  vdCode?: number | null
+  section?: string
+}
+
+/** Akakçe "Son Yakalanan İndirimler" (api6.akakce.com/home/lastDiscounts?v=v4) */
+export interface AkakceDiscount {
+  id: string
+  code: string
+  name: string
+  brand: string
+  price: number | null
+  image: string
+  url: string
+  dropRatio: number
+  sellerCount: number
+  badge: string
+  badgeTone?: string
+  hasSpotCampaign?: boolean
+  unitPrice?: number | null
+  unit?: string
+}
+
+/** Epey "Fırsat Ürünler" (epey.com/firsat-urunler – Cloudflare, gerçek tarayıcı) */
+export interface EpeyDeal {
+  id: string
+  source: 'epey'
+  name: string
+  category: string
+  price: number
+  image: string
+  url: string
+  sellerCount: number | null
+  offerCount: number | null
+  sitesText?: string
+}
+
 export interface Snapshot {
   generatedAt: number
   status: ScanStatus
   products: Product[]
   events: DropEvent[]
+  campaigns?: Campaign[]
+  akakceDiscounts?: AkakceDiscount[]
+  epeyDeals?: EpeyDeal[]
+  epeyTotal?: number
+  campaignsUpdatedAt?: number
 }
 
 export const MARKETPLACES: Record<MarketplaceId, Marketplace> = {

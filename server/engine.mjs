@@ -9,6 +9,7 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { chromium } from 'playwright-core'
 import { comparePrices } from './price-compare.mjs'
+import { loadCampaigns } from './campaigns.mjs'
 import { extractHepsiburadaHtml, extractN11Html, extractAmazonHtml, extractPazaramaHtml, extractMediamarktHtml, extractDefactoHtml } from './fast-extract.mjs'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
@@ -317,6 +318,8 @@ export function buildSnapshot(state, status = {}) {
   const events = state.events
     .filter((e) => productIds.has(e.productId))
     .slice(0, 80)
+  // Güncel kampanyalar (Akakçe api6 + Epey fırsat ürünler) — server/data/campaigns.json
+  const camp = loadCampaigns()
   return {
     generatedAt: now,
     status: {
@@ -330,6 +333,11 @@ export function buildSnapshot(state, status = {}) {
     },
     products,
     events,
+    campaigns: camp.campaigns,
+    akakceDiscounts: camp.akakceDiscounts,
+    epeyDeals: camp.epeyDeals,
+    epeyTotal: camp.epeyTotal,
+    campaignsUpdatedAt: camp.updatedAt,
   }
 }
 

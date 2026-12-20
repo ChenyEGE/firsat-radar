@@ -378,6 +378,10 @@ export default function App() {
     onOpenProduct: openProduct,
     onLoadMore: () => setVisibleCount((c) => c + 24),
     onOpenSettings: () => changeTab('settings'),
+    campaigns: snapshot?.campaigns,
+    akakceDiscounts: snapshot?.akakceDiscounts,
+    epeyDeals: snapshot?.epeyDeals,
+    epeyTotal: snapshot?.epeyTotal,
   }
 
   const skyHeight = tab === 'radar' ? 'h-[360px] max-lg:landscape:h-[290px] lg:h-[460px]' : 'h-[172px] max-lg:landscape:h-[140px] lg:h-[190px]'

@@ -48,9 +48,21 @@ function publish() {
 let cycle = 0
 const SLOW_MARKETS = new Set(['pttavm', 'teknosa'])
 
+let lastCampaignsAt = 0
+
 async function runScan() {
   const t0 = Date.now()
   cycle++
+  // Güncel kampanyalar (Akakçe api6 + Epey fırsat ürünler) her 15 dakikada bir tazelenir
+  if (Date.now() - lastCampaignsAt > 15 * 60_000) {
+    const cc = spawnSync(process.execPath, ['scripts/update-campaigns.mjs', process.env.EPEY_PAGES || '3'], {
+      cwd: root,
+      stdio: 'inherit',
+      env: process.env,
+    })
+    if (cc.status !== 0) log('kampanya hata kodu', cc.status)
+    else lastCampaignsAt = Date.now()
+  }
   // Yavaş (tarayıcı gerektiren) pazar yerleri her 4 turda bir taranır; süre 95 sn ile sınırlı
   const includeSlow = cycle % 4 === 1
   const markets = includeSlow ? MARKETPLACES : MARKETPLACES.filter((m) => !SLOW_MARKETS.has(m))

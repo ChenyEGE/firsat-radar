@@ -26,6 +26,9 @@ import {
   type Deal,
   type MarketplaceId,
   type Product,
+  type AkakceDiscount,
+  type Campaign,
+  type EpeyDeal,
   type ScanStatus,
   type Snapshot,
   type Verdict,
@@ -34,6 +37,7 @@ import type { GridCols } from '@/data/prefs'
 import { DealCard } from '@/components/DealCard'
 import { Button, EmptyState, SectionHeader, Segmented } from '@/components/kit'
 import { DealSkeleton, LoadingScreen } from '@/components/Intro'
+import { CampaignsSection } from '@/components/Campaigns'
 import { cn } from '@/lib/utils'
 
 export const CATEGORY_ICONS: Record<string, LucideIcon> = {
@@ -99,6 +103,10 @@ export interface RadarScreenProps {
   onOpenProduct: (id: string) => void
   onLoadMore: () => void
   onOpenSettings: () => void
+  campaigns?: Campaign[]
+  akakceDiscounts?: AkakceDiscount[]
+  epeyDeals?: EpeyDeal[]
+  epeyTotal?: number
 }
 
 /** Ana ekran üst başlığı (gökyüzü bandı içinde): selamlama, arama, kategoriler. */
@@ -243,6 +251,10 @@ export function RadarList(props: RadarScreenProps) {
     onToggleFav,
     onOpenProduct,
     onLoadMore,
+    campaigns,
+    akakceDiscounts,
+    epeyDeals,
+    epeyTotal,
   } = props
 
   const GridIcon = gridCols === 1 ? LayoutGrid : gridCols === 2 ? Columns2 : Grid2x2
@@ -287,6 +299,14 @@ export function RadarList(props: RadarScreenProps) {
 
         {snapshot && (
           <>
+            {((campaigns && campaigns.length > 0) || (epeyDeals && epeyDeals.length > 0) || (akakceDiscounts && akakceDiscounts.length > 0)) && (
+              <CampaignsSection
+                campaigns={campaigns || []}
+                akakceDiscounts={akakceDiscounts || []}
+                epeyDeals={epeyDeals || []}
+                epeyTotal={epeyTotal || 0}
+              />
+            )}
             <section id="tum-firsatlar" className="scroll-mt-20" aria-label="Tüm fırsatlar">
               <SectionHeader
                 title="Tüm fırsatlar"

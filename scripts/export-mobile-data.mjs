@@ -56,6 +56,11 @@ const pruned = {
   },
   products,
   events: snap.events.slice(0, 40),
+  campaigns: snap.campaigns || [],
+  akakceDiscounts: snap.akakceDiscounts || [],
+  epeyDeals: snap.epeyDeals || [],
+  epeyTotal: snap.epeyTotal || 0,
+  campaignsUpdatedAt: snap.campaignsUpdatedAt || 0,
 }
 
 fs.mkdirSync(outDir, { recursive: true })
@@ -75,7 +80,7 @@ fs.writeFileSync(liveFile, JSON.stringify(live))
 const kb = Math.round(fs.statSync(outFile).size / 1024)
 const liveKb = Math.max(1, Math.round(fs.statSync(liveFile).size / 1024))
 console.log(
-  `[mobile-data] ${outFile} — ${pruned.products.length} ürün, ${pruned.events.length} olay, ${kb} KB · live.json ${liveKb} KB`,
+  `[mobile-data] ${outFile} — ${pruned.products.length} ürün, ${pruned.events.length} olay, ${pruned.campaigns.length} kampanya, ${pruned.epeyDeals.length} Epey fırsatı, ${kb} KB · live.json ${liveKb} KB`,
 )
 
 }
