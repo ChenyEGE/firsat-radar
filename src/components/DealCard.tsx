@@ -80,13 +80,13 @@ function VerdictPill({ verdict, small, iconOnly }: { verdict: Deal['verdict']; s
     <span
       className={cn(
         'inline-flex max-w-full items-center gap-1 overflow-hidden whitespace-nowrap rounded-full font-bold leading-none shadow-[0_6px_16px_-8px_rgba(10,10,30,0.55)]',
-        iconOnly ? 'size-[22px] justify-center' : small ? 'px-1.5 py-1 text-[9px]' : 'px-2 py-1.5 text-[11px]',
+        iconOnly ? 'size-[26px] justify-center' : small ? 'px-2 py-1.5 text-[11px]' : 'px-3 py-2 text-[13.5px]',
       )}
       style={{ background: s.bg, color: s.fg }}
       title={s.label}
       aria-label={s.label}
     >
-      <VerdictIcon verdict={verdict} className={small || iconOnly ? 'size-2.5' : 'size-3'} />
+      <VerdictIcon verdict={verdict} className={small || iconOnly ? 'size-3.5' : 'size-4'} />
       {!iconOnly && (small ? s.short : s.label)}
     </span>
   )
@@ -109,7 +109,7 @@ export function DealCard({ deal, product, now, onOpen, compact, dense, saved, on
             <ProductTile
               product={product}
               className="aspect-square w-full rounded-[15px]"
-              iconClassName="size-7"
+              iconClassName="size-8"
               imageClassName="p-1.5"
             />
             <span className="absolute left-1.5 top-1.5 rounded-full bg-coral px-1.5 py-0.5 text-[10px] font-bold leading-none text-coral-foreground">
@@ -120,14 +120,14 @@ export function DealCard({ deal, product, now, onOpen, compact, dense, saved, on
             </span>
           </div>
           <div className="min-w-0 px-0.5 pb-0.5 pt-1.5">
-            <h3 className="line-clamp-2 min-h-[2.3em] text-[10.5px] font-semibold leading-[1.16] tracking-[-0.01em] text-foreground">
+            <h3 className="line-clamp-2 min-h-[2.3em] text-[12px] font-semibold leading-[1.2] tracking-[-0.01em] text-foreground">
               {title}
             </h3>
             <div className="mt-1 flex flex-wrap items-baseline gap-x-1">
-              <span className="text-[13px] font-bold leading-none tracking-[-0.02em]">{formatTL(deal.price)}</span>
-              <span className="text-[9px] text-ink line-through tnum">{formatTL(deal.oldPrice)}</span>
+              <span className="text-[15px] font-bold leading-none tracking-[-0.02em]">{formatTL(deal.price)}</span>
+              <span className="text-[11px] text-ink line-through tnum">{formatTL(deal.oldPrice)}</span>
             </div>
-            <div className="mt-1 flex items-center gap-1 text-[9px] text-ink">
+            <div className="mt-1.5 flex items-center gap-1 text-[11px] text-ink">
               <span className="size-1.5 shrink-0 rounded-full" style={{ background: market.color }} />
               <span className="truncate">{market.name}</span>
               <span className="ml-auto inline-flex shrink-0 items-center gap-0.5">
@@ -165,11 +165,8 @@ export function DealCard({ deal, product, now, onOpen, compact, dense, saved, on
               iconClassName="size-8 sm:size-11"
               imageClassName="p-2 sm:p-3"
             />
-            <span className="absolute left-1.5 top-1.5 rounded-full bg-coral px-1.5 py-0.5 text-[10px] font-bold leading-none text-coral-foreground sm:left-2 sm:top-2 sm:px-2 sm:py-1 sm:text-[11.5px]">
+            <span className="absolute left-2 top-2 rounded-full bg-coral px-2.5 py-1 text-[12.5px] font-bold leading-none text-coral-foreground sm:left-2 sm:top-2 sm:px-2.5 sm:py-1.5 sm:text-[13px]">
               %{deal.discountPct}
-            </span>
-            <span className="absolute bottom-1.5 left-1.5 sm:hidden">
-              <VerdictPill verdict={deal.verdict} small />
             </span>
             <span className="absolute bottom-2 left-2 hidden sm:inline-flex">
               <VerdictPill verdict={deal.verdict} />
@@ -177,30 +174,33 @@ export function DealCard({ deal, product, now, onOpen, compact, dense, saved, on
           </div>
 
           <div className="flex min-w-0 flex-1 flex-col justify-center pb-1 pl-2.5 pr-9 pt-1 sm:px-1 sm:pb-0.5 sm:pt-2.5">
-            <h3 className="line-clamp-2 text-[12.5px] font-semibold leading-[1.24] tracking-[-0.015em] text-foreground sm:min-h-[2.4em] sm:text-[13px]">
+            <span className="mb-1.5 inline-flex sm:hidden">
+              <VerdictPill verdict={deal.verdict} small />
+            </span>
+            <h3 className="line-clamp-2 text-[15px] font-bold leading-[1.22] tracking-[-0.02em] text-foreground sm:min-h-[2.5em] sm:text-[15.5px]">
               {title}
             </h3>
 
             <div className="mt-1.5 flex items-end justify-between gap-2">
               <div className="min-w-0">
                 <div className="flex flex-wrap items-baseline gap-x-1.5 gap-y-0.5">
-                  <span className="text-[17px] font-bold leading-none tracking-[-0.035em] text-foreground sm:text-[19px]">
+                  <span className="text-[22px] font-bold leading-none tracking-[-0.035em] text-foreground sm:text-[24px]">
                     {formatTL(deal.price)}
                   </span>
-                  <span className="text-[10.5px] text-ink line-through tnum sm:text-[11px]">{formatTL(deal.oldPrice)}</span>
+                  <span className="text-[13px] text-ink line-through tnum sm:text-[14px]">{formatTL(deal.oldPrice)}</span>
                 </div>
               </div>
               <Sparkline history={product.history} verdict={deal.verdict} className="shrink-0 origin-right scale-90" />
             </div>
 
-            <div className="mt-1.5 flex items-center gap-1 text-[10.5px] text-ink">
+            <div className="mt-2 flex items-center gap-1.5 text-[12.5px] text-ink">
               <span className="inline-flex min-w-0 items-center gap-1 font-semibold" style={{ color: market.color }}>
-                <span className="size-1.5 shrink-0 rounded-full" style={{ background: market.color }} />
+                <span className="size-2 shrink-0 rounded-full" style={{ background: market.color }} />
                 <span className="truncate">{market.name}</span>
               </span>
               <span className="hidden shrink-0 text-ink/45 sm:inline">·</span>
               <span className="hidden truncate sm:inline">{categoryLabel(product.category)}</span>
-              <Clock className="ml-auto size-2.5 shrink-0 sm:ml-0" />
+              <Clock className="ml-auto size-3.5 shrink-0 sm:ml-0" />
               <span className="shrink-0">{ago}</span>
               {deal.live && (
                 <span className="ml-auto inline-flex shrink-0 items-center gap-1 rounded-full bg-coral/10 px-1.5 py-0.5 text-[9px] font-bold leading-none text-coral">
@@ -236,7 +236,7 @@ export function DealCard({ deal, product, now, onOpen, compact, dense, saved, on
             iconClassName="size-8"
             imageClassName="p-1.5"
           />
-          <span className="absolute left-1.5 top-1.5 rounded-full bg-coral px-1.5 py-0.5 text-[10px] font-bold leading-none text-coral-foreground">
+          <span className="absolute left-1.5 top-1.5 rounded-full bg-coral px-2 py-1 text-[11.5px] font-bold leading-none text-coral-foreground">
             %{deal.discountPct}
           </span>
           <span className="absolute bottom-1.5 left-1.5">
@@ -245,22 +245,22 @@ export function DealCard({ deal, product, now, onOpen, compact, dense, saved, on
         </div>
 
         <div className="flex flex-1 flex-col px-1 pt-2 pb-0.5">
-          <h3 className="line-clamp-2 min-h-[2.4em] text-[11.5px] font-semibold leading-[1.22] tracking-[-0.015em] text-foreground">
+          <h3 className="line-clamp-2 min-h-[2.4em] text-[13.5px] font-bold leading-[1.22] tracking-[-0.02em] text-foreground">
             {title}
           </h3>
 
           <div className="mt-1.5 flex items-end justify-between gap-2">
             <div className="flex flex-wrap items-baseline gap-x-1.5 gap-y-0.5">
-              <span className="text-[15px] font-bold leading-none tracking-[-0.035em] text-foreground">{formatTL(deal.price)}</span>
-              <span className="text-[10px] text-ink line-through tnum">{formatTL(deal.oldPrice)}</span>
+              <span className="text-[19px] font-bold leading-none tracking-[-0.035em] text-foreground">{formatTL(deal.price)}</span>
+              <span className="text-[12px] text-ink line-through tnum">{formatTL(deal.oldPrice)}</span>
             </div>
           </div>
 
-          <div className="mt-1.5 flex items-center gap-1 text-[9.5px] text-ink">
-            <span className="size-1.5 shrink-0 rounded-full" style={{ background: market.color }} />
+          <div className="mt-1.5 flex items-center gap-1 text-[11px] text-ink">
+            <span className="size-2 shrink-0 rounded-full" style={{ background: market.color }} />
             <span className="truncate">{market.name}</span>
             <span className="text-ink/40">·</span>
-            <Clock className="size-2.5 shrink-0" />
+            <Clock className="size-3 shrink-0" />
             <span className="shrink-0">{ago.replace(' önce', '')}</span>
             {deal.live && <span className="ml-auto size-1.5 shrink-0 rounded-full bg-coral" aria-label="yeni düştü" />}
           </div>

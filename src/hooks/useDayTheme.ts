@@ -61,20 +61,20 @@ export function useDayTheme() {
     root.classList.toggle('dark', isDark)
     const meta = document.querySelector('meta[name="theme-color"]')
     const skyTop: Record<ThemeKey, string> = {
-      morning: '#ff9d6c',
-      day: '#7fbdf8',
-      afternoon: '#ffb765',
-      evening: '#6a5ae0',
-      night: '#070a1e',
+      morning: '#9C3F1D',
+      day: '#0F3D3E',
+      afternoon: '#6F4608',
+      evening: '#33265E',
+      night: '#0A2224',
     }
     if (meta) meta.setAttribute('content', skyTop[theme])
     // Android: durum çubuğu gökyüzünün üst rengi, gezinme çubuğu sayfa zemini
     const bg: Record<ThemeKey, string> = {
-      morning: '#FDF4EE',
-      day: '#F3F4F7',
-      afternoon: '#FBF5EC',
-      evening: '#F8F2F9',
-      night: '#0B0D1B',
+      morning: '#F8F1E9',
+      day: '#F5F1EA',
+      afternoon: '#F6F1E7',
+      evening: '#F4F1F8',
+      night: '#0E1418',
     }
     syncSystemBars(skyTop[theme], bg[theme], !isDark, !isDark)
   }, [theme, isDark])

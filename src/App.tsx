@@ -54,7 +54,8 @@ import { useDealRadar } from '@/hooks/useDealRadar'
 import { FlashDeal } from '@/components/FlashDeal'
 import { DealCard } from '@/components/DealCard'
 import { ProductDetail } from '@/components/ProductDetail'
-import { RadarScreen } from '@/screens/RadarScreen'
+import { RadarHeader, RadarList } from '@/screens/RadarScreen'
+import { IntroSplash } from '@/components/Intro'
 import { Button, EmptyState, Switch } from '@/components/kit'
 import { cn } from '@/lib/utils'
 
@@ -64,11 +65,11 @@ type SortKey = 'new' | 'discount' | 'price'
 type Tab = 'radar' | 'saved' | 'alerts' | 'settings'
 
 const THEME_PREVIEW: Record<ThemeKey, { bg: string; dot: string }> = {
-  morning: { bg: 'linear-gradient(160deg,#ff9d6c,#ffd9c4)', dot: '#ffffff' },
-  day: { bg: 'linear-gradient(160deg,#7fbdf8,#d3e7fd)', dot: '#ffffff' },
-  afternoon: { bg: 'linear-gradient(160deg,#ffb765,#ffe3bd)', dot: '#ffffff' },
-  evening: { bg: 'linear-gradient(160deg,#6a5ae0,#f07aa8 60%,#ffb39a)', dot: '#ffffff' },
-  night: { bg: 'linear-gradient(160deg,#070a1e,#2a2a6a)', dot: '#ffffff' },
+  morning: { bg: 'linear-gradient(160deg,#9c3f1d,#b9502a)', dot: '#ffffff' },
+  day: { bg: 'linear-gradient(160deg,#0f3d3e,#134b4b)', dot: '#ffffff' },
+  afternoon: { bg: 'linear-gradient(160deg,#6f4608,#8a5a0e)', dot: '#ffffff' },
+  evening: { bg: 'linear-gradient(160deg,#33265e,#46337a)', dot: '#ffffff' },
+  night: { bg: 'linear-gradient(160deg,#0a2224,#182b30)', dot: '#ffffff' },
 }
 
 const TABS: { key: Tab; label: string; short: string; icon: LucideIcon }[] = [
@@ -112,17 +113,26 @@ export default function App() {
   const [testMsg, setTestMsg] = useState<string | null>(null)
   const [apiInput, setApiInput] = useState(() => getApiBase())
   const [nameInput, setNameInput] = useState(() => getPrefs().name)
+  const [appNameInput, setAppNameInput] = useState(() => getPrefs().appName)
 
   // İlk açılışta web tercihlerini native tarafa (SharedPreferences) kopyala
   useEffect(() => {
     syncNativePrefs(getPrefs())
   }, [])
 
+  const appName = prefs.appName || 'Fırsat Radarı'
+
+  // Sekme başlığı da seçilen uygulama adını izler
+  useEffect(() => {
+    document.title = `${appName} — Anlık indirimler ve gerçek fiyat geçmişi`
+  }, [appName])
+
   useEffect(() => {
     const onPref = () => {
       const p = getPrefs()
       setPrefsState(p)
       setNameInput(p.name)
+      setAppNameInput(p.appName)
     }
     const onFav = () => setFavs(getFavs())
     const onOpen = (e: Event) => {
@@ -314,18 +324,67 @@ export default function App() {
   )
 
   const brand = (
-    <button type="button" onClick={() => changeTab('radar')} className="press ds-focus ds-hit inline-flex min-h-11 items-center gap-1.5" aria-label="Fırsat Radarı ana sayfa">
-      <span className="flex size-8 items-center justify-center rounded-[11px] bg-coral text-coral-foreground shadow-[0_6px_14px_-6px_color-mix(in_srgb,var(--coral)_85%,transparent)]">
-        <Radar className="size-[18px]" strokeWidth={2.3} />
+    <button type="button" onClick={() => changeTab('radar')} className="press ds-focus ds-hit inline-flex min-h-11 min-w-0 items-center gap-2" aria-label={`${appName} ana sayfa`}>
+      <span className="flex size-10 shrink-0 items-center justify-center rounded-[13px] bg-white text-coral shadow-[0_8px_18px_-8px_rgba(0,0,0,0.45)]">
+        <Radar className="size-[22px]" strokeWidth={2.4} />
       </span>
-      <span className="text-[17px] font-bold leading-none tracking-[-0.045em] text-coral lg:text-[19px]">fırsat radarı</span>
+      <span className="truncate text-[21px] font-extrabold leading-none tracking-[-0.045em] text-white lg:text-[24px]">{appName}</span>
     </button>
   )
 
-  const skyHeight = tab === 'radar' ? 'h-[330px] max-lg:landscape:h-[230px] lg:h-[450px]' : 'h-[150px] max-lg:landscape:h-[120px] lg:h-[170px]'
+  // Üst bant (başlık) sabit yükseklikte: içerik banttan taşmaz, alt kısım kağıt zemin üzerinde kalır
+  const radarProps = {
+    snapshot,
+    products,
+    productMap,
+    status,
+    mode,
+    loadError,
+    now: now.getTime(),
+    dateLine,
+    dayInfo,
+    userName,
+    initial,
+    scanInfo,
+    refreshing,
+    autoLive,
+    refreshMsg,
+    onRefresh: () => void handleRefresh(),
+    query,
+    onQueryChange: setQuery,
+    categoryFilter,
+    onCategoryChange: setCategoryFilter,
+    categories,
+    filteredCount: filtered.length,
+    gridDealsCount: gridDeals.length,
+    stats,
+    gridCols,
+    onCycleGrid: () => {
+      const next: GridCols = gridCols === 1 ? 2 : gridCols === 2 ? 4 : 1
+      setGridCols(next)
+      setGridColsState(next)
+    },
+    sort,
+    onCycleSort: () => setSort((s) => (s === 'new' ? 'discount' : s === 'discount' ? 'price' : 'new')),
+    verdictFilter,
+    onVerdictChange: setVerdictFilter,
+    marketFilter,
+    onMarketChange: setMarketFilter,
+    hasActiveFilters: Boolean(query || verdictFilter !== 'all' || marketFilter !== 'all' || categoryFilter !== 'all' || sort !== 'new'),
+    onClearFilters: clearFilters,
+    visibleDeals,
+    savedMap,
+    onToggleFav: toggleFav,
+    onOpenProduct: openProduct,
+    onLoadMore: () => setVisibleCount((c) => c + 24),
+    onOpenSettings: () => changeTab('settings'),
+  }
+
+  const skyHeight = tab === 'radar' ? 'h-[360px] max-lg:landscape:h-[290px] lg:h-[460px]' : 'h-[172px] max-lg:landscape:h-[140px] lg:h-[190px]'
 
   return (
     <div className="relative min-h-svh">
+      <IntroSplash appName={appName} />
       {/* Anlık düşüş balonu */}
       <AnimatePresence>
         {active && activeProduct && !selectedProduct && (
@@ -344,12 +403,7 @@ export default function App() {
       ) : (
         <>
           {/* Gökyüzü */}
-          <div className={cn('sky', skyHeight)} aria-hidden>
-            <span className="sky-stars" />
-            <span className="sky-cloud left-[-6%] top-[14%] h-[70px] w-[230px] opacity-70" />
-            <span className="sky-cloud right-[-8%] top-[36%] h-[96px] w-[300px] opacity-50" style={{ animationDelay: '-9s' }} />
-            <span className="sky-cloud left-[30%] top-[4%] h-[46px] w-[150px] opacity-40" style={{ animationDelay: '-16s' }} />
-          </div>
+          <div className={cn('sky', skyHeight)} aria-hidden />
 
           <div className="relative z-10">
             {/* Üst gezinme */}
@@ -391,56 +445,18 @@ export default function App() {
             </div>
 
             {tab === 'radar' && (
-              <RadarScreen
-                snapshot={snapshot}
-                products={products}
-                productMap={productMap}
-                status={status}
-                mode={mode}
-                loadError={loadError}
-                now={now.getTime()}
-                dateLine={dateLine}
-                dayInfo={dayInfo}
-                userName={userName}
-                initial={initial}
-                scanInfo={scanInfo}
-                refreshing={refreshing}
-                autoLive={autoLive}
-                refreshMsg={refreshMsg}
-                onRefresh={() => void handleRefresh()}
-                query={query}
-                onQueryChange={setQuery}
-                categoryFilter={categoryFilter}
-                onCategoryChange={setCategoryFilter}
-                categories={categories}
-                filteredCount={filtered.length}
-                gridDealsCount={gridDeals.length}
-                stats={stats}
-                gridCols={gridCols}
-                onCycleGrid={() => {
-                  const next: GridCols = gridCols === 1 ? 2 : gridCols === 2 ? 4 : 1
-                  setGridCols(next)
-                  setGridColsState(next)
-                }}
-                sort={sort}
-                onCycleSort={() => setSort((s) => (s === 'new' ? 'discount' : s === 'discount' ? 'price' : 'new'))}
-                verdictFilter={verdictFilter}
-                onVerdictChange={setVerdictFilter}
-                marketFilter={marketFilter}
-                onMarketChange={setMarketFilter}
-                hasActiveFilters={Boolean(query || verdictFilter !== 'all' || marketFilter !== 'all' || categoryFilter !== 'all' || sort !== 'new')}
-                onClearFilters={clearFilters}
-                visibleDeals={visibleDeals}
-                savedMap={savedMap}
-                onToggleFav={toggleFav}
-                onOpenProduct={openProduct}
-                onLoadMore={() => setVisibleCount((c) => c + 24)}
-                onOpenSettings={() => changeTab('settings')}
-              />
+              <div className={cn('relative', skyHeight)}>
+                <RadarHeader {...radarProps} />
+              </div>
             )}
 
+            {/* Bant bitti: içerik kağıt zemin üzerinde */}
+            <div className={cn('animate-screen-in relative', tab === 'radar' && '-mt-6')}>
+              {tab === 'radar' && <RadarList {...radarProps} />}
+            </div>
+
             {tab === 'saved' && (
-              <main className="mx-auto w-full max-w-6xl px-4 pb-32 pt-2 lg:px-6 lg:pb-16 lg:pt-4">
+              <main className="animate-screen-in mx-auto w-full max-w-6xl px-4 pb-32 pt-1 lg:px-6 lg:pb-16 lg:pt-2">
                 <SkyTitle title="Kaydedilenler" subtitle="Beğendiğin fırsatları kalp ile sakla, fiyatı düşünce burada bul." />
                 {savedDeals.length > 0 ? (
                   <div className="mt-5 grid grid-cols-1 gap-3.5 sm:grid-cols-2 sm:gap-4 xl:grid-cols-3">
@@ -509,6 +525,9 @@ export default function App() {
                 setNameInput={setNameInput}
                 onRefreshChange={(min) => updatePrefs({ refreshMin: min })}
                 onThemeChange={(m) => updatePrefs({ themeMode: m })}
+                appNameInput={appNameInput}
+                setAppNameInput={setAppNameInput}
+                onSaveAppName={() => updatePrefs({ appName: appNameInput.trim() || 'Fırsat Radarı' })}
                 onSaveName={() => updatePrefs({ name: nameInput.trim() || 'Ceyhan' })}
                 onSaveApi={() => {
                   setApiBase(apiInput)
@@ -522,7 +541,7 @@ export default function App() {
           </div>
 
           {/* Mobil: yüzen alt bar (ortada yükselen mercan tarama butonu) */}
-          <nav className="pointer-events-none fixed inset-x-0 bottom-0 z-40 flex justify-center px-4 pb-3 lg:hidden" aria-label="Alt gezinme">
+          <nav className="pointer-events-none fixed inset-x-0 bottom-0 z-40 flex justify-center px-4 pb-[max(12px,var(--safe-bottom))] lg:hidden" aria-label="Alt gezinme">
             <div className="glass-strong pointer-events-auto flex items-center gap-0 rounded-full px-1.5 py-1.5">
               <DockItem icon={Home} label="Fırsatlar" active={tab === 'radar'} onClick={() => changeTab('radar')} />
               <DockItem icon={Heart} label="Kaydedilen" active={tab === 'saved'} onClick={() => changeTab('saved')} badge={favs.length || undefined} />
@@ -531,9 +550,9 @@ export default function App() {
                 onClick={() => void handleRefresh()}
                 disabled={refreshing}
                 aria-label="Yenile ve tara"
-                className="press mx-1 -mt-5 flex size-[46px] shrink-0 items-center justify-center rounded-full bg-coral text-coral-foreground shadow-[0_10px_22px_-8px_color-mix(in_srgb,var(--coral)_85%,transparent)] ring-4 ring-[color:var(--glass-strong)] disabled:opacity-80"
+                className="press ds-focus mx-1 -mt-6 flex size-[54px] shrink-0 items-center justify-center rounded-full bg-coral text-coral-foreground shadow-[0_12px_24px_-8px_color-mix(in_srgb,var(--coral)_85%,transparent)] ring-4 ring-[color:var(--glass-strong)] disabled:opacity-80"
               >
-                <RefreshCw className={cn('size-[19px]', refreshing && 'animate-spin')} strokeWidth={2.4} />
+                <RefreshCw className={cn('size-[23px]', refreshing && 'animate-spin')} strokeWidth={2.5} />
               </button>
               <DockItem icon={Bell} label="Bildirim" active={tab === 'alerts'} onClick={() => changeTab('alerts')} />
               <DockItem icon={Settings} label="Ayarlar" active={tab === 'settings'} onClick={() => changeTab('settings')} />
@@ -566,12 +585,12 @@ function DockItem({
       onClick={onClick}
       aria-current={active ? 'page' : undefined}
       className={cn(
-        'press ds-focus relative flex min-h-11 w-[52px] flex-col items-center justify-center gap-0.5 rounded-full py-1 text-[8.5px] font-semibold leading-none transition-colors',
+        'press ds-focus relative flex min-h-12 w-[62px] flex-col items-center justify-center gap-1 rounded-full py-1 text-[10.5px] font-bold leading-none transition-colors',
         active ? 'text-coral' : 'text-ink',
       )}
     >
       <span className="relative">
-        <Icon className="size-[18px]" strokeWidth={active ? 2.4 : 2} fill={active && Icon === Heart ? 'currentColor' : 'none'} />
+        <Icon className="size-[23px]" strokeWidth={active ? 2.5 : 2.1} fill={active && Icon === Heart ? 'currentColor' : 'none'} />
         {badge ? (
           <span className="absolute -right-2 -top-1.5 min-w-[14px] rounded-full bg-coral px-1 py-0.5 text-center text-[8px] font-bold leading-none text-white">{badge}</span>
         ) : null}
@@ -790,6 +809,9 @@ function SettingsTab({
   setApiInput,
   nameInput,
   setNameInput,
+  appNameInput,
+  setAppNameInput,
+  onSaveAppName,
   onRefreshChange,
   onThemeChange,
   onSaveName,
@@ -806,6 +828,9 @@ function SettingsTab({
   setApiInput: (v: string) => void
   nameInput: string
   setNameInput: (v: string) => void
+  appNameInput: string
+  setAppNameInput: (v: string) => void
+  onSaveAppName: () => void
   onRefreshChange: (min: number) => void
   onThemeChange: (mode: 'auto' | ThemeKey) => void
   onSaveName: () => void
@@ -817,6 +842,28 @@ function SettingsTab({
     <main className="mx-auto w-full max-w-3xl px-4 pb-32 pt-2 lg:px-6 lg:pb-16 lg:pt-4">
       <SkyTitle title="Ayarlar" subtitle="Sana göre kişiselleştir." />
       <div className="mt-5 space-y-4">
+        {/* Uygulama adı */}
+        <div className="ios-card rounded-[26px] p-4">
+          <p className="text-[12px] font-bold uppercase tracking-[0.12em] text-ink">Uygulama adı</p>
+          <p className="mt-2 text-[14px] leading-relaxed text-ink">
+            Üst başlıkta ve açılışta görünen ad. İstediğin ismi yazabilirsin.
+          </p>
+          <div className="mt-3 flex items-center gap-2">
+            <input
+              value={appNameInput}
+              onChange={(e) => setAppNameInput(e.target.value)}
+              onKeyDown={(e) => e.key === 'Enter' && onSaveAppName()}
+              placeholder="Örn. Fırsat Avcısı"
+              aria-label="Uygulama adı"
+              maxLength={24}
+              className="ios-inset h-12 min-w-0 flex-1 rounded-full px-4 text-[16px] font-semibold outline-none placeholder:text-ink/60 focus:border-coral"
+            />
+            <button type="button" onClick={onSaveAppName} className="press ds-focus h-12 shrink-0 rounded-full bg-coral px-6 text-[14px] font-bold text-coral-foreground">
+              Kaydet
+            </button>
+          </div>
+        </div>
+
         {/* İsim */}
         <div className="ios-card rounded-[26px] p-4">
           <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-ink">Selamlama</p>
@@ -842,12 +889,11 @@ function SettingsTab({
         {/* Tema */}
         <div className="ios-card rounded-[26px] p-4">
           <div className="flex items-baseline justify-between gap-2">
-            <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-ink">Gökyüzü teması</p>
+            <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-ink">Tema (günün saatine göre)</p>
             <span className="text-[11px] text-ink">Şu an: {dayLabel} · {currentGreeting}</span>
           </div>
           <p className="mt-2 text-[12px] leading-relaxed text-ink">
-            Otomatik seçildiğinde gökyüzü ve selamlama günün saatine göre değişir: sabah şeftali gün doğumu, gündüz mavi
-            gökyüzü, öğleden sonra altın ışık, akşam gün batımı, gece yıldızlı koyu tema.
+            Otomatik seçildiğinde üst bandın rengi ve selamlama günün saatine göre değişir: sabah kiremit, gündüz koyu yeşil, öğleden sonra kehribar, akşam mor, gece koyu tema.
           </p>
           <div className="mt-3 grid grid-cols-2 gap-2.5 sm:grid-cols-3">
             <button

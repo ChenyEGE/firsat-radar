@@ -53,12 +53,12 @@ export function Segmented<T extends string>({ value, onChange, options, ariaLabe
             aria-selected={active}
             onClick={() => onChange(o.value)}
             className={cn(
-              'press ds-focus inline-flex min-h-9 shrink-0 items-center gap-1.5 rounded-full px-3 py-1.5 text-[12px] font-semibold leading-none transition-colors',
+              'press ds-focus inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-full px-4 py-2 text-[14px] font-bold leading-none transition-colors',
               active ? 'bg-foreground text-background' : 'bg-card text-foreground ring-1 ring-border',
             )}
             style={!active && o.color ? { color: o.color } : undefined}
           >
-            {o.color && <span className="size-1.5 rounded-full" style={{ background: o.color }} />}
+            {o.color && <span className="size-2 rounded-full" style={{ background: o.color }} />}
             {o.label}
           </button>
         )

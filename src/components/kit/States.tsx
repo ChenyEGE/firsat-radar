@@ -20,12 +20,12 @@ export function EmptyState({ icon, title, description, action, className }: Empt
   return (
     <div className={cn('ios-card animate-rise flex flex-col items-center rounded-[24px] px-6 py-10 text-center', className)}>
       {icon && (
-        <div className="flex size-12 items-center justify-center rounded-full bg-coral/10 text-coral [&_svg]:size-5" aria-hidden>
+        <div className="flex size-14 items-center justify-center rounded-full bg-coral/10 text-coral [&_svg]:size-6" aria-hidden>
           {icon}
         </div>
       )}
-      <h3 className="mt-3 text-[14.5px] font-bold tracking-[-0.02em]">{title}</h3>
-      {description && <p className="mt-1.5 max-w-sm text-[12.5px] leading-relaxed text-ink">{description}</p>}
+      <h3 className="mt-3 text-[17px] font-bold tracking-[-0.02em]">{title}</h3>
+      {description && <p className="mt-1.5 max-w-sm text-[14px] leading-relaxed text-ink">{description}</p>}
       {action && <div className="mt-4">{action}</div>}
     </div>
   )
@@ -45,8 +45,8 @@ export function SectionHeader({ title, caption, actions, className }: SectionHea
   return (
     <div className={cn('flex items-end justify-between gap-3', className)}>
       <div className="min-w-0">
-        <h2 className="text-[18px] font-bold leading-tight tracking-[-0.035em] text-foreground lg:text-[21px]">{title}</h2>
-        {caption && <p className="mt-0.5 truncate text-[11.5px] text-ink">{caption}</p>}
+        <h2 className="text-[21px] font-bold leading-tight tracking-[-0.03em] text-foreground lg:text-[25px]">{title}</h2>
+        {caption && <p className="mt-1 truncate text-[13px] text-ink">{caption}</p>}
       </div>
       {actions && <div className="flex shrink-0 items-center gap-1.5">{actions}</div>}
     </div>

@@ -62,15 +62,15 @@ public class MainActivity extends Activity {
         Window window = getWindow();
         // Android 15+ edge-to-edge: durum çubuğu alanında kök görünümün rengi görünür.
         // Başlangıçta gökyüzünün üst rengi (mavi) verilir; JS tema değişince günceller.
-        window.setStatusBarColor(Color.parseColor("#7FBDF8"));
-        window.setNavigationBarColor(Color.parseColor("#F7F8FB"));
+        window.setStatusBarColor(Color.parseColor("#0F3D3E"));
+        window.setNavigationBarColor(Color.parseColor("#F5F1EA"));
         applyBarIcons(true, true);
 
         handleIntent(getIntent());
 
         FrameLayout root = new FrameLayout(this);
         rootView = root;
-        applyRootBackground(Color.parseColor("#7FBDF8"), Color.parseColor("#F3F4F7"));
+        applyRootBackground(Color.parseColor("#0F3D3E"), Color.parseColor("#F5F1EA"));
         root.setOnApplyWindowInsetsListener(new View.OnApplyWindowInsetsListener() {
             @Override
             public android.view.WindowInsets onApplyWindowInsets(View v, android.view.WindowInsets insets) {
@@ -94,7 +94,7 @@ public class MainActivity extends Activity {
         });
 
         webView = new WebView(this);
-        webView.setBackgroundColor(Color.parseColor("#F3F4F7"));
+        webView.setBackgroundColor(Color.parseColor("#F5F1EA"));
 
         WebSettings s = webView.getSettings();
         s.setJavaScriptEnabled(true);

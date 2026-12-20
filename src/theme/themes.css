@@ -1,340 +1,333 @@
 /*
- * Fırsat Radarı — Tema token'ları (tek kaynak).
+ * Fırsat Radarı — "Büyük Yazı" tema token'ları (tek kaynak).
  *
- * İki anlamlı tema + 5 "ruh hali" (mood):
- *   :root / day        → açık tema, mavi gökyüzü
- *   morning            → açık tema, şeftali gün doğumu
- *   afternoon          → açık tema, altın öğleden sonra
- *   evening            → açık tema, mor-pembe gün batımı
- *   night              → koyu tema, yıldızlı gece
+ * 55-60 yaş kullanıcı için okunaklı, yüksek kontrastlı, sıcak kağıt zeminli tasarım dili.
+ * İki anlamlı tema + 5 ruh hali (mood); ruh hali yalnızca üst bant rengini (--sky*),
+ * zemin tonunu ve vurguyu değiştirir. Bileşenlerde sabit hex kullanılmaz.
  *
- * Semantik katman: --bg/--fg/--muted-fg/--border/--surface/--card/--accent/--accent-fg/
- * --success/--warning/--danger/--info ve bunların shadcn eşdeğerleri.
- * Ruh hali katmanı yalnızca gökyüzü (--sky*, --on-sky*), zemin tonu ve vurguyu değiştirir.
- * Bileşenlerde sabit hex kullanılmaz; sınıflar bu değişkenleri tüketir.
+ *   day        → sıcak kağıt zemin + koyu yeşil üst bant
+ *   morning    → şeftali-kiremit üst bant
+ *   afternoon  → kehribar-kahve üst bant
+ *   evening    → erik-mor üst bant
+ *   night      → koyu tema (gece okuması)
  */
 
 :root,
 html[data-theme='day'] {
   --radius: 1rem;
-  --background: #f3f4f7;
-  --foreground: #1b1a24;
+  --background: #f5f1ea;
+  --foreground: #1b2330;
   --card: #ffffff;
-  --card-foreground: #1b1a24;
+  --card-foreground: #1b2330;
   --popover: #ffffff;
-  --popover-foreground: #1b1a24;
-  --primary: #1b1a24;
+  --popover-foreground: #1b2330;
+  --primary: #1b2330;
   --primary-foreground: #ffffff;
-  --secondary: #f1eff4;
-  --secondary-foreground: #1b1a24;
-  --muted: #f1eff4;
-  --muted-foreground: #7d7a8c;
-  --accent: #f4eef1;
-  --accent-foreground: #1b1a24;
-  --destructive: #e5484d;
-  --border: rgba(27, 26, 40, 0.08);
-  --input: rgba(27, 26, 40, 0.12);
-  --ring: #ff385c;
-  --chart-1: #12a75a;
-  --chart-2: #3b82f6;
-  --chart-3: #f59e0b;
-  --chart-4: #e5484d;
-  --chart-5: #8a879c;
+  --secondary: #eee8dd;
+  --secondary-foreground: #1b2330;
+  --muted: #efeae0;
+  --muted-foreground: #5c5a55;
+  --accent: #f7ebe6;
+  --accent-foreground: #1b2330;
+  --destructive: #c62828;
+  --border: rgba(27, 35, 48, 0.12);
+  --input: rgba(27, 35, 48, 0.16);
+  --ring: #e8452c;
+  --chart-1: #1f8a4c;
+  --chart-2: #2f6fdb;
+  --chart-3: #b86e00;
+  --chart-4: #c62828;
+  --chart-5: #5c5a55;
   --sidebar: #ffffff;
-  --sidebar-foreground: #1b1a24;
-  --sidebar-primary: #1b1a24;
+  --sidebar-foreground: #1b2330;
+  --sidebar-primary: #1b2330;
   --sidebar-primary-foreground: #ffffff;
-  --sidebar-accent: #f4eef1;
-  --sidebar-accent-foreground: #1b1a24;
-  --sidebar-border: rgba(27, 26, 40, 0.08);
-  --sidebar-ring: #ff385c;
+  --sidebar-accent: #f7ebe6;
+  --sidebar-accent-foreground: #1b2330;
+  --sidebar-border: rgba(27, 35, 48, 0.12);
+  --sidebar-ring: #e8452c;
 
-  --signal: #12a75a;
+  --signal: #1f8a4c;
   --signal-foreground: #ffffff;
-  --coral: #ff385c;
+  --coral: #e8452c;
   --coral-foreground: #ffffff;
-  --warn: #de8a00;
-  --hot: #e5484d;
-  --info: #3b82f6;
-  --ink: #7d7a8c;
-  --surface: #f4f2f7;
-  --surface-2: #eceaeff2;
-  --glass: rgba(255, 255, 255, 0.66);
-  --glass-strong: rgba(255, 255, 255, 0.86);
-  --glass-solid: rgba(255, 255, 255, 0.975);
-  --glass-line: rgba(255, 255, 255, 0.6);
-  --shadow-card: 0 12px 32px -22px rgba(30, 25, 70, 0.35), 0 1px 2px rgba(30, 25, 70, 0.04);
+  --warn: #b86e00;
+  --hot: #c62828;
+  --info: #2f6fdb;
+  --ink: #5c5a55;
+  --surface: #f1ece3;
+  --surface-2: #e9e2d6;
+  --glass: rgba(255, 255, 255, 0.78);
+  --glass-strong: rgba(255, 252, 247, 0.94);
+  --glass-solid: rgba(255, 252, 248, 0.985);
+  --glass-line: rgba(27, 35, 48, 0.1);
+  --shadow-card: 0 10px 26px -18px rgba(40, 30, 15, 0.35), 0 1px 2px rgba(40, 30, 15, 0.06);
   --backdrop: var(--background);
-  --scrim: rgba(15, 14, 30, 0.4);
+  --scrim: rgba(15, 16, 20, 0.45);
 
-  /* gökyüzü katmanları */
-  --sky: linear-gradient(180deg, #7fbdf8 0%, #a9d3fc 34%, #d3e7fd 68%, #f3f4f7 100%);
-  --sky-glow-1: rgba(255, 255, 255, 0.55);
-  --sky-glow-2: rgba(255, 255, 255, 0.35);
-  --on-sky: #0f2544;
-  --on-sky-soft: rgba(15, 37, 68, 0.72);
-  --on-sky-glass: rgba(255, 255, 255, 0.4);
-  --on-sky-line: rgba(255, 255, 255, 0.55);
-  --tile-bg: rgba(255, 255, 255, 0.62);
+  /* üst bant (eski "gökyüzü") */
+  --sky: linear-gradient(180deg, #0f3d3e 0%, #134b4b 100%);
+  --sky-glow-1: rgba(255, 255, 255, 0.05);
+  --sky-glow-2: rgba(255, 255, 255, 0.04);
+  --on-sky: #ffffff;
+  --on-sky-soft: rgba(255, 255, 255, 0.78);
+  --on-sky-glass: rgba(255, 255, 255, 0.12);
+  --on-sky-line: rgba(255, 255, 255, 0.22);
+  --tile-bg: rgba(255, 255, 255, 0.1);
   --tile-active: #ffffff;
-  --tint: #ffe9ee;
+  --tint: #fbe9e4;
 }
 
 html[data-theme='morning'] {
-  --background: #fdf4ee;
-  --foreground: #241a18;
+  --background: #f8f1e9;
+  --foreground: #2a1d16;
   --card: #ffffff;
-  --card-foreground: #241a18;
+  --card-foreground: #2a1d16;
   --popover: #ffffff;
-  --popover-foreground: #241a18;
-  --primary: #241a18;
+  --popover-foreground: #2a1d16;
+  --primary: #2a1d16;
   --primary-foreground: #ffffff;
-  --secondary: #f9ebe1;
-  --secondary-foreground: #241a18;
-  --muted: #f9ebe1;
-  --muted-foreground: #8a7268;
-  --accent: #f9ece4;
-  --accent-foreground: #241a18;
-  --destructive: #d9484d;
-  --border: rgba(60, 30, 20, 0.08);
-  --input: rgba(60, 30, 20, 0.12);
-  --ring: #ff4f6d;
+  --secondary: #f1e5d8;
+  --secondary-foreground: #2a1d16;
+  --muted: #f2e8dc;
+  --muted-foreground: #66564a;
+  --accent: #f9ebe1;
+  --accent-foreground: #2a1d16;
+  --destructive: #c62828;
+  --border: rgba(60, 35, 20, 0.13);
+  --input: rgba(60, 35, 20, 0.16);
+  --ring: #d9532b;
   --sidebar: #ffffff;
-  --sidebar-foreground: #241a18;
-  --sidebar-primary: #241a18;
+  --sidebar-foreground: #2a1d16;
+  --sidebar-primary: #2a1d16;
   --sidebar-primary-foreground: #ffffff;
-  --sidebar-accent: #f9ece4;
-  --sidebar-accent-foreground: #241a18;
-  --sidebar-border: rgba(60, 30, 20, 0.08);
-  --sidebar-ring: #ff4f6d;
+  --sidebar-accent: #f9ebe1;
+  --sidebar-accent-foreground: #2a1d16;
+  --sidebar-border: rgba(60, 35, 20, 0.13);
+  --sidebar-ring: #d9532b;
 
-  --signal: #12995a;
+  --signal: #1c8449;
   --signal-foreground: #ffffff;
-  --coral: #ff4f6d;
+  --coral: #d9532b;
   --coral-foreground: #ffffff;
-  --warn: #c97a00;
-  --hot: #d9484d;
-  --info: #3b7ee8;
-  --ink: #8a7268;
-  --surface: #f8eee6;
-  --surface-2: #f3e5d9;
-  --glass: rgba(255, 251, 247, 0.68);
-  --glass-strong: rgba(255, 252, 248, 0.88);
-  --glass-solid: rgba(255, 253, 250, 0.975);
-  --glass-line: rgba(255, 255, 255, 0.62);
-  --shadow-card: 0 12px 32px -22px rgba(90, 40, 20, 0.32), 0 1px 2px rgba(90, 40, 20, 0.04);
+  --warn: #a86200;
+  --hot: #c62828;
+  --info: #2f6fdb;
+  --ink: #66564a;
+  --surface: #f3ebdf;
+  --surface-2: #ece1d2;
+  --glass: rgba(255, 251, 246, 0.8);
+  --glass-strong: rgba(255, 252, 248, 0.94);
+  --glass-solid: rgba(255, 253, 250, 0.985);
+  --glass-line: rgba(60, 35, 20, 0.1);
+  --shadow-card: 0 10px 26px -18px rgba(70, 40, 20, 0.35), 0 1px 2px rgba(70, 40, 20, 0.06);
   --backdrop: var(--background);
-  --scrim: rgba(40, 20, 10, 0.4);
+  --scrim: rgba(30, 18, 10, 0.45);
 
-  --sky: linear-gradient(180deg, #ff9d6c 0%, #ffbc94 30%, #ffd9c4 62%, #fdf4ee 100%);
-  --sky-glow-1: rgba(255, 236, 190, 0.65);
-  --sky-glow-2: rgba(255, 255, 255, 0.4);
-  --on-sky: #3a1a0c;
-  --on-sky-soft: rgba(58, 26, 12, 0.72);
-  --on-sky-glass: rgba(255, 246, 238, 0.42);
-  --on-sky-line: rgba(255, 255, 255, 0.58);
-  --tile-bg: rgba(255, 250, 245, 0.66);
+  --sky: linear-gradient(180deg, #9c3f1d 0%, #b9502a 100%);
+  --sky-glow-1: rgba(255, 255, 255, 0.05);
+  --sky-glow-2: rgba(255, 255, 255, 0.04);
+  --on-sky: #ffffff;
+  --on-sky-soft: rgba(255, 255, 255, 0.8);
+  --on-sky-glass: rgba(255, 255, 255, 0.13);
+  --on-sky-line: rgba(255, 255, 255, 0.24);
+  --tile-bg: rgba(255, 255, 255, 0.11);
   --tile-active: #ffffff;
-  --tint: #ffeadf;
+  --tint: #fbe7dc;
 }
 
 html[data-theme='afternoon'] {
-  --background: #fbf5ec;
-  --foreground: #261c0e;
+  --background: #f6f1e7;
+  --foreground: #281f10;
   --card: #ffffff;
-  --card-foreground: #261c0e;
+  --card-foreground: #281f10;
   --popover: #ffffff;
-  --popover-foreground: #261c0e;
-  --primary: #261c0e;
+  --popover-foreground: #281f10;
+  --primary: #281f10;
   --primary-foreground: #ffffff;
-  --secondary: #f6ecdc;
-  --secondary-foreground: #261c0e;
-  --muted: #f6ecdc;
-  --muted-foreground: #857259;
-  --accent: #f7ede0;
-  --accent-foreground: #261c0e;
-  --destructive: #d9484d;
-  --border: rgba(60, 40, 10, 0.08);
-  --input: rgba(60, 40, 10, 0.12);
-  --ring: #ff4d6a;
+  --secondary: #efe7d7;
+  --secondary-foreground: #281f10;
+  --muted: #f0e8d9;
+  --muted-foreground: #5e5646;
+  --accent: #f7eee0;
+  --accent-foreground: #281f10;
+  --destructive: #c62828;
+  --border: rgba(55, 40, 15, 0.13);
+  --input: rgba(55, 40, 15, 0.16);
+  --ring: #c26a12;
   --sidebar: #ffffff;
-  --sidebar-foreground: #261c0e;
-  --sidebar-primary: #261c0e;
+  --sidebar-foreground: #281f10;
+  --sidebar-primary: #281f10;
   --sidebar-primary-foreground: #ffffff;
-  --sidebar-accent: #f7ede0;
-  --sidebar-accent-foreground: #261c0e;
-  --sidebar-border: rgba(60, 40, 10, 0.08);
-  --sidebar-ring: #ff4d6a;
+  --sidebar-accent: #f7eee0;
+  --sidebar-accent-foreground: #281f10;
+  --sidebar-border: rgba(55, 40, 15, 0.13);
+  --sidebar-ring: #c26a12;
 
-  --signal: #12995a;
+  --signal: #1c8449;
   --signal-foreground: #ffffff;
-  --coral: #ff4d6a;
+  --coral: #c26a12;
   --coral-foreground: #ffffff;
-  --warn: #c07a00;
-  --hot: #d9484d;
-  --info: #3b7ee8;
-  --ink: #857259;
-  --surface: #f6efe4;
-  --surface-2: #f0e6d6;
-  --glass: rgba(255, 252, 246, 0.68);
-  --glass-strong: rgba(255, 253, 248, 0.88);
-  --glass-solid: rgba(255, 253, 249, 0.975);
-  --glass-line: rgba(255, 255, 255, 0.62);
-  --shadow-card: 0 12px 32px -22px rgba(80, 50, 10, 0.3), 0 1px 2px rgba(80, 50, 10, 0.04);
+  --warn: #a05c00;
+  --hot: #c62828;
+  --info: #2f6fdb;
+  --ink: #5e5646;
+  --surface: #f1eadc;
+  --surface-2: #e9dfcc;
+  --glass: rgba(255, 252, 246, 0.8);
+  --glass-strong: rgba(255, 253, 248, 0.94);
+  --glass-solid: rgba(255, 253, 249, 0.985);
+  --glass-line: rgba(55, 40, 15, 0.1);
+  --shadow-card: 0 10px 26px -18px rgba(70, 50, 15, 0.35), 0 1px 2px rgba(70, 50, 15, 0.06);
   --backdrop: var(--background);
-  --scrim: rgba(40, 25, 5, 0.4);
+  --scrim: rgba(30, 22, 8, 0.45);
 
-  --sky: linear-gradient(180deg, #ffb765 0%, #ffcd90 30%, #ffe3bd 64%, #fbf5ec 100%);
-  --sky-glow-1: rgba(255, 248, 214, 0.62);
-  --sky-glow-2: rgba(255, 255, 255, 0.4);
-  --on-sky: #3a2408;
-  --on-sky-soft: rgba(58, 36, 8, 0.72);
-  --on-sky-glass: rgba(255, 248, 232, 0.42);
-  --on-sky-line: rgba(255, 255, 255, 0.58);
-  --tile-bg: rgba(255, 251, 243, 0.66);
+  --sky: linear-gradient(180deg, #6f4608 0%, #8a5a0e 100%);
+  --sky-glow-1: rgba(255, 255, 255, 0.05);
+  --sky-glow-2: rgba(255, 255, 255, 0.04);
+  --on-sky: #ffffff;
+  --on-sky-soft: rgba(255, 255, 255, 0.8);
+  --on-sky-glass: rgba(255, 255, 255, 0.13);
+  --on-sky-line: rgba(255, 255, 255, 0.24);
+  --tile-bg: rgba(255, 255, 255, 0.11);
   --tile-active: #ffffff;
-  --tint: #ffeed8;
+  --tint: #f9ecd6;
 }
 
 html[data-theme='evening'] {
-  --background: #f8f2f9;
-  --foreground: #241a33;
+  --background: #f4f1f8;
+  --foreground: #221c30;
   --card: #ffffff;
-  --card-foreground: #241a33;
+  --card-foreground: #221c30;
   --popover: #ffffff;
-  --popover-foreground: #241a33;
-  --primary: #241a33;
+  --popover-foreground: #221c30;
+  --primary: #221c30;
   --primary-foreground: #ffffff;
-  --secondary: #f2e9f5;
-  --secondary-foreground: #241a33;
-  --muted: #f2e9f5;
-  --muted-foreground: #7f6f92;
-  --accent: #f4eaf5;
-  --accent-foreground: #241a33;
-  --destructive: #e5484d;
-  --border: rgba(40, 25, 60, 0.08);
-  --input: rgba(40, 25, 60, 0.12);
-  --ring: #ff3f6c;
+  --secondary: #ebe5f2;
+  --secondary-foreground: #221c30;
+  --muted: #ede8f3;
+  --muted-foreground: #5d5570;
+  --accent: #f1eaf7;
+  --accent-foreground: #221c30;
+  --destructive: #c62828;
+  --border: rgba(40, 28, 70, 0.13);
+  --input: rgba(40, 28, 70, 0.16);
+  --ring: #d93a5c;
   --sidebar: #ffffff;
-  --sidebar-foreground: #241a33;
-  --sidebar-primary: #241a33;
+  --sidebar-foreground: #221c30;
+  --sidebar-primary: #221c30;
   --sidebar-primary-foreground: #ffffff;
-  --sidebar-accent: #f4eaf5;
-  --sidebar-accent-foreground: #241a33;
-  --sidebar-border: rgba(40, 25, 60, 0.08);
-  --sidebar-ring: #ff3f6c;
+  --sidebar-accent: #f1eaf7;
+  --sidebar-accent-foreground: #221c30;
+  --sidebar-border: rgba(40, 28, 70, 0.13);
+  --sidebar-ring: #d93a5c;
 
-  --signal: #12a15a;
+  --signal: #1c8449;
   --signal-foreground: #ffffff;
-  --coral: #ff3f6c;
+  --coral: #d93a5c;
   --coral-foreground: #ffffff;
-  --warn: #d08a00;
-  --hot: #e5484d;
-  --info: #4f7df0;
-  --ink: #7f6f92;
-  --surface: #f3ecf6;
-  --surface-2: #ece2f1;
-  --glass: rgba(255, 250, 255, 0.66);
-  --glass-strong: rgba(255, 251, 255, 0.86);
-  --glass-solid: rgba(255, 252, 255, 0.975);
-  --glass-line: rgba(255, 255, 255, 0.6);
-  --shadow-card: 0 12px 32px -22px rgba(60, 25, 90, 0.34), 0 1px 2px rgba(60, 25, 90, 0.04);
+  --warn: #a86200;
+  --hot: #c62828;
+  --info: #2f6fdb;
+  --ink: #5d5570;
+  --surface: #eee8f5;
+  --surface-2: #e6ddef;
+  --glass: rgba(255, 251, 255, 0.8);
+  --glass-strong: rgba(255, 252, 255, 0.94);
+  --glass-solid: rgba(255, 253, 255, 0.985);
+  --glass-line: rgba(40, 28, 70, 0.1);
+  --shadow-card: 0 10px 26px -18px rgba(40, 25, 80, 0.35), 0 1px 2px rgba(40, 25, 80, 0.06);
   --backdrop: var(--background);
-  --scrim: rgba(25, 12, 45, 0.45);
+  --scrim: rgba(18, 10, 35, 0.5);
 
-  --sky: linear-gradient(180deg, #6a5ae0 0%, #9b6fe6 24%, #f07aa8 56%, #ffb39a 78%, #f8f2f9 100%);
-  --sky-glow-1: rgba(255, 214, 190, 0.5);
-  --sky-glow-2: rgba(190, 170, 255, 0.4);
+  --sky: linear-gradient(180deg, #33265e 0%, #46337a 100%);
+  --sky-glow-1: rgba(255, 255, 255, 0.05);
+  --sky-glow-2: rgba(255, 255, 255, 0.04);
   --on-sky: #ffffff;
   --on-sky-soft: rgba(255, 255, 255, 0.8);
-  --on-sky-glass: rgba(255, 255, 255, 0.24);
-  --on-sky-line: rgba(255, 255, 255, 0.42);
-  --tile-bg: rgba(255, 252, 255, 0.3);
+  --on-sky-glass: rgba(255, 255, 255, 0.13);
+  --on-sky-line: rgba(255, 255, 255, 0.24);
+  --tile-bg: rgba(255, 255, 255, 0.11);
   --tile-active: #ffffff;
-  --tint: #f5e6fb;
+  --tint: #f2e6f8;
 }
 
 html[data-theme='night'] {
-  --background: #0b0d1b;
-  --foreground: #f3f2ff;
-  --card: rgba(255, 255, 255, 0.062);
-  --card-foreground: #f3f2ff;
-  --popover: #171a2e;
-  --popover-foreground: #f3f2ff;
-  --primary: #f3f2ff;
-  --primary-foreground: #12131f;
-  --secondary: rgba(255, 255, 255, 0.08);
-  --secondary-foreground: #f3f2ff;
-  --muted: rgba(255, 255, 255, 0.06);
-  --muted-foreground: #9a9ab8;
-  --accent: rgba(255, 255, 255, 0.09);
-  --accent-foreground: #f3f2ff;
-  --destructive: #ff5d5d;
-  --border: rgba(255, 255, 255, 0.11);
-  --input: rgba(255, 255, 255, 0.14);
-  --ring: #ff4d6d;
-  --chart-1: #34d399;
-  --chart-2: #60a5fa;
-  --chart-3: #fbbf24;
-  --chart-4: #ff5d5d;
-  --chart-5: #8a94a2;
-  --sidebar: #12142a;
-  --sidebar-foreground: #f3f2ff;
-  --sidebar-primary: #f3f2ff;
-  --sidebar-primary-foreground: #12131f;
-  --sidebar-accent: rgba(255, 255, 255, 0.08);
-  --sidebar-accent-foreground: #f3f2ff;
-  --sidebar-border: rgba(255, 255, 255, 0.1);
-  --sidebar-ring: #ff4d6d;
+  --background: #0e1418;
+  --foreground: #f2f5f4;
+  --card: #18222a;
+  --card-foreground: #f2f5f4;
+  --popover: #1c2831;
+  --popover-foreground: #f2f5f4;
+  --primary: #f2f5f4;
+  --primary-foreground: #10181c;
+  --secondary: #22303a;
+  --secondary-foreground: #f2f5f4;
+  --muted: #1f2b33;
+  --muted-foreground: #a8b6bd;
+  --accent: #2a2220;
+  --accent-foreground: #f2f5f4;
+  --destructive: #ff6b6b;
+  --border: rgba(255, 255, 255, 0.14);
+  --input: rgba(255, 255, 255, 0.18);
+  --ring: #ff7a5c;
+  --chart-1: #4cc98a;
+  --chart-2: #6aa8ff;
+  --chart-3: #f5b041;
+  --chart-4: #ff6b6b;
+  --chart-5: #a8b6bd;
+  --sidebar: #121a20;
+  --sidebar-foreground: #f2f5f4;
+  --sidebar-primary: #f2f5f4;
+  --sidebar-primary-foreground: #10181c;
+  --sidebar-accent: #22303a;
+  --sidebar-accent-foreground: #f2f5f4;
+  --sidebar-border: rgba(255, 255, 255, 0.14);
+  --sidebar-ring: #ff7a5c;
 
-  --signal: #34d399;
-  --signal-foreground: #052016;
-  --coral: #ff4d6d;
-  --coral-foreground: #ffffff;
-  --warn: #fbbf24;
-  --hot: #ff5d5d;
-  --info: #60a5fa;
-  --ink: #9a9ab8;
-  --surface: rgba(255, 255, 255, 0.055);
-  --surface-2: rgba(255, 255, 255, 0.035);
-  --glass: rgba(18, 20, 44, 0.62);
-  --glass-strong: rgba(14, 16, 36, 0.86);
-  --glass-solid: rgba(15, 17, 36, 0.975);
-  --glass-line: rgba(255, 255, 255, 0.12);
-  --shadow-card: 0 18px 40px -24px rgba(0, 0, 0, 0.8);
+  --signal: #3fbf7f;
+  --signal-foreground: #04210f;
+  --coral: #ff7a5c;
+  --coral-foreground: #2a0e06;
+  --warn: #f5a623;
+  --hot: #ff6b6b;
+  --info: #6aa8ff;
+  --ink: #a8b6bd;
+  --surface: #1f2b33;
+  --surface-2: #263540;
+  --glass: rgba(24, 34, 42, 0.86);
+  --glass-strong: rgba(20, 30, 37, 0.95);
+  --glass-solid: rgba(22, 32, 40, 0.985);
+  --glass-line: rgba(255, 255, 255, 0.16);
+  --shadow-card: 0 14px 32px -20px rgba(0, 0, 0, 0.8), 0 1px 2px rgba(0, 0, 0, 0.4);
   --backdrop: var(--background);
-  --scrim: rgba(2, 4, 14, 0.62);
+  --scrim: rgba(0, 0, 0, 0.62);
 
-  --sky: linear-gradient(180deg, #070a1e 0%, #111640 34%, #1e1b4a 62%, #0b0d1b 100%);
-  --sky-glow-1: rgba(94, 84, 220, 0.42);
-  --sky-glow-2: rgba(255, 77, 109, 0.22);
-  --on-sky: #f3f2ff;
-  --on-sky-soft: rgba(243, 242, 255, 0.72);
+  --sky: linear-gradient(180deg, #0a2224 0%, #0f3033 100%);
+  --sky-glow-1: rgba(255, 255, 255, 0.04);
+  --sky-glow-2: rgba(255, 255, 255, 0.03);
+  --on-sky: #f2f5f4;
+  --on-sky-soft: rgba(242, 245, 244, 0.78);
   --on-sky-glass: rgba(255, 255, 255, 0.1);
-  --on-sky-line: rgba(255, 255, 255, 0.16);
-  --tile-bg: rgba(255, 255, 255, 0.08);
+  --on-sky-line: rgba(255, 255, 255, 0.18);
+  --tile-bg: rgba(255, 255, 255, 0.09);
   --tile-active: #ffffff;
-  --tint: #1a1c38;
+  --tint: #1b2a30;
 }
 
-
-/* ------------------------------------------------------------------
- * Türetilmiş (alias) token'lar — tüm temalarda geçerli, tek yerde.
- * Ruh haline özel tanımlar bu bloğun üstünde; buradakiler onları
- * color-mix ile türetir, böylece her temada otomatik uyumlu olur.
- * ------------------------------------------------------------------ */
+/* Türetilmiş token'lar — tüm temalarda geçerli. */
 :root {
-  --coral-soft: color-mix(in srgb, var(--coral) 12%, transparent);
-  --signal-soft: color-mix(in srgb, var(--signal) 12%, transparent);
-  --warn-foreground: #1f1400;
-  --warn-soft: color-mix(in srgb, var(--warn) 12%, transparent);
+  --coral-soft: color-mix(in srgb, var(--coral) 14%, transparent);
+  --signal-soft: color-mix(in srgb, var(--signal) 14%, transparent);
+  --warn-foreground: #ffffff;
+  --warn-soft: color-mix(in srgb, var(--warn) 14%, transparent);
   --info-foreground: #ffffff;
-  --info-soft: color-mix(in srgb, var(--info) 12%, transparent);
+  --info-soft: color-mix(in srgb, var(--info) 14%, transparent);
   --hot-foreground: #ffffff;
-  --hot-soft: color-mix(in srgb, var(--hot) 12%, transparent);
+  --hot-soft: color-mix(in srgb, var(--hot) 14%, transparent);
 
-  --shadow-float: 0 18px 44px -18px rgba(25, 22, 60, 0.42);
-  --shadow-sheet: 0 -24px 60px -20px rgba(15, 14, 40, 0.45);
+  --shadow-float: 0 18px 44px -18px rgba(25, 22, 20, 0.42);
+  --shadow-sheet: 0 -24px 60px -20px rgba(15, 14, 20, 0.45);
 
   --dur-fast: 140ms;
   --dur-base: 220ms;
@@ -347,7 +340,7 @@ html[data-theme='night'] {
   --safe-bottom: env(safe-area-inset-bottom, 0px);
 }
 html[data-theme='night'] {
-  --warn-foreground: #1f1400;
+  --warn-foreground: #2a1a00;
   --info-foreground: #04213f;
   --hot-foreground: #2a0505;
   --shadow-float: 0 18px 44px -14px rgba(0, 0, 0, 0.7);

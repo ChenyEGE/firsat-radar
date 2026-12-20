@@ -140,11 +140,11 @@ export type ToneKey = keyof typeof TONE
 
 /** Ruh hali (mood) meta bilgisi: selamlama + gökyüzü üst rengi (durum çubuğu için). */
 export const MOOD = {
-  morning: { greeting: 'Günaydın', period: 'Sabah', skyTop: '#FF9D6C', ground: '#FDF4EE', dark: false },
-  day: { greeting: 'Merhaba', period: 'Gündüz', skyTop: '#7FBDF8', ground: '#F3F4F7', dark: false },
-  afternoon: { greeting: 'Tünaydın', period: 'Öğleden sonra', skyTop: '#FFB765', ground: '#FBF5EC', dark: false },
-  evening: { greeting: 'İyi akşamlar', period: 'Akşam', skyTop: '#6A5AE0', ground: '#F8F2F9', dark: false },
-  night: { greeting: 'İyi geceler', period: 'Gece', skyTop: '#070A1E', ground: '#0B0D1B', dark: true },
+  morning: { greeting: 'Günaydın', period: 'Sabah', skyTop: '#9C3F1D', ground: '#F8F1E9', dark: false },
+  day: { greeting: 'Merhaba', period: 'Gündüz', skyTop: '#0F3D3E', ground: '#F5F1EA', dark: false },
+  afternoon: { greeting: 'Tünaydın', period: 'Öğleden sonra', skyTop: '#6F4608', ground: '#F6F1E7', dark: false },
+  evening: { greeting: 'İyi akşamlar', period: 'Akşam', skyTop: '#33265E', ground: '#F4F1F8', dark: false },
+  night: { greeting: 'İyi geceler', period: 'Gece', skyTop: '#0A2224', ground: '#0E1418', dark: true },
 } as const
 
 export type MoodKey = keyof typeof MOOD

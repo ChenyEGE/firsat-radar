@@ -101,35 +101,12 @@
   background: var(--sky);
   overflow: hidden;
   pointer-events: none;
+  border-radius: 0 0 28px 28px;
+  box-shadow: 0 14px 30px -24px rgba(0, 0, 0, 0.45);
 }
 .sky::before,
-.sky::after {
-  content: '';
-  position: absolute;
-  border-radius: 999px;
-  filter: blur(46px);
-}
-.sky::before {
-  width: 62%;
-  height: 52%;
-  left: -12%;
-  top: 8%;
-  background: var(--sky-glow-1);
-}
-.sky::after {
-  width: 56%;
-  height: 48%;
-  right: -10%;
-  top: 30%;
-  background: var(--sky-glow-2);
-}
-.sky-cloud {
-  position: absolute;
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.5);
-  filter: blur(18px);
-  animation: cloud-drift 26s ease-in-out infinite alternate;
-}
+.sky::after { content: none; }
+.sky-cloud { display: none; }
 html[data-theme='night'] .sky-cloud {
   background: rgba(190, 190, 255, 0.12);
   filter: blur(1px);
@@ -138,24 +115,7 @@ html[data-theme='night'] .sky-cloud {
   from { transform: translateX(-16px); }
   to { transform: translateX(22px); }
 }
-.sky-stars {
-  display: none;
-  position: absolute;
-  inset: 0;
-  background-image:
-    radial-gradient(1.4px 1.4px at 12% 18%, #fff 60%, transparent),
-    radial-gradient(1.2px 1.2px at 28% 42%, #fff 60%, transparent),
-    radial-gradient(1.6px 1.6px at 46% 12%, #fff 60%, transparent),
-    radial-gradient(1px 1px at 62% 34%, #fff 60%, transparent),
-    radial-gradient(1.5px 1.5px at 78% 16%, #fff 60%, transparent),
-    radial-gradient(1.1px 1.1px at 90% 46%, #fff 60%, transparent),
-    radial-gradient(1.2px 1.2px at 8% 58%, #fff 60%, transparent),
-    radial-gradient(1.3px 1.3px at 36% 70%, #fff 60%, transparent),
-    radial-gradient(1px 1px at 70% 62%, #fff 60%, transparent);
-  opacity: 0.75;
-  animation: stars-twinkle 5s ease-in-out infinite alternate;
-}
-html[data-theme='night'] .sky-stars { display: block; }
+.sky-stars { display: none; }
 @keyframes stars-twinkle {
   from { opacity: 0.45; }
   to { opacity: 0.9; }
@@ -485,4 +445,76 @@ input[type='range'].ios-range::-moz-range-thumb {
 
 @media (prefers-reduced-motion: reduce) {
   .animate-sheet-up, .animate-fade-in, .animate-toast-in, .ds-skeleton { animation: none; }
+}
+
+
+/* ---------- Mobil-native temel (mobile-native skill) ---------- */
+html {
+  -webkit-tap-highlight-color: transparent;
+  overscroll-behavior: none;
+  touch-action: manipulation;
+}
+body {
+  overscroll-behavior-y: none;
+}
+button, a, [role='button'], .press {
+  touch-action: manipulation;
+}
+button, [role='button'] {
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+input, textarea, select {
+  font-size: 16px; /* iOS odakta yakınlaştırmayı önler */
+}
+@media (hover: none), (pointer: coarse) {
+  .hover-lift:hover { transform: none; }
+}
+
+/* ---------- Açılış (introy) ve yüklenme animasyonları ---------- */
+@keyframes intro-ring {
+  0% { transform: scale(0.55); opacity: 0; }
+  35% { opacity: 0.9; }
+  100% { transform: scale(2.1); opacity: 0; }
+}
+@keyframes intro-logo {
+  0% { transform: scale(0.6) rotate(-18deg); opacity: 0; }
+  60% { transform: scale(1.06) rotate(2deg); opacity: 1; }
+  100% { transform: scale(1) rotate(0deg); opacity: 1; }
+}
+@keyframes intro-sweep {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+@keyframes intro-rise {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.intro-logo { animation: intro-logo 0.7s var(--ease-spring) both; }
+.intro-ring { animation: intro-ring 1.8s ease-out infinite; }
+.intro-sweep { animation: intro-sweep 1.6s linear infinite; transform-origin: center; }
+.intro-text { animation: intro-rise 0.6s var(--ease-out) 0.25s both; }
+.intro-sub { animation: intro-rise 0.6s var(--ease-out) 0.42s both; }
+
+/* Radar tarama göstergesi (yüklenme ekranı) */
+@keyframes radar-spin { to { transform: rotate(360deg); } }
+.radar-spin { animation: radar-spin 1.5s linear infinite; transform-origin: center; }
+@keyframes dot-bounce {
+  0%, 80%, 100% { transform: translateY(0); opacity: 0.35; }
+  40% { transform: translateY(-5px); opacity: 1; }
+}
+.loading-dot { display: inline-block; width: 7px; height: 7px; border-radius: 999px; background: var(--coral); animation: dot-bounce 1.2s ease-in-out infinite; }
+.loading-dot:nth-child(2) { animation-delay: 0.15s; }
+.loading-dot:nth-child(3) { animation-delay: 0.3s; }
+
+/* Giriş: içerik yumuşak yükselir */
+@keyframes screen-in {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.animate-screen-in { animation: screen-in 0.42s var(--ease-out) both; }
+
+@media (prefers-reduced-motion: reduce) {
+  .intro-logo, .intro-ring, .intro-sweep, .intro-text, .intro-sub, .radar-spin, .loading-dot, .animate-screen-in { animation: none; }
 }

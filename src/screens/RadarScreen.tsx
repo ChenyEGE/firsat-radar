@@ -32,7 +32,8 @@ import {
 } from '@/data/types'
 import type { GridCols } from '@/data/prefs'
 import { DealCard } from '@/components/DealCard'
-import { Button, EmptyState, SectionHeader, Segmented, Skeleton } from '@/components/kit'
+import { Button, EmptyState, SectionHeader, Segmented } from '@/components/kit'
+import { DealSkeleton, LoadingScreen } from '@/components/Intro'
 import { cn } from '@/lib/utils'
 
 export const CATEGORY_ICONS: Record<string, LucideIcon> = {
@@ -100,16 +101,10 @@ export interface RadarScreenProps {
   onOpenSettings: () => void
 }
 
-/** Ana ekran — gökyüzü başlığı (selamlama, arama, kategoriler) + tüm fırsatlar listesi. */
-export function RadarScreen(props: RadarScreenProps) {
+/** Ana ekran üst başlığı (gökyüzü bandı içinde): selamlama, arama, kategoriler. */
+export function RadarHeader(props: RadarScreenProps) {
   const {
-    snapshot,
     products,
-    productMap,
-    status,
-    mode,
-    loadError,
-    now,
     dateLine,
     dayInfo,
     userName,
@@ -118,40 +113,18 @@ export function RadarScreen(props: RadarScreenProps) {
     refreshing,
     autoLive,
     refreshMsg,
-    onRefresh,
     query,
     onQueryChange,
     categoryFilter,
     onCategoryChange,
     categories,
-    filteredCount,
-    gridDealsCount,
-    stats,
-    gridCols,
-    onCycleGrid,
-    sort,
-    onCycleSort,
-    verdictFilter,
-    onVerdictChange,
-    marketFilter,
-    onMarketChange,
-    hasActiveFilters,
-    onClearFilters,
-    visibleDeals,
-    savedMap,
-    onToggleFav,
-    onOpenProduct,
-    onLoadMore,
     onOpenSettings,
   } = props
 
   const scrollToList = () => {
     ;(document.activeElement as HTMLElement | null)?.blur()
-    document.getElementById('tum-firsatlar')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+    document.getElementById('tum-firsatlar')?.scrollIntoView({ behavior: 'smooth', block: 'start', inline: 'nearest' })
   }
-
-  const GridIcon = gridCols === 1 ? LayoutGrid : gridCols === 2 ? Columns2 : Grid2x2
-  const gridLabel = gridCols === 1 ? '1 sıra' : gridCols === 2 ? '2 sütun' : '4 sütun'
 
   return (
     <>
@@ -159,19 +132,19 @@ export function RadarScreen(props: RadarScreenProps) {
       <header className="mx-auto w-full max-w-6xl px-4 pt-4 lg:px-6 lg:pt-7">
         <div className="flex items-end justify-between gap-4">
           <div className="min-w-0">
-            <p className="text-[11px] font-semibold capitalize tracking-[-0.005em]" style={{ color: 'var(--on-sky-soft)' }}>
+            <p className="text-[13px] font-semibold capitalize tracking-[-0.005em]" style={{ color: 'var(--on-sky-soft)' }}>
               {dateLine} · {dayInfo.periodLabel}
             </p>
-            <h1 className="mt-1 text-[25px] font-bold leading-[1.02] tracking-[-0.045em] sm:text-[32px] lg:text-[42px]" style={{ color: 'var(--on-sky)' }}>
+            <h1 className="mt-1.5 text-[31px] font-extrabold leading-[1.04] tracking-[-0.04em] sm:text-[38px] lg:text-[48px]" style={{ color: 'var(--on-sky)' }}>
               {dayInfo.greeting}, {userName}
             </h1>
-            <p className="mt-1.5 text-[11.5px] font-medium lg:mt-2 lg:text-[12.5px]" style={{ color: 'var(--on-sky-soft)' }}>
+            <p className="mt-2 text-[13.5px] font-medium lg:mt-2.5 lg:text-[15px]" style={{ color: 'var(--on-sky-soft)' }}>
               {refreshing && autoLive
                 ? 'Tarama başlatıldı, sonuçlar birazdan geliyor…'
                 : `${formatNumber(products.length)} ürün${scanInfo ? ` · ${scanInfo}` : ''}`}
             </p>
             {refreshMsg && (
-              <p className="mt-1.5 inline-flex rounded-full bg-white/80 px-3 py-1 text-[11px] font-semibold text-coral">{refreshMsg}</p>
+              <p className="mt-2 inline-flex rounded-full bg-white/90 px-3.5 py-1.5 text-[13px] font-semibold text-coral">{refreshMsg}</p>
             )}
           </div>
           <button
@@ -187,10 +160,10 @@ export function RadarScreen(props: RadarScreenProps) {
 
         {/* Arama hapı */}
         <div
-          className="mt-3 flex h-12 max-w-[560px] items-center gap-2.5 rounded-full bg-white/95 pl-4 pr-1.5 shadow-[0_16px_36px_-22px_rgba(20,20,60,0.55)] ring-1 ring-white/70 backdrop-blur-xl lg:mt-4 lg:h-[52px]"
+          className="mt-4 flex h-[58px] max-w-[600px] items-center gap-3 rounded-full bg-white pl-5 pr-2 shadow-[0_16px_36px_-20px_rgba(0,0,0,0.55)] lg:mt-5 lg:h-[62px]"
           role="search"
         >
-          <Search className="size-4 shrink-0 text-[#1b1a24]" strokeWidth={2.2} aria-hidden />
+          <Search className="size-5 shrink-0 text-[#1b1a24]" strokeWidth={2.4} aria-hidden />
           <input
             value={query}
             onChange={(e) => onQueryChange(e.target.value)}
@@ -198,14 +171,14 @@ export function RadarScreen(props: RadarScreenProps) {
             aria-label="Fırsat ara"
             enterKeyHint="search"
             onKeyDown={(e) => e.key === 'Enter' && scrollToList()}
-            className="h-full w-full min-w-0 bg-transparent text-[13.5px] font-semibold text-[#1b1a24] outline-none placeholder:font-medium placeholder:text-[#8b8798] lg:text-[14px]"
+            className="h-full w-full min-w-0 bg-transparent text-[16px] font-semibold text-[#1b1a24] outline-none placeholder:font-medium placeholder:text-[#6f6b66] lg:text-[17px]"
           />
           {query && (
             <button
               type="button"
               aria-label="Aramayı temizle"
               onClick={() => onQueryChange('')}
-              className="press ds-focus flex size-8 shrink-0 items-center justify-center rounded-full bg-[#f1eff4] text-[#1b1a24]"
+              className="press ds-focus flex size-10 shrink-0 items-center justify-center rounded-full bg-[#efeae0] text-[#1b1a24]"
             >
               <X className="size-3.5" />
             </button>
@@ -214,9 +187,9 @@ export function RadarScreen(props: RadarScreenProps) {
             type="button"
             aria-label="Aramayı göster"
             onClick={scrollToList}
-            className="press ds-focus flex size-11 shrink-0 items-center justify-center rounded-full bg-coral text-coral-foreground shadow-[0_8px_16px_-6px_color-mix(in_srgb,var(--coral)_80%,transparent)]"
+            className="press ds-focus flex size-12 shrink-0 items-center justify-center rounded-full bg-coral text-coral-foreground shadow-[0_8px_16px_-6px_color-mix(in_srgb,var(--coral)_80%,transparent)]"
           >
-            <ArrowRight className="size-[18px]" strokeWidth={2.5} />
+            <ArrowRight className="size-[22px]" strokeWidth={2.6} />
           </button>
         </div>
 
@@ -237,8 +210,45 @@ export function RadarScreen(props: RadarScreenProps) {
           })}
         </div>
       </header>
+    </>
+  )
+}
 
-      {/* ---------- Liste ---------- */}
+export function RadarList(props: RadarScreenProps) {
+  const {
+    snapshot,
+    products,
+    productMap,
+    status,
+    mode,
+    loadError,
+    now,
+    refreshing,
+    onRefresh,
+    filteredCount,
+    gridDealsCount,
+    stats,
+    gridCols,
+    onCycleGrid,
+    sort,
+    onCycleSort,
+    verdictFilter,
+    onVerdictChange,
+    marketFilter,
+    onMarketChange,
+    hasActiveFilters,
+    onClearFilters,
+    visibleDeals,
+    savedMap,
+    onToggleFav,
+    onOpenProduct,
+    onLoadMore,
+  } = props
+
+  const GridIcon = gridCols === 1 ? LayoutGrid : gridCols === 2 ? Columns2 : Grid2x2
+  const gridLabel = gridCols === 1 ? '1 sıra' : gridCols === 2 ? '2 sütun' : '4 sütun'
+
+  return (
       <main className="mx-auto w-full max-w-6xl px-4 pb-28 pt-4 lg:px-6 lg:pb-16 lg:pt-6">
         {status.fallback && (
           <div className="ios-card mb-4 flex items-center justify-between gap-3 rounded-[20px] border-warn/30 bg-warn/10 p-3.5" role="alert">
@@ -265,17 +275,13 @@ export function RadarScreen(props: RadarScreenProps) {
         )}
 
         {!snapshot && !loadError && (
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3" aria-busy="true" aria-label="Fırsatlar yükleniyor">
-            {Array.from({ length: 6 }).map((_, i) => (
-              <div key={i} className="ios-card rounded-[20px] p-2">
-                <Skeleton className="aspect-[4/3] w-full rounded-[15px]" />
-                <div className="space-y-2 px-1 pb-1 pt-2.5">
-                  <Skeleton className="h-3 w-[85%] rounded-full" />
-                  <Skeleton className="h-3 w-[55%] rounded-full" />
-                  <Skeleton className="mt-2 h-5 w-[40%] rounded-full" />
-                </div>
-              </div>
-            ))}
+          <div aria-busy="true" aria-label="Fırsatlar yükleniyor">
+            <LoadingScreen title="Fırsatlar hazırlanıyor…" hint="Pazar yerlerindeki indirimler getiriliyor. Bu birkaç saniye sürebilir." />
+            <div className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
+              {Array.from({ length: 3 }).map((_, i) => (
+                <DealSkeleton key={i} />
+              ))}
+            </div>
           </div>
         )}
 
@@ -284,13 +290,14 @@ export function RadarScreen(props: RadarScreenProps) {
             <section id="tum-firsatlar" className="scroll-mt-20" aria-label="Tüm fırsatlar">
               <SectionHeader
                 title="Tüm fırsatlar"
-                caption={`${formatNumber(filteredCount)} fırsat · ${stats.real} gerçek · ${stats.suspicious} şüpheli`}
+                caption={`${formatNumber(filteredCount)} fırsat · ${stats.real} gerçek`}
                 actions={
                   <>
                     <Button
                       size="sm"
                       variant="outline"
-                      icon={<GridIcon className="size-3.5" />}
+                      className="h-10 px-4 text-[13px]"
+                      icon={<GridIcon className="size-4" />}
                       onClick={onCycleGrid}
                       aria-label={`Görünümü değiştir (şu an: ${gridLabel})`}
                       title={gridLabel}
@@ -300,7 +307,8 @@ export function RadarScreen(props: RadarScreenProps) {
                     <Button
                       size="sm"
                       variant="outline"
-                      icon={<SlidersHorizontal className="size-3.5" />}
+                      className="h-10 px-4 text-[13px]"
+                      icon={<SlidersHorizontal className="size-4" />}
                       onClick={onCycleSort}
                       aria-label={`Sıralamayı değiştir (şu an: ${SORT_LABEL[sort]})`}
                     >
@@ -402,14 +410,13 @@ export function RadarScreen(props: RadarScreenProps) {
               )}
             </section>
 
-            <p className="mx-auto mt-10 max-w-xl text-center text-[11.5px] leading-relaxed text-ink/85">
+            <p className="mx-auto mt-10 max-w-xl text-center text-[12.5px] leading-relaxed text-ink/85">
               Ürün adları, fiyatlar ve bağlantılar Trendyol, Hepsiburada, Amazon TR, N11, Pazarama, MediaMarkt, DeFacto, PttAVM ve
               Teknosa arama sayfalarından taranır. Fiyatlar mağaza tarafında değişebilir. Bağlantılar satış ortaklığı içermez.
             </p>
           </>
         )}
       </main>
-    </>
   )
 }
 
@@ -417,7 +424,7 @@ function CountLabel({ count, children }: { count: number; children: ReactNode })
   return (
     <>
       {children}
-      <span className="rounded-full bg-background/15 px-1.5 py-0.5 text-[10px] font-bold tnum">{formatNumber(count)}</span>
+      <span className="rounded-full bg-background/15 px-2 py-0.5 text-[12px] font-bold tnum">{formatNumber(count)}</span>
     </>
   )
 }
@@ -430,10 +437,10 @@ function CategoryTile({ icon: Icon, label, active, onClick }: { icon: LucideIcon
       aria-selected={active}
       onClick={onClick}
       data-active={active}
-      className="sky-tile press ds-focus flex h-[62px] w-[66px] shrink-0 flex-col items-center justify-center gap-1 rounded-[18px] px-1 text-center lg:h-[68px] lg:w-[72px]"
+      className="sky-tile press ds-focus flex h-[74px] w-[78px] shrink-0 flex-col items-center justify-center gap-1.5 rounded-[20px] px-1 text-center lg:h-[80px] lg:w-[84px]"
     >
-      <Icon className="size-[19px]" strokeWidth={2} />
-      <span className="line-clamp-1 w-full text-[10px] font-semibold leading-none tracking-[-0.01em]">{label}</span>
+      <Icon className="size-[24px]" strokeWidth={2.1} />
+      <span className="line-clamp-1 w-full text-[11.5px] font-bold leading-none tracking-[-0.01em]">{label}</span>
     </button>
   )
 }
@@ -445,11 +452,11 @@ function MarketChip({ active, onClick, children, color }: { active: boolean; onC
       onClick={onClick}
       aria-pressed={active}
       className={cn(
-        'press ds-focus inline-flex min-h-9 shrink-0 items-center gap-1.5 rounded-full px-3 py-1.5 text-[11.5px] font-semibold leading-none transition-colors',
+        'press ds-focus inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-full px-4 py-2 text-[13.5px] font-bold leading-none transition-colors',
         active ? 'bg-foreground text-background' : 'bg-card text-foreground ring-1 ring-border',
       )}
     >
-      {color && <span className="size-1.5 rounded-full" style={{ background: color }} />}
+      {color && <span className="size-2 rounded-full" style={{ background: color }} />}
       {children}
     </button>
   )

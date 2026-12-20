@@ -20,6 +20,8 @@ export interface NotifyConfig {
 }
 
 export interface Prefs {
+  /** Uygulama / site adı (Ayarlar'dan değiştirilebilir) */
+  appName: string
   name: string
   refreshMin: number
   themeMode: ThemeMode
@@ -48,6 +50,7 @@ export function setGridCols(v: GridCols) {
   }
 }
 export const DEFAULT_NAME = 'Ceyhan'
+export const DEFAULT_APP_NAME = 'Fırsat Radarı'
 
 /** Kaydedilen (kalp) ürün kimlikleri */
 export function getFavs(): string[] {
@@ -77,6 +80,7 @@ export const DEFAULT_NOTIFY: NotifyConfig = {
 }
 
 const DEFAULTS: Prefs = {
+  appName: DEFAULT_APP_NAME,
   name: DEFAULT_NAME,
   refreshMin: DEFAULT_REFRESH_MIN,
   themeMode: 'auto',
@@ -85,12 +89,14 @@ const DEFAULTS: Prefs = {
 
 function readRaw(): Prefs {
   try {
+    const appName = localStorage.getItem('firsat.appName')
     const name = localStorage.getItem('firsat.name')
     const refreshMin = Number(localStorage.getItem('firsat.refreshMin'))
     const themeMode = (localStorage.getItem('firsat.themeMode') || 'auto') as ThemeMode
     const nRaw = localStorage.getItem('firsat.notify')
     const n = nRaw ? (JSON.parse(nRaw) as Partial<NotifyConfig>) : {}
     return {
+      appName: appName?.trim() || DEFAULTS.appName,
       name: name || DEFAULTS.name,
       refreshMin: Number.isFinite(refreshMin) && refreshMin >= 1 ? refreshMin : DEFAULTS.refreshMin,
       themeMode: ['auto', 'morning', 'day', 'afternoon', 'evening', 'night'].includes(themeMode)
@@ -128,6 +134,7 @@ export function savePrefs(partial: Partial<Prefs>) {
     notify: { ...cur.notify, ...(partial.notify || {}) },
   }
   try {
+    localStorage.setItem('firsat.appName', next.appName)
     localStorage.setItem('firsat.name', next.name)
     localStorage.setItem('firsat.refreshMin', String(next.refreshMin))
     localStorage.setItem('firsat.themeMode', next.themeMode)
