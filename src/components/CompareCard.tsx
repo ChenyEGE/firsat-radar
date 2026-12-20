@@ -1,5 +1,6 @@
 import { ArrowUpRight, CheckCircle2, Globe, Info, RefreshCw, Store, TriangleAlert } from 'lucide-react'
 import { MARKETPLACES, formatDateTime, formatTL, type Product } from '@/data/types'
+import { Button } from '@/components/kit'
 import { cn } from '@/lib/utils'
 
 interface CompareCardProps {
@@ -76,15 +77,16 @@ export function CompareCard({ product, standalone, comparing, compareError, onRe
           </div>
         </div>
         {!standalone && (
-          <button
-            type="button"
+          <Button
+            variant="dark"
+            size="sm"
+            className="self-start"
             onClick={onRefresh}
-            disabled={comparing}
-            className="press inline-flex h-8 shrink-0 items-center gap-1.5 self-start rounded-full bg-foreground px-3.5 text-[11px] font-bold text-background disabled:opacity-60"
+            loading={comparing}
+            icon={!comparing ? <RefreshCw className="size-3.5" /> : undefined}
           >
-            <RefreshCw className={cn('size-3.5', comparing && 'animate-spin')} />
             {comparing ? 'Sorgulanıyor…' : compare ? 'Yenile' : 'Fiyatları sorgula'}
-          </button>
+          </Button>
         )}
       </div>
 

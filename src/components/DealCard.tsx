@@ -176,7 +176,7 @@ export function DealCard({ deal, product, now, onOpen, compact, dense, saved, on
             </span>
           </div>
 
-          <div className="flex min-w-0 flex-1 flex-col justify-center px-2.5 pb-1 pt-1 sm:px-1 sm:pb-0.5 sm:pt-2.5">
+          <div className="flex min-w-0 flex-1 flex-col justify-center pb-1 pl-2.5 pr-9 pt-1 sm:px-1 sm:pb-0.5 sm:pt-2.5">
             <h3 className="line-clamp-2 text-[12.5px] font-semibold leading-[1.24] tracking-[-0.015em] text-foreground sm:min-h-[2.4em] sm:text-[13px]">
               {title}
             </h3>

@@ -36,16 +36,20 @@ export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   trailing?: ReactNode
   /** Tam genişlik */
   block?: boolean
+  /** İşlem sürerken dönen gösterge + devre dışı */
+  loading?: boolean
 }
 
 export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button(
-  { variant = 'accent', size = 'md', icon, trailing, block, className, children, type = 'button', ...rest },
+  { variant = 'accent', size = 'md', icon, trailing, block, loading, className, children, type = 'button', disabled, ...rest },
   ref,
 ) {
   return (
     <button
       ref={ref}
       type={type}
+      disabled={disabled || loading}
+      aria-busy={loading || undefined}
       className={cn(
         'press ds-focus inline-flex shrink-0 select-none items-center justify-center whitespace-nowrap rounded-full font-bold leading-none transition-[filter,background,opacity] disabled:pointer-events-none disabled:opacity-50',
         VARIANTS[variant],
@@ -55,7 +59,11 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
       )}
       {...rest}
     >
-      {icon && <span className="inline-flex shrink-0 items-center [&_svg]:size-4">{icon}</span>}
+      {loading ? (
+        <span className="inline-flex size-4 shrink-0 animate-spin items-center justify-center rounded-full border-2 border-current border-t-transparent" aria-hidden />
+      ) : (
+        icon && <span className="inline-flex shrink-0 items-center [&_svg]:size-4">{icon}</span>
+      )}
       {children}
       {trailing && <span className="inline-flex shrink-0 items-center [&_svg]:size-4">{trailing}</span>}
     </button>

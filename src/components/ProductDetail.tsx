@@ -28,6 +28,8 @@ import { PriceHistoryChart } from '@/components/PriceHistoryChart'
 import { CompareCard } from '@/components/CompareCard'
 import { ProductTile } from '@/components/ProductTile'
 import { FavButton } from '@/components/DealCard'
+import { Badge, IconButton } from '@/components/kit'
+import { VERDICT } from '@/theme/tokens'
 import { cn } from '@/lib/utils'
 
 interface ProductDetailProps {
@@ -133,10 +135,10 @@ export function ProductDetail({ product, onBack, theme, saved, onToggleSave }: P
           <button
             type="button"
             onClick={onBack}
-            className="press inline-flex items-center gap-1 rounded-full bg-white/85 py-1.5 pl-1.5 pr-3 text-[11.5px] font-bold text-[#1b1a24] shadow-[0_8px_18px_-12px_rgba(20,20,60,0.55)] ring-1 ring-white/70 backdrop-blur-md"
+            className="press ds-focus inline-flex min-h-11 items-center gap-1.5 rounded-full bg-white/90 py-1.5 pl-1.5 pr-4 text-[12.5px] font-bold text-[#1b1a24] shadow-[0_8px_18px_-12px_rgba(20,20,60,0.55)] ring-1 ring-white/70 backdrop-blur-md"
           >
-            <span className="flex size-6 items-center justify-center rounded-full bg-[#f1eff4]">
-              <ArrowLeft className="size-3.5" strokeWidth={2.4} />
+            <span className="flex size-8 items-center justify-center rounded-full bg-[#f1eff4]">
+              <ArrowLeft className="size-4" strokeWidth={2.4} />
             </span>
             Fırsatlar
           </button>
@@ -150,7 +152,7 @@ export function ProductDetail({ product, onBack, theme, saved, onToggleSave }: P
                 saved={Boolean(saved)}
                 onToggle={() => onToggleSave(product.id)}
                 productName={product.name}
-                className="size-8 [&_svg]:size-4"
+                className="size-11 [&_svg]:size-[18px]"
               />
             )}
           </div>
@@ -166,9 +168,7 @@ export function ProductDetail({ product, onBack, theme, saved, onToggleSave }: P
                 iconClassName="size-16"
                 imageClassName="p-4 sm:p-8"
               />
-              <span className="absolute left-2.5 top-2.5 rounded-full bg-coral px-2.5 py-1 text-[11.5px] font-bold leading-none text-coral-foreground">
-                %{product.discountPct} indirim
-              </span>
+              <Badge tone="accent" className="absolute left-2.5 top-2.5 px-2.5 py-1.5 text-[11.5px]">%{product.discountPct} indirim</Badge>
               {product.hasRealHistory && (
                 <span className="absolute bottom-2.5 left-2.5 inline-flex items-center gap-1.5 rounded-full bg-white/88 px-2 py-0.5 text-[9.5px] font-bold text-[#1b1a24] backdrop-blur-md">
                   <span className="size-1.5 rounded-full bg-signal" /> gerçek tarama geçmişi
@@ -203,9 +203,9 @@ export function ProductDetail({ product, onBack, theme, saved, onToggleSave }: P
               <div className="mt-3 flex flex-wrap items-end gap-x-2.5 gap-y-1">
                 <span className="text-[30px] font-bold leading-none tracking-[-0.045em] tnum lg:text-[34px]">{formatTL(product.currentPrice)}</span>
                 <span className="pb-0.5 text-[12.5px] text-ink line-through tnum">{formatTL(product.oldPrice)}</span>
-                <span className="mb-0.5 ml-auto rounded-full px-2 py-0.5 text-[10.5px] font-bold leading-none" style={{ color: vColor, background: `color-mix(in srgb, ${vColor} 12%, transparent)` }}>
+                <Badge tone={VERDICT[product.verdict].tone} soft size="sm" className="mb-0.5 ml-auto px-2 py-1 text-[10.5px]">
                   %{product.discountPct} · {verdictMeta.short}
-                </span>
+                </Badge>
               </div>
 
               <div className="mt-3 flex items-center gap-1.5">
@@ -213,22 +213,19 @@ export function ProductDetail({ product, onBack, theme, saved, onToggleSave }: P
                   href={product.url}
                   target="_blank"
                   rel="noopener noreferrer nofollow sponsored"
-                  className="press inline-flex h-10 flex-1 items-center justify-center gap-1.5 rounded-full bg-foreground px-4 text-[12.5px] font-bold text-background"
+                  className="press ds-focus inline-flex h-11 flex-1 items-center justify-center gap-1.5 rounded-full bg-foreground px-4 text-[13px] font-bold text-background"
                 >
-                  Ürün sayfasını aç <ArrowUpRight className="size-3.5" strokeWidth={2.5} />
+                  Ürün sayfasını aç <ArrowUpRight className="size-4" strokeWidth={2.5} />
                 </a>
-                <button
-                  type="button"
+                <IconButton
+                  size="md"
+                  variant={alarmOn ? 'accent' : 'accent'}
                   onClick={() => setAlarmOn((v) => !v)}
-                  aria-label={alarmOn ? 'Fiyat alarmını kaldır' : 'Fiyat alarmı kur'}
+                  label={alarmOn ? 'Fiyat alarmını kaldır' : 'Fiyat alarmı kur'}
                   aria-pressed={alarmOn}
-                  className={cn(
-                    'press flex size-10 shrink-0 items-center justify-center rounded-full transition-colors',
-                    alarmOn ? 'bg-signal text-signal-foreground' : 'bg-coral text-coral-foreground',
-                  )}
-                >
-                  {alarmOn ? <BellRing className="size-4" /> : <Bell className="size-4" />}
-                </button>
+                  icon={alarmOn ? <BellRing className={cn('size-[18px]')} /> : <Bell className="size-[18px]" />}
+                  className={cn(alarmOn && 'bg-signal text-signal-foreground')}
+                />
               </div>
               {alarmOn && (
                 <p className="mt-2.5 rounded-2xl bg-signal/10 px-3.5 py-2.5 text-[12px] font-medium leading-relaxed text-signal">
@@ -255,9 +252,9 @@ export function ProductDetail({ product, onBack, theme, saved, onToggleSave }: P
                     {verdictMeta.label}
                   </h2>
                 </div>
-                <span className="ml-auto rounded-full bg-surface px-2 py-0.5 text-[10px] font-bold text-ink tnum">
+                <Badge tone="neutral" soft size="sm" className="ml-auto px-2 py-1 text-[10.5px] tnum">
                   {isUnverified ? '—' : `${product.fakeScore}/100`}
-                </span>
+                </Badge>
               </div>
 
               {cheaperElsewhere && bestTotal != null && (
@@ -398,7 +395,7 @@ export function ProductDetail({ product, onBack, theme, saved, onToggleSave }: P
                   aria-selected={range === r.days}
                   onClick={() => setRange(r.days)}
                   className={cn(
-                    'press rounded-full px-3 py-1.5 text-[11px] font-bold transition-colors',
+                    'press ds-focus min-h-9 rounded-full px-3.5 py-1.5 text-[11.5px] font-bold transition-colors',
                     range === r.days ? 'bg-coral text-coral-foreground shadow-sm' : 'text-ink hover:text-foreground',
                   )}
                 >

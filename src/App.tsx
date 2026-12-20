@@ -1,41 +1,25 @@
 ﻿import { useCallback, useEffect, useMemo, useState } from 'react'
 import { AnimatePresence } from 'framer-motion'
 import {
-  Armchair,
   ArrowRight,
-  Baby,
   Bell,
   BellRing,
-  Blocks,
-  BookOpen,
   ChevronRight,
   Clock,
-  Columns2,
   Database,
-  Dumbbell,
-  Grid2x2,
   Heart,
   Home,
   Info,
-  LayoutGrid,
-  PawPrint,
   Radar,
   RefreshCw,
-  Search,
   Settings,
-  Shirt,
-  ShoppingBasket,
-  SlidersHorizontal,
-  Smartphone,
   Sparkles,
-  X,
   Zap,
   type LucideIcon,
 } from 'lucide-react'
 import {
   MARKETPLACES,
   categoryLabel,
-  formatNumber,
   timeAgo,
   type Deal,
   type MarketplaceId,
@@ -70,6 +54,8 @@ import { useDealRadar } from '@/hooks/useDealRadar'
 import { FlashDeal } from '@/components/FlashDeal'
 import { DealCard } from '@/components/DealCard'
 import { ProductDetail } from '@/components/ProductDetail'
+import { RadarScreen } from '@/screens/RadarScreen'
+import { Button, EmptyState, Switch } from '@/components/kit'
 import { cn } from '@/lib/utils'
 
 type VerdictFilter = 'all' | Verdict
@@ -77,31 +63,12 @@ type MarketFilter = 'all' | MarketplaceId
 type SortKey = 'new' | 'discount' | 'price'
 type Tab = 'radar' | 'saved' | 'alerts' | 'settings'
 
-const CATEGORY_ICONS: Record<string, LucideIcon> = {
-  Elektronik: Smartphone,
-  'Ev & Yaşam': Armchair,
-  Moda: Shirt,
-  Kozmetik: Sparkles,
-  Spor: Dumbbell,
-  Bebek: Baby,
-  Oyuncak: Blocks,
-  Süpermarket: ShoppingBasket,
-  'Evcil Hayvan': PawPrint,
-  'Kitap & Hobi': BookOpen,
-}
-
 const THEME_PREVIEW: Record<ThemeKey, { bg: string; dot: string }> = {
   morning: { bg: 'linear-gradient(160deg,#ff9d6c,#ffd9c4)', dot: '#ffffff' },
   day: { bg: 'linear-gradient(160deg,#7fbdf8,#d3e7fd)', dot: '#ffffff' },
   afternoon: { bg: 'linear-gradient(160deg,#ffb765,#ffe3bd)', dot: '#ffffff' },
   evening: { bg: 'linear-gradient(160deg,#6a5ae0,#f07aa8 60%,#ffb39a)', dot: '#ffffff' },
   night: { bg: 'linear-gradient(160deg,#070a1e,#2a2a6a)', dot: '#ffffff' },
-}
-
-const SORT_LABEL: Record<SortKey, string> = {
-  new: 'En yeni',
-  discount: 'En yüksek indirim',
-  price: 'En düşük fiyat',
 }
 
 const TABS: { key: Tab; label: string; short: string; icon: LucideIcon }[] = [
@@ -242,16 +209,6 @@ export default function App() {
     return [...set].sort((a, b) => a.localeCompare(b, 'tr'))
   }, [products])
 
-  /** Tüm fırsatlar + ürün eşleşmeleri */
-  const allDeals = useMemo(() => {
-    const out: { deal: Deal; product: Product }[] = []
-    for (const deal of feed) {
-      const product = productMap.get(deal.productId)
-      if (product && deal.discountPct > 0) out.push({ deal, product })
-    }
-    return out
-  }, [feed, productMap])
-
   const filtered = useMemo(() => {
     const q = query.trim().toLocaleLowerCase('tr-TR')
     const list = feed.filter((deal) => {
@@ -357,7 +314,7 @@ export default function App() {
   )
 
   const brand = (
-    <button type="button" onClick={() => changeTab('radar')} className="press inline-flex items-center gap-1.5" aria-label="Fırsat Radarı ana sayfa">
+    <button type="button" onClick={() => changeTab('radar')} className="press ds-focus ds-hit inline-flex min-h-11 items-center gap-1.5" aria-label="Fırsat Radarı ana sayfa">
       <span className="flex size-8 items-center justify-center rounded-[11px] bg-coral text-coral-foreground shadow-[0_6px_14px_-6px_color-mix(in_srgb,var(--coral)_85%,transparent)]">
         <Radar className="size-[18px]" strokeWidth={2.3} />
       </span>
@@ -425,7 +382,7 @@ export default function App() {
                   onClick={() => void handleRefresh()}
                   disabled={refreshing}
                   aria-label="Yenile ve tara"
-                  className="press inline-flex size-9 items-center justify-center gap-1.5 rounded-full bg-coral text-[12.5px] font-bold text-coral-foreground shadow-[0_8px_18px_-8px_color-mix(in_srgb,var(--coral)_85%,transparent)] disabled:opacity-70 lg:h-9 lg:w-auto lg:pl-4 lg:pr-3"
+                  className="press ds-focus ds-hit inline-flex size-10 items-center justify-center gap-1.5 rounded-full bg-coral text-[12.5px] font-bold text-coral-foreground shadow-[0_8px_18px_-8px_color-mix(in_srgb,var(--coral)_85%,transparent)] disabled:opacity-70 lg:h-10 lg:w-auto lg:pl-4 lg:pr-3"
                 >
                   <RefreshCw className={cn('size-[15px]', refreshing && 'animate-spin')} strokeWidth={2.4} />
                   <span className="hidden lg:inline">{refreshing ? 'Taranıyor…' : 'Yenile'}</span>
@@ -434,265 +391,52 @@ export default function App() {
             </div>
 
             {tab === 'radar' && (
-              <>
-                {/* Selamlama + arama + kategoriler */}
-                <header className="mx-auto w-full max-w-6xl px-4 pt-4 lg:px-6 lg:pt-7">
-                  <div className="flex items-end justify-between gap-4">
-                    <div className="min-w-0">
-                      <p className="text-[11px] font-semibold capitalize tracking-[-0.005em]" style={{ color: 'var(--on-sky-soft)' }}>
-                        {dateLine} · {dayInfo.periodLabel}
-                      </p>
-                      <h1 className="mt-1 text-[25px] font-bold leading-[1.02] tracking-[-0.045em] sm:text-[32px] lg:text-[42px]" style={{ color: 'var(--on-sky)' }}>
-                        {dayInfo.greeting}, {userName}
-                      </h1>
-                      <p className="mt-1.5 text-[11.5px] font-medium lg:mt-2 lg:text-[12.5px]" style={{ color: 'var(--on-sky-soft)' }}>
-                        {refreshing && autoLive
-                          ? 'Tarama başlatıldı, sonuçlar birazdan geliyor…'
-                          : `${formatNumber(products.length)} ürün${scanInfo ? ` · ${scanInfo}` : ''}`}
-                      </p>
-                      {refreshMsg && (
-                        <p className="mt-1.5 inline-flex rounded-full bg-white/80 px-3 py-1 text-[11px] font-semibold text-coral">
-                          {refreshMsg}
-                        </p>
-                      )}
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() => changeTab('settings')}
-                      aria-label="Profil ve ayarlar"
-                      className="press relative hidden size-9 shrink-0 items-center justify-center rounded-full bg-white/85 text-[14px] font-bold text-coral shadow-[0_8px_18px_-10px_rgba(20,20,60,0.55)] ring-2 ring-white/70 sm:flex lg:size-10 lg:text-[15px]"
-                    >
-                      {initial}
-                      <span className="absolute -right-0.5 -top-0.5 size-3.5 rounded-full border-2 border-white bg-coral" />
-                    </button>
-                  </div>
-
-                  {/* Arama hapı */}
-                  <div className="relative mt-3 max-w-[560px] lg:mt-4">
-                    <div className="flex h-[46px] items-center gap-2.5 rounded-full bg-white/95 pl-3.5 pr-1 shadow-[0_16px_36px_-22px_rgba(20,20,60,0.55)] ring-1 ring-white/70 backdrop-blur-xl lg:h-[50px] lg:pl-4">
-                      <Search className="size-[16px] shrink-0 text-[#1b1a24]" strokeWidth={2.2} />
-                      <input
-                        value={query}
-                        onChange={(e) => setQuery(e.target.value)}
-                        placeholder="Ürün, marka ya da kategori ara"
-                        aria-label="Fırsat ara"
-                        className="h-full w-full min-w-0 bg-transparent text-[13px] font-semibold text-[#1b1a24] outline-none placeholder:font-medium placeholder:text-[#8b8798] lg:text-[14px]"
-                      />
-                      {query && (
-                        <button
-                          type="button"
-                          aria-label="Aramayı temizle"
-                          onClick={() => setQuery('')}
-                          className="flex size-7 shrink-0 items-center justify-center rounded-full bg-[#f1eff4] text-[#1b1a24]"
-                        >
-                          <X className="size-3.5" />
-                        </button>
-                      )}
-                      <button
-                        type="button"
-                        aria-label="Aramayı göster"
-                        onClick={() => {
-                          ;(document.activeElement as HTMLElement | null)?.blur()
-                          document.getElementById('tum-firsatlar')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
-                        }}
-                        className="press flex size-[38px] shrink-0 items-center justify-center rounded-full bg-coral text-coral-foreground shadow-[0_8px_16px_-6px_color-mix(in_srgb,var(--coral)_80%,transparent)] lg:size-[42px]"
-                      >
-                        <ArrowRight className="size-[17px]" strokeWidth={2.5} />
-                      </button>
-                    </div>
-                  </div>
-
-                  {/* Kategori karoları */}
-                  <div className="no-scrollbar -mx-4 mt-3.5 flex gap-2 overflow-x-auto px-4 pb-1 lg:mx-0 lg:flex-wrap lg:px-0">
-                    <CategoryTile icon={LayoutGrid} label="Tümü" active={categoryFilter === 'all'} onClick={() => setCategoryFilter('all')} />
-                    {categories.map((cat) => {
-                      const Icon = CATEGORY_ICONS[cat] ?? Sparkles
-                      return (
-                        <CategoryTile
-                          key={cat}
-                          icon={Icon}
-                          label={cat}
-                          active={categoryFilter === cat}
-                          onClick={() => setCategoryFilter(categoryFilter === cat ? 'all' : cat)}
-                        />
-                      )
-                    })}
-                  </div>
-                </header>
-
-                <main className="mx-auto w-full max-w-6xl px-4 pb-28 pt-4 lg:px-6 lg:pb-16 lg:pt-6">
-                  {status.fallback && (
-                    <div className="ios-card mb-4 flex items-center justify-between gap-3 rounded-[24px] border-warn/30 bg-warn/10 p-3.5">
-                      <div>
-                        <p className="text-[13px] font-semibold text-warn">
-                          {mode === 'remote' ? 'İnternet yok — gömülü veri gösteriliyor' : 'Sunucuya ulaşılamıyor — gömülü veri'}
-                        </p>
-                        <p className="mt-0.5 text-[11px] text-ink">Bağlantı gelince otomatik canlıya döner.</p>
-                      </div>
-                      <button type="button" onClick={() => void handleRefresh()} className="press rounded-full bg-coral px-3.5 py-1.5 text-[11.5px] font-bold text-coral-foreground">
-                        Dene
-                      </button>
-                    </div>
-                  )}
-
-                  {loadError && !snapshot && (
-                    <div className="ios-card rounded-[24px] border-hot/30 bg-hot/10 p-4 text-sm">
-                      <p className="font-semibold text-hot">Veri yüklenemedi</p>
-                      <p className="mt-1 text-[12px] text-ink">{loadError}</p>
-                    </div>
-                  )}
-
-                  {!snapshot && !loadError && (
-                    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
-                      {Array.from({ length: 6 }).map((_, i) => (
-                        <div key={i} className="ios-card h-[230px] animate-pulse rounded-[22px] lg:h-[280px]" />
-                      ))}
-                    </div>
-                  )}
-
-                  {snapshot && (
-                    <>
-                      {/* Tüm fırsatlar */}
-                      <section id="tum-firsatlar" className="scroll-mt-20" aria-label="Tüm fırsatlar">
-                        <SectionHead
-                          title="Tüm fırsatlar"
-                          hint={`${formatNumber(filtered.length)} fırsat · ${stats.real} gerçek · ${stats.suspicious} şüpheli`}
-                          right={
-                            <div className="flex items-center gap-1.5">
-                              <button
-                                type="button"
-                                onClick={() => {
-                                  const next: GridCols = gridCols === 1 ? 2 : gridCols === 2 ? 4 : 1
-                                  setGridCols(next)
-                                  setGridColsState(next)
-                                }}
-                                aria-label="Görünümü değiştir (tek sıra / 2 sütun / 4 sütun)"
-                                title={gridCols === 1 ? 'Tek sıra' : gridCols === 2 ? '2 sütun' : '4 sütun'}
-                                className="press inline-flex h-8 items-center gap-1 rounded-full bg-card px-2.5 text-[11px] font-bold text-foreground shadow-[var(--shadow-card)] ring-1 ring-border"
-                              >
-                                {gridCols === 1 ? <LayoutGrid className="size-3.5" /> : gridCols === 2 ? <Columns2 className="size-3.5" /> : <Grid2x2 className="size-3.5" />}
-                                <span>{gridCols === 1 ? '1 sıra' : gridCols === 2 ? '2 sütun' : '4 sütun'}</span>
-                              </button>
-                              <button
-                                type="button"
-                                onClick={() => setSort((s) => (s === 'new' ? 'discount' : s === 'discount' ? 'price' : 'new'))}
-                                aria-label="Sıralamayı değiştir"
-                                className="press inline-flex h-8 items-center gap-1 rounded-full bg-card px-2.5 text-[11px] font-bold text-foreground shadow-[var(--shadow-card)] ring-1 ring-border"
-                              >
-                                <SlidersHorizontal className="size-3.5" />
-                                <span className="hidden sm:inline">{SORT_LABEL[sort]}</span>
-                              </button>
-                            </div>
-                          }
-                        />
-
-                        {/* Karar filtresi */}
-                        <div className="no-scrollbar -mx-4 mt-3.5 flex gap-2 overflow-x-auto px-4 sm:mx-0 sm:px-0">
-                          <SegChip active={verdictFilter === 'all'} onClick={() => setVerdictFilter('all')} count={products.length}>
-                            Tümü
-                          </SegChip>
-                          <SegChip active={verdictFilter === 'real'} onClick={() => setVerdictFilter('real')} count={stats.real} color="var(--signal)">
-                            Gerçek
-                          </SegChip>
-                          <SegChip active={verdictFilter === 'suspicious'} onClick={() => setVerdictFilter('suspicious')} count={stats.suspicious} color="var(--warn)">
-                            Şüpheli
-                          </SegChip>
-                          <SegChip active={verdictFilter === 'unverified'} onClick={() => setVerdictFilter('unverified')} count={stats.unverified} color="var(--info)">
-                            Doğrulanmadı
-                          </SegChip>
-                        </div>
-
-                        {/* Pazar yeri çipleri */}
-                        <div className="no-scrollbar -mx-4 mt-2.5 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:px-0">
-                          <MarketChip active={marketFilter === 'all'} onClick={() => setMarketFilter('all')}>
-                            Tüm pazarlar
-                          </MarketChip>
-                          {Object.values(MARKETPLACES).map((m) => (
-                            <MarketChip
-                              key={m.id}
-                              active={marketFilter === m.id}
-                              color={m.color}
-                              onClick={() => setMarketFilter(marketFilter === m.id ? 'all' : m.id)}
-                            >
-                              {m.name}
-                            </MarketChip>
-                          ))}
-                        </div>
-
-                        {(query || verdictFilter !== 'all' || marketFilter !== 'all' || categoryFilter !== 'all' || sort !== 'new') && (
-                          <button type="button" onClick={clearFilters} className="press mt-2.5 inline-flex items-center gap-1.5 rounded-full bg-coral/10 px-3 py-1.5 text-[12px] font-bold text-coral">
-                            <X className="size-3.5" /> Filtreleri temizle
-                          </button>
-                        )}
-
-                        {filtered.length > 0 ? (
-                          <>
-                            <div
-                              className={cn(
-                                'mt-3 grid',
-                                gridCols === 1 && 'grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-3.5 xl:grid-cols-3',
-                                gridCols === 2 && 'grid-cols-2 gap-2.5 sm:gap-3.5',
-                                gridCols === 4 && 'grid-cols-4 gap-1.5 sm:gap-2.5',
-                              )}
-                            >
-                              {visibleDeals.map((deal) => {
-                                const { product } = allDeals.find((x) => x.deal.id === deal.id) ?? {}
-                                const prod = product ?? productMap.get(deal.productId)
-                                if (!prod) return null
-                                return (
-                                  <DealCard
-                                    key={deal.id}
-                                    deal={deal}
-                                    product={prod}
-                                    now={now.getTime()}
-                                    onOpen={openProduct}
-                                    compact={gridCols === 4}
-                                    dense={gridCols === 2}
-                                    saved={savedMap.has(prod.id)}
-                                    onToggleSave={toggleFav}
-                                  />
-                                )
-                              })}
-                            </div>
-                            {visibleDeals.length < gridDeals.length && (
-                              <div className="mt-5 flex justify-center">
-                                <button
-                                  type="button"
-                                  onClick={() => setVisibleCount((c) => c + 24)}
-                                  className="press rounded-full bg-card px-5 py-2.5 text-[12px] font-bold text-foreground shadow-[var(--shadow-card)] ring-1 ring-border"
-                                >
-                                  Daha fazla göster · {formatNumber(gridDeals.length - visibleDeals.length)} kaldı
-                                </button>
-                              </div>
-                            )}
-                          </>
-                        ) : (
-                          <div className="ios-card mt-3 flex flex-col items-center rounded-[24px] px-6 py-10 text-center">
-                            <div className="flex size-11 items-center justify-center rounded-full bg-coral/10 text-coral">
-                              <Search className="size-5" />
-                            </div>
-                            <h3 className="mt-3 text-[14px] font-bold">Bu filtrelerle fırsat yok</h3>
-                            <p className="mt-1 max-w-xs text-[12px] text-ink">Aramayı kısalt ya da filtreleri gevşet.</p>
-                            <button
-                              type="button"
-                              onClick={clearFilters}
-                              className="press mt-4 rounded-full bg-coral px-4 py-2 text-[12px] font-bold text-coral-foreground"
-                            >
-                              Filtreleri temizle
-                            </button>
-                          </div>
-                        )}
-                      </section>
-
-                      <p className="mx-auto mt-10 max-w-xl text-center text-[11.5px] leading-relaxed text-ink/85">
-                        Ürün adları, fiyatlar ve bağlantılar Trendyol, Hepsiburada, Amazon TR, N11, Pazarama, MediaMarkt,
-                        DeFacto, PttAVM ve Teknosa arama sayfalarından taranır. Fiyatlar mağaza tarafında değişebilir.
-                        Bağlantılar satış ortaklığı içermez.
-                      </p>
-                    </>
-                  )}
-                </main>
-              </>
+              <RadarScreen
+                snapshot={snapshot}
+                products={products}
+                productMap={productMap}
+                status={status}
+                mode={mode}
+                loadError={loadError}
+                now={now.getTime()}
+                dateLine={dateLine}
+                dayInfo={dayInfo}
+                userName={userName}
+                initial={initial}
+                scanInfo={scanInfo}
+                refreshing={refreshing}
+                autoLive={autoLive}
+                refreshMsg={refreshMsg}
+                onRefresh={() => void handleRefresh()}
+                query={query}
+                onQueryChange={setQuery}
+                categoryFilter={categoryFilter}
+                onCategoryChange={setCategoryFilter}
+                categories={categories}
+                filteredCount={filtered.length}
+                gridDealsCount={gridDeals.length}
+                stats={stats}
+                gridCols={gridCols}
+                onCycleGrid={() => {
+                  const next: GridCols = gridCols === 1 ? 2 : gridCols === 2 ? 4 : 1
+                  setGridCols(next)
+                  setGridColsState(next)
+                }}
+                sort={sort}
+                onCycleSort={() => setSort((s) => (s === 'new' ? 'discount' : s === 'discount' ? 'price' : 'new'))}
+                verdictFilter={verdictFilter}
+                onVerdictChange={setVerdictFilter}
+                marketFilter={marketFilter}
+                onMarketChange={setMarketFilter}
+                hasActiveFilters={Boolean(query || verdictFilter !== 'all' || marketFilter !== 'all' || categoryFilter !== 'all' || sort !== 'new')}
+                onClearFilters={clearFilters}
+                visibleDeals={visibleDeals}
+                savedMap={savedMap}
+                onToggleFav={toggleFav}
+                onOpenProduct={openProduct}
+                onLoadMore={() => setVisibleCount((c) => c + 24)}
+                onOpenSettings={() => changeTab('settings')}
+              />
             )}
 
             {tab === 'saved' && (
@@ -713,22 +457,17 @@ export default function App() {
                     ))}
                   </div>
                 ) : (
-                  <div className="ios-card mt-4 flex flex-col items-center rounded-[24px] px-6 py-10 text-center">
-                    <div className="flex size-12 items-center justify-center rounded-full bg-coral/10 text-coral">
-                      <Heart className="size-5" />
-                    </div>
-                    <h3 className="mt-3 text-[14px] font-bold">Henüz kaydettiğin bir şey yok</h3>
-                    <p className="mt-1 max-w-sm text-[12px] leading-relaxed text-ink">
-                      Kartlardaki kalbe dokun; ürünler burada, güncel fiyatlarıyla seni bekler.
-                    </p>
-                    <button
-                      type="button"
-                      onClick={() => changeTab('radar')}
-                      className="press mt-4 inline-flex items-center gap-1 rounded-full bg-coral px-4 py-2 text-[12px] font-bold text-coral-foreground"
-                    >
-                      Fırsatlara göz at <ArrowRight className="size-3.5" strokeWidth={2.5} />
-                    </button>
-                  </div>
+                  <EmptyState
+                    className="mt-4"
+                    icon={<Heart />}
+                    title="Henüz kaydettiğin bir şey yok"
+                    description="Kartlardaki kalbe dokun; ürünler burada, güncel fiyatlarıyla seni bekler."
+                    action={
+                      <Button size="sm" trailing={<ArrowRight className="size-3.5" strokeWidth={2.5} />} onClick={() => changeTab('radar')}>
+                        Fırsatlara göz at
+                      </Button>
+                    }
+                  />
                 )}
               </main>
             )}
@@ -808,71 +547,6 @@ export default function App() {
 
 // ---------------- gökyüzü başlığı ve küçük parçalar ----------------
 
-function CategoryTile({ icon: Icon, label, active, onClick }: { icon: LucideIcon; label: string; active: boolean; onClick: () => void }) {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      data-active={active}
-      aria-pressed={active}
-      className="sky-tile press flex h-[62px] w-[66px] shrink-0 flex-col items-center justify-center gap-1 rounded-[18px] px-1 text-center lg:h-[68px] lg:w-[72px]"
-    >
-      <Icon className="size-[19px]" strokeWidth={2} />
-      <span className="line-clamp-1 w-full text-[10px] font-semibold leading-none tracking-[-0.01em]">{label}</span>
-    </button>
-  )
-}
-
-function SectionHead({ title, hint, right }: { title: string; hint?: string; right?: React.ReactNode }) {
-  return (
-    <div className="flex items-end justify-between gap-3">
-      <div className="min-w-0">
-        <h2 className="text-[18px] font-bold leading-tight tracking-[-0.035em] text-foreground lg:text-[21px]">{title}</h2>
-        {hint && <p className="mt-0.5 truncate text-[11px] text-ink">{hint}</p>}
-      </div>
-      {right && <div className="shrink-0">{right}</div>}
-    </div>
-  )
-}
-
-function SegChip({ active, onClick, children, count, color }: { active: boolean; onClick: () => void; children: React.ReactNode; count?: number; color?: string }) {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      aria-pressed={active}
-      className={cn(
-        'press inline-flex shrink-0 items-center gap-1.5 rounded-full px-3 py-1.5 text-[11.5px] font-semibold leading-none transition-colors',
-        active ? 'bg-foreground text-background' : 'bg-card text-foreground ring-1 ring-border',
-      )}
-      style={active ? undefined : color ? { color } : undefined}
-    >
-      {color && <span className="size-1.5 rounded-full" style={{ background: color }} />}
-      {children}
-      {typeof count === 'number' && (
-        <span className={cn('rounded-full px-1.5 py-0.5 text-[10px] font-bold', active ? 'bg-background/20' : 'bg-surface text-ink')}>{formatNumber(count)}</span>
-      )}
-    </button>
-  )
-}
-
-function MarketChip({ active, onClick, children, color }: { active: boolean; onClick: () => void; children: React.ReactNode; color?: string }) {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      aria-pressed={active}
-      className={cn(
-        'press inline-flex shrink-0 items-center gap-1.5 rounded-full px-3 py-1.5 text-[11.5px] font-semibold leading-none transition-colors',
-        active ? 'bg-foreground text-background' : 'bg-card text-foreground ring-1 ring-border',
-      )}
-    >
-      {color && <span className="size-1.5 rounded-full" style={{ background: color }} />}
-      {children}
-    </button>
-  )
-}
-
 function DockItem({
   icon: Icon,
   label,
@@ -892,7 +566,7 @@ function DockItem({
       onClick={onClick}
       aria-current={active ? 'page' : undefined}
       className={cn(
-        'press relative flex w-[52px] flex-col items-center gap-0.5 rounded-full py-1 text-[8.5px] font-semibold leading-none transition-colors',
+        'press ds-focus relative flex min-h-11 w-[52px] flex-col items-center justify-center gap-0.5 rounded-full py-1 text-[8.5px] font-semibold leading-none transition-colors',
         active ? 'text-coral' : 'text-ink',
       )}
     >
@@ -917,14 +591,6 @@ function SkyTitle({ title, subtitle }: { title: string; subtitle: string }) {
         {subtitle}
       </p>
     </header>
-  )
-}
-
-function IosSwitch({ on, onChange, label }: { on: boolean; onChange: (v: boolean) => void; label: string }) {
-  return (
-    <button type="button" role="switch" aria-checked={on} aria-label={label} onClick={() => onChange(!on)} className="press shrink-0 rounded-full">
-      <span className="ios-switch block" data-on={on} />
-    </button>
   )
 }
 
@@ -1007,7 +673,7 @@ function AlertsTab({
 
         <div className="ios-card rounded-[26px] p-4">
           <SettingRow icon={<BellRing className="size-5" />} title="Arka plan bildirimleri" subtitle="Uygulama kapalıyken de çalışır">
-            <IosSwitch on={n.enabled} onChange={(v) => onChange({ enabled: v })} label="Arka plan bildirimleri" />
+            <Switch checked={n.enabled} onChange={(v) => onChange({ enabled: v })} label="Arka plan bildirimleri" />
           </SettingRow>
           <p className="border-t border-border pt-3 text-[12px] leading-relaxed text-ink">
             Sunucu verisi GitHub'da ~2 dakikada bir taranıp güncellenir. Telefon arka planda {prefs.refreshMin} dakika aralıkla
@@ -1073,16 +739,16 @@ function AlertsTab({
 
           <div className="mt-4 border-t border-border">
             <SettingRow icon={<Zap className="size-5" />} title="Sadece gerçek fırsatlar" subtitle="Şüpheli / doğrulanmamış indirimlerde bildirim gelmez">
-              <IosSwitch on={n.onlyReal} onChange={(v) => onChange({ onlyReal: v })} label="Sadece gerçek fırsatlar" />
+              <Switch checked={n.onlyReal} onChange={(v) => onChange({ onlyReal: v })} label="Sadece gerçek fırsatlar" />
             </SettingRow>
             <div className="border-t border-border">
               <SettingRow icon={<BellRing className="size-5" />} title="Özel bildirim sesi" subtitle="Fırsat Radarı’na özel iki tonlu “Fırsat” sesi çalar">
-                <IosSwitch on={n.sound} onChange={(v) => onChange({ sound: v })} label="Özel bildirim sesi" />
+                <Switch checked={n.sound} onChange={(v) => onChange({ sound: v })} label="Özel bildirim sesi" />
               </SettingRow>
             </div>
             <div className="border-t border-border">
               <SettingRow icon={<Sparkles className="size-5" />} title="Ada bildirimi" subtitle="Yeni düşüş anında ekranın üstünde Dynamic Island tarzı siyah hap">
-                <IosSwitch on={n.island} onChange={(v) => onChange({ island: v })} label="Ada bildirimi" />
+                <Switch checked={n.island} onChange={(v) => onChange({ island: v })} label="Ada bildirimi" />
               </SettingRow>
             </div>
           </div>
