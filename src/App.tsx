@@ -196,6 +196,18 @@ export default function App() {
     return out
   }, [snapshot])
 
+  // Son indirimler: son 48 saatte fiyatı düşen fırsat ürünleri (en çok düşen önce)
+  const recentDeals = useMemo<UnifiedDeal[]>(() => {
+    const nowMs = Date.now()
+    return unifiedDeals
+      .filter((d) => d.insight?.droppedAt && nowMs - d.insight.droppedAt < 48 * 3600_000 && (d.insight.lastDropPct ?? 0) >= 3)
+      .sort((a, b) => {
+        const dp = (b.insight?.lastDropPct ?? 0) - (a.insight?.lastDropPct ?? 0)
+        return dp !== 0 ? dp : (b.insight?.droppedAt ?? 0) - (a.insight?.droppedAt ?? 0)
+      })
+      .slice(0, 12)
+  }, [unifiedDeals])
+
   const counts = useMemo(() => {
     let akakce = 0
     let epey = 0
@@ -367,6 +379,7 @@ export default function App() {
     hasActiveFilters: Boolean(query || sourceFilter !== 'all' || categoryFilter !== 'all' || sort !== 'new'),
     onClearFilters: clearFilters,
     visibleDeals,
+    recentDeals,
     filteredCount: filteredDeals.length,
     savedMap,
     onToggleFav: toggleFav,

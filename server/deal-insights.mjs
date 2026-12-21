@@ -308,6 +308,7 @@ export function buildInsight(history, currentPrice, now = Date.now()) {
         : current > low90 * 1.03
           ? `Son 90 günde ${low90.toLocaleString('tr-TR', { maximumFractionDigits: 0 })} ₺'ye satıldı — şu an dibinde değil`
           : 'İndirim öncesi fiyat şişirilmiş görünüyor'
+  const d = deriveDropFields(pts, current, now)
   return {
     verdict,
     fakeScore,
@@ -320,9 +321,48 @@ export function buildInsight(history, currentPrice, now = Date.now()) {
     avg30: Math.round(avg30 * 100) / 100,
     peak20: Math.round(peak20 * 100) / 100,
     aboveLowPct,
+    ...d,
     history: slimHistory(pts, now).map((p) => [p.t, Math.round(p.price * 100) / 100]),
     updatedAt: now,
   }
+}
+
+/**
+ * İndirim oranı + son düşüş zamanı (her iki kaynak için ortak):
+ *  - dropPct: son 30 günün zirvesine göre güncel fiyatın indirimi ("%32 indirim")
+ *  - droppedAt: fiyatın en son düştüğü gün (son indirimler listesi)
+ *  - lastDropPct: o günkü düşüş yüzdesi
+ */
+function deriveDropFields(pts, current, now) {
+  const last30 = pts.filter((p) => p.t >= now - 30 * DAY).map((p) => p.price)
+  const peak30 = last30.length ? Math.max(...last30) : current
+  const dropPct = peak30 > current * 1.01 ? Math.round((1 - current / peak30) * 100) : 0
+  let droppedAt = null
+  let lastDropPct = 0
+  for (let i = pts.length - 1; i > 0; i--) {
+    if (pts[i].price < pts[i - 1].price * 0.99) {
+      droppedAt = pts[i].t
+      lastDropPct = Math.round((1 - pts[i].price / pts[i - 1].price) * 100)
+      break
+    }
+  }
+  return { peak30: Math.round(peak30 * 100) / 100, dropPct, droppedAt, lastDropPct }
+}
+
+/** Kayıtlı geçmişten indirim alanlarını yeniden hesapla (şema güncellemesi) */
+export function recomputeDropFields(existing, now = Date.now()) {
+  if (!existing || !Array.isArray(existing.history) || existing.history.length < 2) return existing
+  const pts = normalizeHistory(
+    existing.history.map(([t, price]) => ({ t, price })),
+    now,
+  )
+  const current = Number(existing.price)
+  if (!(current > 0)) return existing
+  const today = Math.floor(now / DAY) * DAY
+  const last = pts[pts.length - 1]
+  if (!last || last.t < today) pts.push({ t: today, price: current })
+  else last.price = current
+  return { ...existing, ...deriveDropFields(pts, current, now) }
 }
 
 // ---------- depolama ----------

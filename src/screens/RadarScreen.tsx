@@ -20,6 +20,7 @@ import {
   Shirt,
   SlidersHorizontal,
   Smartphone,
+  TrendingDown,
   Speaker,
   Sparkles,
   Tag as TagIcon,
@@ -32,7 +33,7 @@ import {
 } from 'lucide-react'
 import { formatNumber, type ScanStatus, type Snapshot } from '@/data/types'
 import type { GridCols } from '@/data/prefs'
-import { MarketDealCard, type UnifiedDeal } from '@/components/MarketDealCard'
+import { MarketDealCard, VERDICT_VIEW, type UnifiedDeal } from '@/components/MarketDealCard'
 import { Button, EmptyState, SectionHeader, Segmented } from '@/components/kit'
 import { DealSkeleton, LoadingScreen } from '@/components/Intro'
 import { cn } from '@/lib/utils'
@@ -117,6 +118,8 @@ export interface RadarScreenProps {
   hasActiveFilters: boolean
   onClearFilters: () => void
   visibleDeals: UnifiedDeal[]
+  /** Son 48 saatte fiyatı düşen fırsat ürünleri (ana ekran şeridi) */
+  recentDeals?: UnifiedDeal[]
   filteredCount: number
   savedMap: Set<string>
   onToggleFav: (key: string) => void
@@ -250,6 +253,7 @@ export function RadarList(props: RadarScreenProps) {
     hasActiveFilters,
     onClearFilters,
     visibleDeals,
+    recentDeals = [],
     filteredCount,
     savedMap,
     onToggleFav,
@@ -299,6 +303,46 @@ export function RadarList(props: RadarScreenProps) {
 
       {snapshot && (
         <>
+          {recentDeals.length > 0 && (
+            <section className="mb-6" aria-label="Son indirimler">
+              <div className="flex items-end justify-between gap-3">
+                <div className="min-w-0">
+                  <h2 className="flex items-center gap-2 text-[18px] font-bold leading-tight tracking-[-0.035em] text-foreground lg:text-[21px]">
+                    <TrendingDown className="size-[18px] text-coral" />
+                    Son indirimler
+                  </h2>
+                  <p className="mt-0.5 truncate text-[11.5px] text-ink">Son 48 saatte fiyatı düşen fırsat ürünleri · en çok düşen önce</p>
+                </div>
+                <span className="shrink-0 rounded-full bg-coral/10 px-2.5 py-1 text-[11.5px] font-bold text-coral">{recentDeals.length} ürün</span>
+              </div>
+              <div className="no-scrollbar -mx-4 mt-3 flex gap-2.5 overflow-x-auto px-4 pb-2 lg:mx-0 lg:grid lg:grid-cols-4 lg:overflow-visible lg:px-0">
+                {recentDeals.map((deal) => {
+                  const v = deal.insight ? VERDICT_VIEW[deal.insight.verdict] : null
+                  const todayStart = new Date().setHours(0, 0, 0, 0)
+                  const when = deal.droppedAt ? (deal.droppedAt >= todayStart ? 'Bugün' : 'Dün') : ''
+                  const pct = deal.insight?.lastDropPct ? '%' + deal.insight.lastDropPct : ''
+                  return (
+                    <div key={deal.key} className="w-[172px] shrink-0 lg:w-auto">
+                      {when && (
+                        <div className="mb-1.5 flex items-center gap-1.5 px-0.5">
+                          <span className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full bg-[#ffe9e9] px-2.5 py-1 text-[11px] font-extrabold leading-none text-[#c93a3a]">
+                            <TrendingDown className="size-3.5 shrink-0" /> {pct} düştü
+                          </span>
+                          <span className="text-[11px] font-bold text-ink">{when}</span>
+                          {v && (
+                            <span className="ml-auto rounded-full px-1.5 py-0.5 text-[10px] font-extrabold leading-none" style={{ color: v.color, background: v.soft }}>
+                              {v.short}
+                            </span>
+                          )}
+                        </div>
+                      )}
+                      <MarketDealCard deal={deal} saved={savedMap.has(deal.key)} onToggleSave={onToggleFav} onOpen={onOpenDeal} />
+                    </div>
+                  )
+                })}
+              </div>
+            </section>
+          )}
           <section id="tum-firsatlar" className="scroll-mt-20" aria-label="Tüm fırsatlar">
             <SectionHeader
               title="Tüm fırsatlar"

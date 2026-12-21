@@ -10,7 +10,7 @@ import { fileURLToPath } from 'node:url'
 import { chromium } from 'playwright-core'
 import { comparePrices } from './price-compare.mjs'
 import { loadCampaigns } from './campaigns.mjs'
-import { loadInsights } from './deal-insights.mjs'
+import { loadInsights, recomputeDropFields } from './deal-insights.mjs'
 import { extractHepsiburadaHtml, extractN11Html, extractAmazonHtml, extractPazaramaHtml, extractMediamarktHtml, extractDefactoHtml } from './fast-extract.mjs'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
@@ -323,7 +323,7 @@ export function buildSnapshot(state, status = {}) {
   const camp = loadCampaigns()
   // Gerçek fiyat geçmişi + karar (gerçek / şüpheli / doğrulanmadı) — server/data/deal-insights.json
   const insights = loadInsights()
-  const withInsight = (d) => (insights[d.id] ? { ...d, insight: insights[d.id] } : d)
+  const withInsight = (d) => (insights[d.id] ? { ...d, insight: recomputeDropFields(insights[d.id]) } : d)
   return {
     generatedAt: now,
     status: {

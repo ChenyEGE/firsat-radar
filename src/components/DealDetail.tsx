@@ -424,7 +424,7 @@ export function DealDetail({ deal, saved, onToggleSave, onBack, related = [], on
             <InfoTile label="Satıcı" value={deal.sellerCount > 0 ? `${deal.sellerCount} satıcı` : '—'} icon={<Store className="size-3.5" />} />
             <InfoTile label="Teklif" value={deal.offerText ? deal.offerText.replace(/^\+/, '') : '—'} icon={<Tag className="size-3.5" />} />
             {deal.timeText && <InfoTile label="Düşüş zamanı" value={deal.timeText} icon={<Clock className="size-3.5" />} />}
-            {drop && <InfoTile label="Düşüş oranı (kaynak)" value={`%${deal.dropRatio}`} icon={<TrendingDown className="size-3.5" />} tone="success" />}
+            {drop && <InfoTile label="30 gün zirvesine göre indirim" value={`%${deal.dropRatio}`} icon={<TrendingDown className="size-3.5" />} tone="success" />}
             {oldPrice != null && oldPrice > (deal.price ?? 0) * 1.005 && (
               <InfoTile label="Önceki fiyat" value={formatTL(oldPrice)} icon={<CalendarClock className="size-3.5" />} />
             )}

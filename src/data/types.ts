@@ -174,6 +174,14 @@ export interface DealInsight {
   /** Son 20 gündeki en yüksek fiyat (indirim öncesi zirve) */
   peak20: number
   aboveLowPct: number
+  /** Son 30 günün en yüksek fiyatı (indirim oranının referansı) */
+  peak30?: number
+  /** Son 30 gün zirvesine göre indirim yüzdesi (ör. %32 indirim) */
+  dropPct?: number
+  /** Fiyatın en son düştüğü gün (gün başı, ms) — "Son indirimler" için */
+  droppedAt?: number | null
+  /** O günkü düşüş yüzdesi */
+  lastDropPct?: number
   /** Gerçek fiyat geçmişi: [timestamp, fiyat] (artan sırada) */
   history: [number, number][]
   updatedAt: number

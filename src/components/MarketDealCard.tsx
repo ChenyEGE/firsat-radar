@@ -6,12 +6,14 @@ import { cn } from '@/lib/utils'
 
 /**
  * Birleşik fırsat ürünü: Akakçe (son yakalanan indirimler + sepette indirimle en ucuz) ve
- * Epey (fırsat ürünler) aynı listede, sitelerin kendi kart düzenlerine göre gösterilir.
+ * Epey (fırsat ürünler) aynı listede gösterilir.
  *
- * Akakçe kartı: beyaz kart, şerit rozet ("Sepette 200 TL ↓" mor / "%13 düşüş" yeşil /
- *   "8.871 TL kaçtı!" kırmızı), gri-mavi başlık, "En Ucuz", mor fiyat (kuruş küçük), "+22 FİYAT".
- * Epey kartı: krem ince çerçeve, kategori, kalın siyah ad, kalın fiyat, "7 site, 8 fiyat".
- * Her iki kartta sağ altta fiyat seyri mini grafiği (Sparkline) bulunur — 1, 2 ve 4 sütunda da.
+ * Tek bakışta kaynak: görselin sol üstünde HER KARTTA sabit renkli kaynak etiketi
+ *   [akakçe] = mor (#6a3fe0) · [epey] = kiremit (#c2502c)
+ * Tek bakışta indirim: yanında yeşil [%12 indirim] etiketi (gerçek fiyat geçmişindeki
+ *   30 gün zirvesine göre — Akakçe ve Epey için ortak) + karta özel şerit
+ *   ("Sepette 200 TL ↓" mor, "8.871 TL kaçtı!" kırmızı).
+ * Sağ altta gerçek fiyat geçmişinden mini grafik (Sparkline), altta karar rozeti.
  */
 export interface UnifiedDeal {
   key: string
@@ -20,7 +22,7 @@ export interface UnifiedDeal {
   price: number | null
   image: string
   url: string
-  /** Şerit rozet metni: "Sepette 200 TL ↓", "%13 düşüş", "8.871 TL kaçtı!" */
+  /** Karta özel şerit: "Sepette 200 TL ↓", "8.871 TL kaçtı!" */
   badge: string
   /** 'discount' = yeşil düşüş, 'red' = "kaçtı", 'sepette' = mor sepette indirim */
   badgeKind: 'discount' | 'sepette' | 'red' | 'none'
@@ -31,7 +33,10 @@ export interface UnifiedDeal {
   offerText: string
   /** "3sa önce" gibi zaman rozeti (Akakçe son düşüşler) */
   timeText: string
+  /** İndirim oranı (%) — 30 gün zirvesine göre, iki kaynakta da gerçek geçmişten */
   dropRatio: number
+  /** Fiyatın en son düştüğü gün (ms) */
+  droppedAt: number | null
   /** Gerçek fiyat geçmişi + karar (sunucudan) */
   insight?: DealInsight
 }
@@ -43,13 +48,14 @@ export function fromAkakce(d: AkakceDiscount): UnifiedDeal {
   if (d.badge && /kaçtı/i.test(d.badge)) {
     badge = d.badge
     badgeKind = 'red'
-  } else if (isSon) {
+  } else if (d.badge && /sepette/i.test(d.badge)) {
+    badge = d.badge
+    badgeKind = 'sepette'
+  } else if (isSon && !d.badge) {
     badge = d.dropRatio ? `%${d.dropRatio} düşüş` : ''
     badgeKind = d.dropRatio ? 'discount' : 'none'
-  } else {
-    badge = d.badge || (d.dropRatio ? `%${d.dropRatio} düşüş` : '')
-    badgeKind = d.badge ? 'sepette' : d.dropRatio ? 'discount' : 'none'
   }
+  const dropRatio = d.insight?.dropPct != null ? d.insight.dropPct : d.dropRatio || 0
   return {
     key: d.id,
     source: 'akakce',
@@ -64,12 +70,14 @@ export function fromAkakce(d: AkakceDiscount): UnifiedDeal {
     sellerCount: d.sellerCount || 0,
     offerText: d.sellerCount ? `+${d.sellerCount} FİYAT` : '',
     timeText: isSon && d.badge && !/^şimdi$/i.test(d.badge) ? d.badge : '',
-    dropRatio: d.dropRatio || 0,
+    dropRatio,
+    droppedAt: d.insight?.droppedAt ?? null,
     insight: d.insight,
   }
 }
 
 export function fromEpey(d: EpeyDeal): UnifiedDeal {
+  const dropRatio = d.insight?.dropPct != null ? d.insight.dropPct : 0
   return {
     key: d.id,
     source: 'epey',
@@ -84,25 +92,30 @@ export function fromEpey(d: EpeyDeal): UnifiedDeal {
     sellerCount: d.sellerCount || 0,
     offerText: d.sitesText || (d.offerCount ? `${d.sellerCount ?? 0} site, ${d.offerCount} fiyat` : ''),
     timeText: '',
-    dropRatio: 0,
+    dropRatio,
+    droppedAt: d.insight?.droppedAt ?? null,
     insight: d.insight,
   }
 }
 
+/** Sabit kaynak renkleri (tek bakışta ayırt etmek için) */
+export const SOURCE_VIEW = {
+  akakce: { name: 'Akakçe', short: 'akakçe', color: '#6a3fe0', soft: '#f0ebff', ring: 'rgba(106,63,224,0.22)' },
+  epey: { name: 'Epey', short: 'epey', color: '#c2502c', soft: '#fdeee8', ring: 'rgba(194,80,44,0.28)' },
+} as const
+
 const RIBBON: Record<UnifiedDeal['badgeKind'], { bg: string; fg: string }> = {
-  sepette: { bg: '#f0ebff', fg: '#6a3fe0' },
+  sepette: { bg: '#f0ebff', fg: '#5c33d6' },
   discount: { bg: '#e3f4ec', fg: '#177a43' },
   red: { bg: '#ffe9e9', fg: '#c93a3a' },
   none: { bg: '#f1ece3', fg: '#4f4b44' },
 }
 
 /**
- * Kart içi fiyat seyri: Akakçe'de dropRatio (gerçek düşüş oranı) varsa önceki fiyattan
- * (fiyat / (1 - oran)) bugünkü fiyata inen bir eğri; oran yoksa (Epey) fiyatın etrafında
- * hafif dalgalanan yatay bir çizgi. Ürün anahtarına bağlı deterministik → her açılışta aynı.
+ * Kart içi fiyat seyri: gerçek fiyat geçmişi varsa (Akakçe graph_table / Epey /kat/fg/)
+ * onu kullanır; yoksa ürün anahtarına bağlı deterministik geçici eğri çizer.
  */
 export function trendHistory(deal: UnifiedDeal): PricePoint[] {
-  // Gerçek fiyat geçmişi varsa onu kullan (Akakçe graph_table / Epey /kat/fg/)
   const real = deal.insight?.history
   if (real && real.length >= 4) return real.map(([t, price]) => ({ t, price }))
   const price = deal.price ?? 0
@@ -125,7 +138,6 @@ export function trendHistory(deal: UnifiedDeal): PricePoint[] {
   const pts: PricePoint[] = []
   for (let i = 0; i < n; i++) {
     const k = i / (n - 1)
-    // Düşüş sona doğru hızlanır (indirim günü dibe iner)
     const base = price + (start - price) * Math.pow(1 - k, 1.7)
     const noise = i === 0 || i === n - 1 ? 0 : (rnd() - 0.5) * Math.abs(span) * 0.28
     pts.push({ t: i, price: Math.max(0.01, base + noise) })
@@ -147,11 +159,11 @@ function AkakcePrice({ price }: { price: number }) {
   )
 }
 
-/** Kart içi mini fiyat grafiği: düşüşte yeşil, yatayda bilgi mavisi */
+/** Kart içi mini fiyat grafiği */
 function TrendChart({ deal, width = 60, height = 24, className }: { deal: UnifiedDeal; width?: number; height?: number; className?: string }) {
   const history = trendHistory(deal)
   if (history.length === 0) return null
-  const verdict: Verdict = deal.insight?.verdict ?? (deal.dropRatio > 0 ? 'real' : 'unverified')
+  const verdict: Verdict = deal.insight?.verdict ?? 'unverified'
   return (
     <span className={cn('inline-flex shrink-0 items-center', className)} aria-label="Fiyat seyri grafiği" role="img">
       <Sparkline history={history} verdict={verdict} width={width} height={height} />
@@ -159,7 +171,7 @@ function TrendChart({ deal, width = 60, height = 24, className }: { deal: Unifie
   )
 }
 
-/** Karar rengi + kısa etiket: kartlardaki mini rozet */
+/** Karar rengi + kısa etiket: kartlardaki mini rozet (tüm uygulamada ortak) */
 export const VERDICT_VIEW: Record<Verdict, { short: string; label: string; color: string; soft: string }> = {
   real: { short: 'Gerçek', label: 'Gerçek fırsat', color: 'var(--signal)', soft: 'var(--signal-soft)' },
   suspicious: { short: 'Şüpheli', label: 'Şüpheli indirim', color: 'var(--warn)', soft: 'var(--warn-soft)' },
@@ -187,6 +199,39 @@ function VerdictMini({ verdict, className }: { verdict: Verdict; className?: str
   )
 }
 
+/** Sabit kaynak etiketi: [akakçe] mor · [epey] kiremit — her kartta sol üstte */
+export function SourcePill({ source, small }: { source: 'akakce' | 'epey'; small?: boolean }) {
+  const s = SOURCE_VIEW[source]
+  return (
+    <span
+      className={cn(
+        'inline-flex items-center gap-1 rounded-full font-extrabold uppercase leading-none tracking-[0.02em] text-white shadow-[0_4px_10px_-4px_rgba(0,0,0,0.35)]',
+        small ? 'px-1.5 py-1 text-[8.5px]' : 'px-2 py-1.5 text-[10.5px]',
+      )}
+      style={{ background: s.color }}
+    >
+      {!small && <span className="inline-block size-1.5 rounded-full bg-white/90" />}
+      {s.short}
+    </span>
+  )
+}
+
+/** İndirim yüzdesi etiketi: [%12 indirim] yeşil — iki kaynakta da */
+function DiscountPill({ pct, small }: { pct: number; small?: boolean }) {
+  if (!(pct > 0)) return null
+  return (
+    <span
+      className={cn(
+        'inline-flex items-center rounded-full bg-[#dff3e8] font-extrabold leading-none text-[#0f6f3c] ring-1 ring-[#b7e2cb]',
+        small ? 'px-1.5 py-1 text-[8.5px] whitespace-nowrap' : 'px-2 py-1.5 text-[10.5px] whitespace-nowrap',
+      )}
+      title="Son 30 günün en yüksek fiyatına göre indirim"
+    >
+      %{pct}{small ? '' : ' indirim'}
+    </span>
+  )
+}
+
 export interface MarketDealCardProps {
   deal: UnifiedDeal
   saved: boolean
@@ -200,10 +245,12 @@ export interface MarketDealCardProps {
 }
 
 export function MarketDealCard({ deal, saved, onToggleSave, onOpen, compact, large }: MarketDealCardProps) {
-  const ribbon = RIBBON[deal.badgeKind]
   const isEpey = deal.source === 'epey'
+  const src = SOURCE_VIEW[deal.source]
+  const ribbon = RIBBON[deal.badgeKind]
   const trendW = compact ? 38 : large ? 92 : 58
   const trendH = compact ? 16 : large ? 32 : 24
+  const showSiteRibbon = deal.badge && deal.badgeKind !== 'none' && !(deal.badgeKind === 'discount' && deal.dropRatio > 0)
 
   if (compact) {
     return (
@@ -224,14 +271,10 @@ export function MarketDealCard({ deal, saved, onToggleSave, onOpen, compact, lar
                 <Flame className="size-6 text-coral" />
               )}
             </div>
-            {deal.badge && (
-              <span
-                className="absolute left-0 top-1.5 max-w-[92%] truncate rounded-r-full px-1.5 py-0.5 text-[9px] font-extrabold leading-none"
-                style={{ background: ribbon.bg, color: ribbon.fg }}
-              >
-                {deal.badge}
-              </span>
-            )}
+            <span className="absolute left-0 top-0 inline-flex flex-col items-start gap-0.5">
+              <SourcePill source={deal.source} small />
+              <DiscountPill pct={deal.dropRatio} small />
+            </span>
           </div>
           <div className="px-0.5 pt-1">
             <span className="block truncate text-[12.5px] font-extrabold leading-none text-[#12161c] tnum">
@@ -239,12 +282,9 @@ export function MarketDealCard({ deal, saved, onToggleSave, onOpen, compact, lar
             </span>
             <span className="mt-1 flex items-center justify-between gap-1">
               <span className="inline-flex min-w-0 items-center gap-1">
-                <span className="truncate text-[9.5px] font-extrabold" style={{ color: isEpey ? '#c2502c' : '#6a3fe0' }}>
-                  {isEpey ? 'epey' : 'akakçe'}
-                </span>
                 {deal.insight && (
                   <span
-                    className="inline-block size-2 shrink-0 rounded-full"
+                    className="inline-block size-2.5 shrink-0 rounded-full"
                     style={{ background: VERDICT_VIEW[deal.insight.verdict].color }}
                     title={VERDICT_VIEW[deal.insight.verdict].label}
                     aria-label={VERDICT_VIEW[deal.insight.verdict].label}
@@ -272,7 +312,8 @@ export function MarketDealCard({ deal, saved, onToggleSave, onOpen, compact, lar
         <button
           type="button"
           onClick={() => onOpen(deal.key)}
-          className="press ds-focus group flex w-full flex-col overflow-hidden rounded-[14px] bg-white p-2.5 text-left shadow-[0_8px_20px_-16px_rgba(40,35,20,0.4)] ring-1 ring-black/[0.08] focus-visible:outline-none"
+          className="press ds-focus group flex w-full flex-col overflow-hidden rounded-[14px] bg-white p-2.5 text-left shadow-[0_8px_20px_-16px_rgba(40,35,20,0.4)] focus-visible:outline-none"
+          style={{ boxShadow: `inset 0 0 0 1.5px ${src.ring}, 0 8px 20px -16px rgba(40,35,20,0.4)` }}
         >
           <div className="relative">
             <div className="tile-soft flex aspect-square w-full items-center justify-center overflow-hidden rounded-[10px] bg-white">
@@ -288,20 +329,22 @@ export function MarketDealCard({ deal, saved, onToggleSave, onOpen, compact, lar
                 <Flame className="size-8 text-coral" />
               )}
             </div>
-            {deal.badge ? (
+            <span className="absolute left-0 top-2 inline-flex max-w-[calc(100%-42px)] flex-wrap items-center gap-1">
+              <SourcePill source="akakce" />
+              <DiscountPill pct={deal.dropRatio} />
+            </span>
+            {showSiteRibbon && (
               <span
-                className="absolute left-0 top-2 inline-flex max-w-[88%] items-center truncate rounded-r-full px-2 py-1 text-[11px] font-extrabold leading-none"
+                className="absolute bottom-2 left-0 inline-flex max-w-[92%] items-center truncate rounded-r-full px-2 py-1 text-[10.5px] font-extrabold leading-none"
                 style={{ background: ribbon.bg, color: ribbon.fg }}
               >
                 {deal.badge}
               </span>
-            ) : (
-              <span className="absolute left-0 top-2 rounded-r-full bg-[#6a3fe0] px-2 py-1 text-[10.5px] font-extrabold leading-none text-white">akakçe</span>
             )}
           </div>
 
           <div className="flex flex-1 flex-col px-0.5 pt-2">
-            <h3 className="line-clamp-2 min-h-[2.5em] text-[13.5px] font-semibold leading-[1.25] text-[#4d5d70]">{deal.name}</h3>
+            <h3 className="line-clamp-2 min-h-[2.5em] text-[13.5px] font-semibold leading-[1.25] text-[#33414f]">{deal.name}</h3>
             <p className="mt-0.5 text-[11px] font-extrabold tracking-[0.01em] text-[#2a3038]">En Ucuz</p>
             <div className="mt-1.5 flex items-end justify-between gap-1.5">
               {deal.price != null ? <AkakcePrice price={deal.price} /> : <span className="text-[13px] font-bold text-ink">—</span>}
@@ -333,13 +376,14 @@ export function MarketDealCard({ deal, saved, onToggleSave, onOpen, compact, lar
     )
   }
 
-  // ---------- Epey kartı (yüksek kontrast: siyah kalın ad + fiyat) ----------
+  // ---------- Epey kartı ----------
   return (
     <div className="relative">
       <button
         type="button"
         onClick={() => onOpen(deal.key)}
-        className="press ds-focus group flex w-full flex-col overflow-hidden rounded-[12px] border border-[#e0d5b0] bg-white p-2.5 text-left shadow-[0_8px_20px_-18px_rgba(60,50,20,0.35)] focus-visible:outline-none"
+        className="press ds-focus group flex w-full flex-col overflow-hidden rounded-[12px] bg-white p-2.5 text-left focus-visible:outline-none"
+        style={{ boxShadow: `inset 0 0 0 1.5px ${src.ring}, 0 8px 20px -18px rgba(60,50,20,0.35)` }}
       >
         <div className="relative">
           <div className="tile-soft flex aspect-square w-full items-center justify-center overflow-hidden bg-white">
@@ -355,7 +399,10 @@ export function MarketDealCard({ deal, saved, onToggleSave, onOpen, compact, lar
               <Flame className="size-8 text-coral" />
             )}
           </div>
-          <span className="absolute left-0 top-1.5 rounded-r-full bg-[#c2502c] px-2 py-0.5 text-[10px] font-extrabold leading-none text-white">epey</span>
+          <span className="absolute left-0 top-2 inline-flex max-w-[calc(100%-42px)] flex-wrap items-center gap-1">
+            <SourcePill source="epey" />
+            <DiscountPill pct={deal.dropRatio} />
+          </span>
         </div>
 
         <div className="flex flex-1 flex-col px-0.5 pt-2.5">
