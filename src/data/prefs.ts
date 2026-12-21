@@ -40,7 +40,8 @@ export function getGridCols(): GridCols {
   } catch {
     /* ignore */
   }
-  return 1
+  // Varsayılan: 2 sütun (Akakçe / Epey mobil listeleri gibi)
+  return 2
 }
 export function setGridCols(v: GridCols) {
   try {

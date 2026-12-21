@@ -1,56 +1,83 @@
 import type { ReactNode } from 'react'
 import {
   ArrowRight,
-  Armchair,
   Baby,
-  Blocks,
-  BookOpen,
+  BatteryCharging,
+  Cable,
   Columns2,
-  Dumbbell,
+  CookingPot,
+  Footprints,
   Grid2x2,
+  Headphones,
+  Lamp,
   LayoutGrid,
-  PawPrint,
+  Laptop,
+  Monitor,
+  Plug,
+  PlugZap,
   RefreshCw,
   Search,
   Shirt,
-  ShoppingBasket,
   SlidersHorizontal,
   Smartphone,
+  Speaker,
   Sparkles,
+  Tag as TagIcon,
+  Tent,
+  Tv,
+  Utensils,
+  Watch,
   X,
   type LucideIcon,
 } from 'lucide-react'
-import {
-  MARKETPLACES,
-  formatNumber,
-  type Deal,
-  type MarketplaceId,
-  type Product,
-  type AkakceDiscount,
-  type Campaign,
-  type EpeyDeal,
-  type ScanStatus,
-  type Snapshot,
-  type Verdict,
-} from '@/data/types'
+import { formatNumber, type ScanStatus, type Snapshot } from '@/data/types'
 import type { GridCols } from '@/data/prefs'
-import { DealCard } from '@/components/DealCard'
+import { MarketDealCard, type UnifiedDeal } from '@/components/MarketDealCard'
 import { Button, EmptyState, SectionHeader, Segmented } from '@/components/kit'
 import { DealSkeleton, LoadingScreen } from '@/components/Intro'
-import { CampaignsSection } from '@/components/Campaigns'
 import { cn } from '@/lib/utils'
 
-export const CATEGORY_ICONS: Record<string, LucideIcon> = {
-  Elektronik: Smartphone,
-  'Ev & Yaşam': Armchair,
-  Moda: Shirt,
-  Kozmetik: Sparkles,
-  Spor: Dumbbell,
-  Bebek: Baby,
-  Oyuncak: Blocks,
-  Süpermarket: ShoppingBasket,
-  'Evcil Hayvan': PawPrint,
-  'Kitap & Hobi': BookOpen,
+/** Fırsat ürünü kategorileri için ikon (bilinmeyenlerde etiket ikonu) */
+const DEAL_CATEGORY_ICONS: Record<string, LucideIcon> = {
+  Televizyon: Tv,
+  Kulaklık: Headphones,
+  'Bluetooth Kulaklık': Headphones,
+  'Cep Telefonu': Smartphone,
+  Laptop: Laptop,
+  Tablet: Smartphone,
+  'Kol Saati': Watch,
+  Saat: Watch,
+  Ayakkabı: Footprints,
+  'Spor Ayakkabı': Footprints,
+  Mont: Shirt,
+  Ceket: Shirt,
+  Gömlek: Shirt,
+  'Bebek Arabası': Baby,
+  'Bebek Bezi': Baby,
+  'Bebek Maması': Baby,
+  Parfüm: Sparkles,
+  Ruj: Sparkles,
+  'Saç Düzleştirici': Sparkles,
+  'Robot Süpürge': Sparkles,
+  'Kahve Makinesi': Sparkles,
+  Batarya: BatteryCharging,
+  'Şarj Kablosu': Cable,
+  'Şarj Aleti': PlugZap,
+  Dönüştürücü: Plug,
+  'Tencere ve Tava': CookingPot,
+  Bıçak: Utensils,
+  'Ses Sistemi': Speaker,
+  Çadır: Tent,
+  Monitör: Monitor,
+  Lamba: Lamp,
+  PowerBank: BatteryCharging,
+  'Klavye ve Mouse': Laptop,
+  Mouse: Laptop,
+  Klavye: Laptop,
+}
+
+export function dealCategoryIcon(cat: string): LucideIcon {
+  return DEAL_CATEGORY_ICONS[cat] ?? TagIcon
 }
 
 export const SORT_LABEL: Record<SortKey, string> = {
@@ -59,22 +86,18 @@ export const SORT_LABEL: Record<SortKey, string> = {
   price: 'En düşük fiyat',
 }
 export type SortKey = 'new' | 'discount' | 'price'
-export type VerdictFilter = 'all' | Verdict
-export type MarketFilter = 'all' | MarketplaceId
+export type SourceFilter = 'all' | 'akakce' | 'epey'
 
 export interface RadarScreenProps {
   snapshot: Snapshot | null
-  products: Product[]
-  productMap: Map<string, Product>
   status: ScanStatus
   mode: 'remote' | 'server'
   loadError: string | null
-  now: number
   dateLine: string
   dayInfo: { greeting: string; periodLabel: string }
   userName: string
   initial: string
-  scanInfo: string | null
+  countLabel: string
   refreshing: boolean
   autoLive: boolean
   refreshMsg: string | null
@@ -84,41 +107,31 @@ export interface RadarScreenProps {
   categoryFilter: string
   onCategoryChange: (v: string) => void
   categories: string[]
-  filteredCount: number
-  gridDealsCount: number
-  stats: { real: number; suspicious: number; unverified: number }
+  sourceFilter: SourceFilter
+  onSourceChange: (v: SourceFilter) => void
+  counts: { all: number; akakce: number; epey: number }
   gridCols: GridCols
   onCycleGrid: () => void
   sort: SortKey
   onCycleSort: () => void
-  verdictFilter: VerdictFilter
-  onVerdictChange: (v: VerdictFilter) => void
-  marketFilter: MarketFilter
-  onMarketChange: (v: MarketFilter) => void
   hasActiveFilters: boolean
   onClearFilters: () => void
-  visibleDeals: Deal[]
+  visibleDeals: UnifiedDeal[]
+  filteredCount: number
   savedMap: Set<string>
-  onToggleFav: (id: string) => void
-  onOpenProduct: (id: string) => void
+  onToggleFav: (key: string) => void
   onLoadMore: () => void
   onOpenSettings: () => void
-  campaigns?: Campaign[]
-  akakceDeals?: AkakceDiscount[]
-  akakceDiscounts?: AkakceDiscount[]
-  epeyDeals?: EpeyDeal[]
-  epeyTotal?: number
 }
 
-/** Ana ekran üst başlığı (gökyüzü bandı içinde): selamlama, arama, kategoriler. */
+/** Ana ekran üst başlığı (bant içinde): selamlama, arama, kategori karoları. */
 export function RadarHeader(props: RadarScreenProps) {
   const {
-    products,
     dateLine,
     dayInfo,
     userName,
     initial,
-    scanInfo,
+    countLabel,
     refreshing,
     autoLive,
     refreshMsg,
@@ -137,7 +150,6 @@ export function RadarHeader(props: RadarScreenProps) {
 
   return (
     <>
-      {/* ---------- Gökyüzü başlığı ---------- */}
       <header className="mx-auto w-full max-w-6xl px-4 pt-4 lg:px-6 lg:pt-7">
         <div className="flex items-end justify-between gap-4">
           <div className="min-w-0">
@@ -148,13 +160,9 @@ export function RadarHeader(props: RadarScreenProps) {
               {dayInfo.greeting}, {userName}
             </h1>
             <p className="mt-2 text-[13.5px] font-medium lg:mt-2.5 lg:text-[15px]" style={{ color: 'var(--on-sky-soft)' }}>
-              {refreshing && autoLive
-                ? 'Tarama başlatıldı, sonuçlar birazdan geliyor…'
-                : `${formatNumber(products.length)} ürün${scanInfo ? ` · ${scanInfo}` : ''}`}
+              {refreshing && autoLive ? 'Fırsatlar tazeleniyor, sonuçlar birazdan geliyor…' : countLabel}
             </p>
-            {refreshMsg && (
-              <p className="mt-2 inline-flex rounded-full bg-white/90 px-3.5 py-1.5 text-[13px] font-semibold text-coral">{refreshMsg}</p>
-            )}
+            {refreshMsg && <p className="mt-2 inline-flex rounded-full bg-white/90 px-3.5 py-1.5 text-[13px] font-semibold text-coral">{refreshMsg}</p>}
           </div>
           <button
             type="button"
@@ -189,7 +197,7 @@ export function RadarHeader(props: RadarScreenProps) {
               onClick={() => onQueryChange('')}
               className="press ds-focus flex size-10 shrink-0 items-center justify-center rounded-full bg-[#efeae0] text-[#1b1a24]"
             >
-              <X className="size-3.5" />
+              <X className="size-4" />
             </button>
           )}
           <button
@@ -205,240 +213,208 @@ export function RadarHeader(props: RadarScreenProps) {
         {/* Kategori karoları */}
         <div className="no-scrollbar -mx-4 mt-3.5 flex gap-2 overflow-x-auto px-4 pb-1 lg:mx-0 lg:flex-wrap lg:px-0" role="tablist" aria-label="Kategoriler">
           <CategoryTile icon={LayoutGrid} label="Tümü" active={categoryFilter === 'all'} onClick={() => onCategoryChange('all')} />
-          {categories.map((cat) => {
-            const Icon = CATEGORY_ICONS[cat] ?? Sparkles
-            return (
-              <CategoryTile
-                key={cat}
-                icon={Icon}
-                label={cat}
-                active={categoryFilter === cat}
-                onClick={() => onCategoryChange(categoryFilter === cat ? 'all' : cat)}
-              />
-            )
-          })}
+          {categories.map((cat) => (
+            <CategoryTile
+              key={cat}
+              icon={dealCategoryIcon(cat)}
+              label={cat}
+              active={categoryFilter === cat}
+              onClick={() => onCategoryChange(categoryFilter === cat ? 'all' : cat)}
+            />
+          ))}
         </div>
       </header>
     </>
   )
 }
 
+/** "Tüm fırsatlar" — Akakçe ve Epey fırsat ürünleri tek listede (sitelerin kart düzeniyle). */
 export function RadarList(props: RadarScreenProps) {
   const {
     snapshot,
-    products,
-    productMap,
     status,
     mode,
     loadError,
-    now,
     refreshing,
     onRefresh,
-    filteredCount,
-    gridDealsCount,
-    stats,
+    sourceFilter,
+    onSourceChange,
+    counts,
     gridCols,
     onCycleGrid,
     sort,
     onCycleSort,
-    verdictFilter,
-    onVerdictChange,
-    marketFilter,
-    onMarketChange,
+    categoryFilter,
+    onCategoryChange,
     hasActiveFilters,
     onClearFilters,
     visibleDeals,
+    filteredCount,
     savedMap,
     onToggleFav,
-    onOpenProduct,
     onLoadMore,
-    campaigns,
-    akakceDeals,
-    akakceDiscounts,
-    epeyDeals,
-    epeyTotal,
   } = props
 
   const GridIcon = gridCols === 1 ? LayoutGrid : gridCols === 2 ? Columns2 : Grid2x2
   const gridLabel = gridCols === 1 ? '1 sıra' : gridCols === 2 ? '2 sütun' : '4 sütun'
 
   return (
-      <main className="mx-auto w-full max-w-6xl px-4 pb-28 pt-4 lg:px-6 lg:pb-16 lg:pt-6">
-        {status.fallback && (
-          <div className="ios-card mb-4 flex items-center justify-between gap-3 rounded-[20px] border-warn/30 bg-warn/10 p-3.5" role="alert">
-            <div>
-              <p className="text-[13px] font-semibold text-warn">
-                {mode === 'remote' ? 'İnternet yok — gömülü veri gösteriliyor' : 'Sunucuya ulaşılamıyor — gömülü veri'}
-              </p>
-              <p className="mt-0.5 text-[11px] text-ink">Bağlantı gelince otomatik canlıya döner.</p>
-            </div>
-            <Button size="sm" onClick={onRefresh} loading={refreshing}>
-              Dene
-            </Button>
+    <main className="mx-auto w-full max-w-6xl px-4 pb-28 pt-4 lg:px-6 lg:pb-16 lg:pt-6">
+      {status.fallback && (
+        <div className="ios-card mb-4 flex items-center justify-between gap-3 rounded-[20px] border-warn/30 bg-warn/10 p-3.5" role="alert">
+          <div>
+            <p className="text-[13px] font-semibold text-warn">
+              {mode === 'remote' ? 'İnternet yok — gömülü veri gösteriliyor' : 'Sunucuya ulaşılamıyor — gömülü veri'}
+            </p>
+            <p className="mt-0.5 text-[11px] text-ink">Bağlantı gelince otomatik canlıya döner.</p>
           </div>
-        )}
+          <Button size="sm" onClick={onRefresh} loading={refreshing}>
+            Dene
+          </Button>
+        </div>
+      )}
 
-        {loadError && !snapshot && (
-          <div className="ios-card rounded-[20px] border-hot/30 bg-hot/10 p-4" role="alert">
-            <p className="text-[13.5px] font-bold text-hot">Veri yüklenemedi</p>
-            <p className="mt-1 text-[12px] text-ink">{loadError}</p>
-            <Button size="sm" variant="outline" className="mt-3" icon={<RefreshCw className="size-3.5" />} onClick={onRefresh}>
-              Tekrar dene
-            </Button>
+      {loadError && !snapshot && (
+        <div className="ios-card rounded-[20px] border-hot/30 bg-hot/10 p-4" role="alert">
+          <p className="text-[13.5px] font-bold text-hot">Veri yüklenemedi</p>
+          <p className="mt-1 text-[12px] text-ink">{loadError}</p>
+          <Button size="sm" variant="outline" className="mt-3" icon={<RefreshCw className="size-3.5" />} onClick={onRefresh}>
+            Tekrar dene
+          </Button>
+        </div>
+      )}
+
+      {!snapshot && !loadError && (
+        <div aria-busy="true" aria-label="Fırsatlar yükleniyor">
+          <LoadingScreen title="Fırsatlar hazırlanıyor…" hint="Akakçe ve Epey fırsat ürünleri getiriliyor. Bu birkaç saniye sürebilir." />
+          <div className="mt-6 grid grid-cols-2 gap-2.5 sm:grid-cols-3 xl:grid-cols-4">
+            {Array.from({ length: 4 }).map((_, i) => (
+              <DealSkeleton key={i} compact />
+            ))}
           </div>
-        )}
+        </div>
+      )}
 
-        {!snapshot && !loadError && (
-          <div aria-busy="true" aria-label="Fırsatlar yükleniyor">
-            <LoadingScreen title="Fırsatlar hazırlanıyor…" hint="Pazar yerlerindeki indirimler getiriliyor. Bu birkaç saniye sürebilir." />
-            <div className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
-              {Array.from({ length: 3 }).map((_, i) => (
-                <DealSkeleton key={i} />
-              ))}
-            </div>
-          </div>
-        )}
-
-        {snapshot && (
-          <>
-            {((campaigns && campaigns.length > 0) || ((akakceDeals || akakceDiscounts || []).length > 0) || (epeyDeals && epeyDeals.length > 0)) && (
-              <CampaignsSection
-                campaigns={campaigns || []}
-                akakceDeals={akakceDeals || akakceDiscounts || []}
-                epeyDeals={epeyDeals || []}
-                epeyTotal={epeyTotal || 0}
-              />
-            )}
-            <section id="tum-firsatlar" className="scroll-mt-20" aria-label="Tüm fırsatlar">
-              <SectionHeader
-                title="Tüm fırsatlar"
-                caption={`${formatNumber(filteredCount)} fırsat · ${stats.real} gerçek`}
-                actions={
-                  <>
-                    <Button
-                      size="sm"
-                      variant="outline"
-                      className="h-10 px-4 text-[13px]"
-                      icon={<GridIcon className="size-4" />}
-                      onClick={onCycleGrid}
-                      aria-label={`Görünümü değiştir (şu an: ${gridLabel})`}
-                      title={gridLabel}
-                    >
-                      {gridLabel}
-                    </Button>
-                    <Button
-                      size="sm"
-                      variant="outline"
-                      className="h-10 px-4 text-[13px]"
-                      icon={<SlidersHorizontal className="size-4" />}
-                      onClick={onCycleSort}
-                      aria-label={`Sıralamayı değiştir (şu an: ${SORT_LABEL[sort]})`}
-                    >
-                      <span className="hidden sm:inline">{SORT_LABEL[sort]}</span>
-                    </Button>
-                  </>
-                }
-              />
-
-              {/* Karar filtresi */}
-              <Segmented
-                ariaLabel="Karar filtresi"
-                className="-mx-4 mt-3.5 px-4 sm:mx-0 sm:px-0"
-                value={verdictFilter}
-                onChange={onVerdictChange}
-                options={[
-                  { value: 'all', label: <CountLabel count={products.length}>Tümü</CountLabel> },
-                  { value: 'real', label: <CountLabel count={stats.real}>Gerçek</CountLabel>, color: 'var(--signal)' },
-                  { value: 'suspicious', label: <CountLabel count={stats.suspicious}>Şüpheli</CountLabel>, color: 'var(--warn)' },
-                  { value: 'unverified', label: <CountLabel count={stats.unverified}>Doğrulanmadı</CountLabel>, color: 'var(--info)' },
-                ]}
-              />
-
-              {/* Pazar yeri çipleri */}
-              <div className="no-scrollbar -mx-4 mt-2.5 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:px-0" role="group" aria-label="Pazar yeri filtresi">
-                <MarketChip active={marketFilter === 'all'} onClick={() => onMarketChange('all')}>
-                  Tüm pazarlar
-                </MarketChip>
-                {Object.values(MARKETPLACES).map((m) => (
-                  <MarketChip
-                    key={m.id}
-                    active={marketFilter === m.id}
-                    color={m.color}
-                    onClick={() => onMarketChange(marketFilter === m.id ? 'all' : m.id)}
+      {snapshot && (
+        <>
+          <section id="tum-firsatlar" className="scroll-mt-20" aria-label="Tüm fırsatlar">
+            <SectionHeader
+              title="Tüm fırsatlar"
+              caption={`${formatNumber(filteredCount)} fırsat ürünü · Akakçe ${formatNumber(counts.akakce)} · Epey ${formatNumber(counts.epey)}`}
+              actions={
+                <>
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    className="h-10 px-4 text-[13px]"
+                    icon={<GridIcon className="size-4" />}
+                    onClick={onCycleGrid}
+                    aria-label={`Görünümü değiştir (şu an: ${gridLabel})`}
+                    title={gridLabel}
                   >
-                    {m.name}
+                    {gridLabel}
+                  </Button>
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    className="h-10 px-4 text-[13px]"
+                    icon={<SlidersHorizontal className="size-4" />}
+                    onClick={onCycleSort}
+                    aria-label={`Sıralamayı değiştir (şu an: ${SORT_LABEL[sort]})`}
+                  >
+                    <span className="hidden sm:inline">{SORT_LABEL[sort]}</span>
+                  </Button>
+                </>
+              }
+            />
+
+            {/* Kaynak filtresi: Tümü / Akakçe / Epey */}
+            <Segmented
+              ariaLabel="Kaynak filtresi"
+              className="-mx-4 mt-3.5 px-4 sm:mx-0 sm:px-0"
+              value={sourceFilter}
+              onChange={onSourceChange}
+              options={[
+                { value: 'all', label: <CountLabel count={counts.all}>Tümü</CountLabel> },
+                { value: 'akakce', label: <CountLabel count={counts.akakce}>Akakçe</CountLabel>, color: '#c98a00' },
+                { value: 'epey', label: <CountLabel count={counts.epey}>Epey</CountLabel>, color: '#d96142' },
+              ]}
+            />
+
+            {/* Kategori çipleri */}
+            {props.categories.length > 0 && (
+              <div className="no-scrollbar -mx-4 mt-2.5 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:px-0" role="group" aria-label="Kategori filtresi">
+                <MarketChip active={categoryFilter === 'all'} onClick={() => onCategoryChange('all')}>
+                  Tüm kategoriler
+                </MarketChip>
+                {props.categories.map((cat) => (
+                  <MarketChip key={cat} active={categoryFilter === cat} onClick={() => onCategoryChange(categoryFilter === cat ? 'all' : cat)}>
+                    {cat}
                   </MarketChip>
                 ))}
               </div>
+            )}
 
-              {hasActiveFilters && (
-                <button
-                  type="button"
-                  onClick={onClearFilters}
-                  className="press ds-focus mt-2.5 inline-flex min-h-9 items-center gap-1.5 rounded-full bg-coral/10 px-3.5 py-1.5 text-[12px] font-bold text-coral"
-                >
-                  <X className="size-3.5" /> Filtreleri temizle
-                </button>
-              )}
+            {hasActiveFilters && (
+              <button
+                type="button"
+                onClick={onClearFilters}
+                className="press ds-focus mt-2.5 inline-flex min-h-9 items-center gap-1.5 rounded-full bg-coral/10 px-3.5 py-1.5 text-[12px] font-bold text-coral"
+              >
+                <X className="size-3.5" /> Filtreleri temizle
+              </button>
+            )}
 
-              {filteredCount > 0 ? (
-                <>
-                  <div
-                    className={cn(
-                      'mt-3 grid',
-                      gridCols === 1 && 'grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-3.5 xl:grid-cols-3',
-                      gridCols === 2 && 'grid-cols-2 gap-2.5 sm:gap-3.5',
-                      gridCols === 4 && 'grid-cols-4 gap-1.5 sm:gap-2.5',
-                    )}
-                  >
-                    {visibleDeals.map((deal) => {
-                      const prod = productMap.get(deal.productId)
-                      if (!prod) return null
-                      return (
-                        <DealCard
-                          key={deal.id}
-                          deal={deal}
-                          product={prod}
-                          now={now}
-                          onOpen={onOpenProduct}
-                          compact={gridCols === 4}
-                          dense={gridCols === 2}
-                          saved={savedMap.has(prod.id)}
-                          onToggleSave={onToggleFav}
-                        />
-                      )
-                    })}
-                  </div>
-                  {visibleDeals.length < gridDealsCount && (
-                    <div className="mt-5 flex justify-center">
-                      <Button variant="outline" size="sm" className="h-10 px-4" onClick={onLoadMore}>
-                        Daha fazla göster · {formatNumber(gridDealsCount - visibleDeals.length)} kaldı
-                      </Button>
-                    </div>
+            {visibleDeals.length > 0 ? (
+              <>
+                <div
+                  className={cn(
+                    'mt-3 grid',
+                    gridCols === 1 && 'grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-3.5 xl:grid-cols-3',
+                    gridCols === 2 && 'grid-cols-2 gap-2.5 sm:gap-3.5 lg:grid-cols-3 xl:grid-cols-4',
+                    gridCols === 4 && 'grid-cols-4 gap-1.5 sm:gap-2.5',
                   )}
-                </>
-              ) : (
-                <EmptyState
-                  className="mt-3"
-                  icon={<Search />}
-                  title="Bu filtrelerle fırsat yok"
-                  description="Aramayı kısalt ya da filtreleri gevşet."
-                  action={
-                    <Button size="sm" onClick={onClearFilters}>
-                      Filtreleri temizle
+                >
+                  {visibleDeals.map((deal) => (
+                    <MarketDealCard
+                      key={deal.key}
+                      deal={deal}
+                      saved={savedMap.has(deal.key)}
+                      onToggleSave={onToggleFav}
+                      compact={gridCols === 4}
+                    />
+                  ))}
+                </div>
+                {visibleDeals.length < filteredCount && (
+                  <div className="mt-5 flex justify-center">
+                    <Button variant="outline" size="sm" className="h-10 px-4" onClick={onLoadMore}>
+                      Daha fazla göster · {formatNumber(filteredCount - visibleDeals.length)} kaldı
                     </Button>
-                  }
-                />
-              )}
-            </section>
+                  </div>
+                )}
+              </>
+            ) : (
+              <EmptyState
+                className="mt-3"
+                icon={<Search />}
+                title="Bu filtrelerle fırsat yok"
+                description="Aramayı kısalt ya da filtreleri gevşet."
+                action={
+                  <Button size="sm" onClick={onClearFilters}>
+                    Filtreleri temizle
+                  </Button>
+                }
+              />
+            )}
+          </section>
 
-            <p className="mx-auto mt-10 max-w-xl text-center text-[12.5px] leading-relaxed text-ink/85">
-              Ürün adları, fiyatlar ve bağlantılar Trendyol, Hepsiburada, Amazon TR, N11, Pazarama, MediaMarkt, DeFacto, PttAVM ve
-              Teknosa arama sayfalarından taranır. Fiyatlar mağaza tarafında değişebilir. Bağlantılar satış ortaklığı içermez.
-            </p>
-          </>
-        )}
-      </main>
+          <p className="mx-auto mt-10 max-w-xl text-center text-[12.5px] leading-relaxed text-ink/85">
+            Fırsat ürünleri Akakçe (son yakalanan indirimler, sepette indirimle en ucuz) ve Epey (fırsat ürünler) listelerinden
+            alınır; fiyatlar ilgili sitede değişebilir. Bağlantılar satış ortaklığı içermez.
+          </p>
+        </>
+      )}
+    </main>
   )
 }
 
@@ -467,7 +443,7 @@ function CategoryTile({ icon: Icon, label, active, onClick }: { icon: LucideIcon
   )
 }
 
-function MarketChip({ active, onClick, children, color }: { active: boolean; onClick: () => void; children: React.ReactNode; color?: string }) {
+function MarketChip({ active, onClick, children }: { active: boolean; onClick: () => void; children: ReactNode }) {
   return (
     <button
       type="button"
@@ -478,9 +454,7 @@ function MarketChip({ active, onClick, children, color }: { active: boolean; onC
         active ? 'bg-foreground text-background' : 'bg-card text-foreground ring-1 ring-border',
       )}
     >
-      {color && <span className="size-2 rounded-full" style={{ background: color }} />}
       {children}
     </button>
   )
 }
-

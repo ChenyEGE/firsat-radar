@@ -50,11 +50,12 @@ const SLOW_MARKETS = new Set(['pttavm', 'teknosa'])
 
 let lastCampaignsAt = 0
 
-async function runScan() {
+async function runScan(triggered = false) {
   const t0 = Date.now()
   cycle++
-  // Güncel fırsat ürünleri (Akakçe + Epey) her 15 dakikada bir ARKA PLANDA tazelenir; taramayı bekletmez
-  if (Date.now() - lastCampaignsAt > 15 * 60_000) {
+  // Güncel fırsat ürünleri (Akakçe + Epey) her 15 dakikada bir ve "Yenile" tetiklemesinde
+  // ARKA PLANDA tazelenir; taramayı bekletmez
+  if (triggered || Date.now() - lastCampaignsAt > 15 * 60_000) {
     lastCampaignsAt = Date.now()
     const cc = spawn(process.execPath, ['scripts/update-campaigns.mjs'], { cwd: root, stdio: 'inherit', env: process.env })
     cc.on('exit', (code) => {
@@ -163,7 +164,7 @@ async function main() {
       if (triggered) log('ntfy tetiklemesi alındı')
       const scanStart = Date.now()
       try {
-        await runScan()
+        await runScan(triggered)
       } catch (e) {
         log('tarama istisnası:', String(e))
       }

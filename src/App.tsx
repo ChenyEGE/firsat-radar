@@ -17,15 +17,7 @@ import {
   Zap,
   type LucideIcon,
 } from 'lucide-react'
-import {
-  MARKETPLACES,
-  categoryLabel,
-  timeAgo,
-  type Deal,
-  type MarketplaceId,
-  type Product,
-  type Verdict,
-} from '@/data/types'
+import { formatNumber } from '@/data/types'
 import { getApiBase, setApiBase } from '@/data/api'
 import {
   REFRESH_OPTIONS,
@@ -52,16 +44,14 @@ import {
 import { useDayTheme } from '@/hooks/useDayTheme'
 import { useDealRadar } from '@/hooks/useDealRadar'
 import { FlashDeal } from '@/components/FlashDeal'
-import { DealCard } from '@/components/DealCard'
 import { ProductDetail } from '@/components/ProductDetail'
-import { RadarHeader, RadarList } from '@/screens/RadarScreen'
+import { RadarHeader, RadarList, type SortKey as RadarSortKey, type SourceFilter } from '@/screens/RadarScreen'
+import { MarketDealCard, fromAkakce, fromEpey, type UnifiedDeal } from '@/components/MarketDealCard'
 import { IntroSplash } from '@/components/Intro'
 import { Button, EmptyState, Switch } from '@/components/kit'
 import { cn } from '@/lib/utils'
 
-type VerdictFilter = 'all' | Verdict
-type MarketFilter = 'all' | MarketplaceId
-type SortKey = 'new' | 'discount' | 'price'
+type SortKey = RadarSortKey
 type Tab = 'radar' | 'saved' | 'alerts' | 'settings'
 
 const THEME_PREVIEW: Record<ThemeKey, { bg: string; dot: string }> = {
@@ -80,18 +70,7 @@ const TABS: { key: Tab; label: string; short: string; icon: LucideIcon }[] = [
 ]
 
 export default function App() {
-  const {
-    snapshot,
-    products,
-    productMap,
-    feed,
-    status,
-    connected,
-    loadError,
-    mode,
-    active,
-    triggerScan,
-  } = useDealRadar()
+  const { snapshot, productMap, status, connected, loadError, mode, active, triggerScan } = useDealRadar()
   const { now, dayInfo, theme } = useDayTheme()
 
   const embedded = Boolean(status.standalone || status.fallback)
@@ -100,8 +79,7 @@ export default function App() {
   const [prefs, setPrefsState] = useState<Prefs>(() => getPrefs())
   const [tab, setTab] = useState<Tab>('radar')
   const [selectedId, setSelectedId] = useState<string | null>(null)
-  const [verdictFilter, setVerdictFilter] = useState<VerdictFilter>('all')
-  const [marketFilter, setMarketFilter] = useState<MarketFilter>('all')
+  const [sourceFilter, setSourceFilter] = useState<SourceFilter>('all')
   const [categoryFilter, setCategoryFilter] = useState<string>('all')
   const [sort, setSort] = useState<SortKey>('new')
   const [query, setQuery] = useState('')
@@ -159,7 +137,7 @@ export default function App() {
 
   useEffect(() => {
     setVisibleCount(24)
-  }, [query, verdictFilter, marketFilter, categoryFilter, sort, tab])
+  }, [query, sourceFilter, categoryFilter, sort, tab])
 
   const updatePrefs = useCallback((patch: Partial<Prefs>) => {
     const next = savePrefs(patch)
@@ -198,62 +176,63 @@ export default function App() {
     }
   }
 
-  const stats = useMemo(() => {
-    let real = 0
-    let suspicious = 0
-    let unverified = 0
-    let bestDiscount = 0
-    for (const p of products) {
-      if (p.verdict === 'real') {
-        real++
-        if (p.discountPct > bestDiscount) bestDiscount = p.discountPct
-      } else if (p.verdict === 'suspicious') suspicious++
-      else unverified++
+  // Akakçe + Epey fırsat ürünleri → tek liste ("Tüm fırsatlar")
+  const unifiedDeals = useMemo<UnifiedDeal[]>(() => {
+    const ak = snapshot?.akakceDeals?.length ? snapshot.akakceDeals : snapshot?.akakceDiscounts || []
+    const ep = snapshot?.epeyDeals || []
+    // Akakçe ve Epey ürünlerini harmanla (A, E, E, A, E, E…) — ilk ekranda iki kaynak da görünsün
+    const akList = ak.map(fromAkakce)
+    const epList = ep.map(fromEpey)
+    const out: UnifiedDeal[] = []
+    let ai = 0
+    let ei = 0
+    while (ai < akList.length || ei < epList.length) {
+      if (ai < akList.length) out.push(akList[ai++])
+      for (let k = 0; k < 2 && ei < epList.length; k++) out.push(epList[ei++])
     }
-    return { real, suspicious, unverified, bestDiscount }
-  }, [products])
+    return out
+  }, [snapshot])
 
-  const categories = useMemo(() => {
-    const set = new Set<string>()
-    for (const p of products) set.add(categoryLabel(p.category))
-    return [...set].sort((a, b) => a.localeCompare(b, 'tr'))
-  }, [products])
+  const counts = useMemo(() => {
+    let akakce = 0
+    let epey = 0
+    for (const d of unifiedDeals) {
+      if (d.source === 'akakce') akakce++
+      else epey++
+    }
+    return { all: akakce + epey, akakce, epey }
+  }, [unifiedDeals])
 
-  const filtered = useMemo(() => {
+  // Kategori karoları / çipleri: en çok ürünü olan 16 kategori
+  const dealCategories = useMemo(() => {
+    const m = new Map<string, number>()
+    for (const d of unifiedDeals) m.set(d.category, (m.get(d.category) || 0) + 1)
+    return [...m.entries()]
+      .sort((x, y) => y[1] - x[1] || x[0].localeCompare(y[0], 'tr'))
+      .slice(0, 16)
+      .map(([c]) => c)
+  }, [unifiedDeals])
+
+  const filteredDeals = useMemo(() => {
     const q = query.trim().toLocaleLowerCase('tr-TR')
-    const list = feed.filter((deal) => {
-      const product = productMap.get(deal.productId)
-      if (!product) return false
-      if (deal.discountPct <= 0) return false
-      if (verdictFilter !== 'all' && deal.verdict !== verdictFilter) return false
-      if (marketFilter !== 'all' && product.marketplace !== marketFilter) return false
-      if (categoryFilter !== 'all' && categoryLabel(product.category) !== categoryFilter) return false
+    const list = unifiedDeals.filter((d) => {
+      if (sourceFilter !== 'all' && d.source !== sourceFilter) return false
+      if (categoryFilter !== 'all' && d.category !== categoryFilter) return false
       if (q) {
-        const hay = `${product.name} ${product.brand} ${product.query} ${product.hook} ${categoryLabel(product.category)} ${MARKETPLACES[product.marketplace]?.name ?? ''}`.toLocaleLowerCase('tr-TR')
+        const hay = `${d.name} ${d.brand} ${d.category} ${d.source === 'akakce' ? 'akakce akakçe' : 'epey'}`.toLocaleLowerCase('tr-TR')
         if (!hay.includes(q)) return false
       }
       return true
     })
-    return [...list].sort((a, b) => {
-      if (sort === 'discount') return b.discountPct - a.discountPct
-      if (sort === 'price') return a.price - b.price
-      return b.at - a.at
-    })
-  }, [feed, productMap, verdictFilter, marketFilter, categoryFilter, query, sort])
+    if (sort === 'price') return [...list].sort((x, y) => (x.price ?? Number.MAX_SAFE_INTEGER) - (y.price ?? Number.MAX_SAFE_INTEGER))
+    if (sort === 'discount') return [...list].sort((x, y) => y.dropRatio - x.dropRatio)
+    return list
+  }, [unifiedDeals, sourceFilter, categoryFilter, query, sort])
 
-  const gridDeals = filtered
-  const visibleDeals = useMemo(() => gridDeals.slice(0, visibleCount), [gridDeals, visibleCount])
+  const visibleDeals = useMemo(() => filteredDeals.slice(0, visibleCount), [filteredDeals, visibleCount])
 
-  const savedDeals = useMemo(() => {
-    const out: { deal: Deal; product: Product }[] = []
-    for (const id of favs) {
-      const product = productMap.get(id)
-      if (!product) continue
-      const deal = feed.find((d) => d.productId === id) ?? null
-      if (deal) out.push({ deal, product })
-    }
-    return out
-  }, [favs, productMap, feed])
+  const dealByKey = useMemo(() => new Map(unifiedDeals.map((d) => [d.key, d])), [unifiedDeals])
+  const savedDeals = useMemo(() => favs.map((id) => dealByKey.get(id)).filter((d): d is UnifiedDeal => Boolean(d)), [favs, dealByKey])
   const savedMap = useMemo(() => new Set(favs), [favs])
 
   const activeProduct = active ? productMap.get(active.productId) : undefined
@@ -265,8 +244,7 @@ export default function App() {
   }
 
   const clearFilters = () => {
-    setVerdictFilter('all')
-    setMarketFilter('all')
+    setSourceFilter('all')
     setCategoryFilter('all')
     setQuery('')
     setSort('new')
@@ -298,13 +276,6 @@ export default function App() {
     }
   }, [selectedId, tab])
 
-  const scanSec =
-    status.lastScanDurationMs > 0
-      ? (status.lastScanDurationMs / 1000).toLocaleString('tr-TR', { maximumFractionDigits: 1 })
-      : null
-  const scanInfo = status.lastScanAt
-    ? `son tarama ${timeAgo(status.lastScanAt, now.getTime())}${scanSec ? ` · ${scanSec} sn` : ''}`
-    : null
   const dateLine = new Intl.DateTimeFormat('tr-TR', { weekday: 'long', day: 'numeric', month: 'long' }).format(now)
   const userName = prefs.name || 'Ceyhan'
   const initial = userName.trim().charAt(0).toLocaleUpperCase('tr-TR') || 'F'
@@ -335,17 +306,14 @@ export default function App() {
   // Üst bant (başlık) sabit yükseklikte: içerik banttan taşmaz, alt kısım kağıt zemin üzerinde kalır
   const radarProps = {
     snapshot,
-    products,
-    productMap,
     status,
     mode,
     loadError,
-    now: now.getTime(),
     dateLine,
     dayInfo,
     userName,
     initial,
-    scanInfo,
+    countLabel: `${formatNumber(counts.all)} fırsat ürünü${counts.all ? ` · Akakçe ${formatNumber(counts.akakce)} · Epey ${formatNumber(counts.epey)}` : ''}`,
     refreshing,
     autoLive,
     refreshMsg,
@@ -354,10 +322,10 @@ export default function App() {
     onQueryChange: setQuery,
     categoryFilter,
     onCategoryChange: setCategoryFilter,
-    categories,
-    filteredCount: filtered.length,
-    gridDealsCount: gridDeals.length,
-    stats,
+    categories: dealCategories,
+    sourceFilter,
+    onSourceChange: setSourceFilter,
+    counts,
     gridCols,
     onCycleGrid: () => {
       const next: GridCols = gridCols === 1 ? 2 : gridCols === 2 ? 4 : 1
@@ -365,24 +333,15 @@ export default function App() {
       setGridColsState(next)
     },
     sort,
-    onCycleSort: () => setSort((s) => (s === 'new' ? 'discount' : s === 'discount' ? 'price' : 'new')),
-    verdictFilter,
-    onVerdictChange: setVerdictFilter,
-    marketFilter,
-    onMarketChange: setMarketFilter,
-    hasActiveFilters: Boolean(query || verdictFilter !== 'all' || marketFilter !== 'all' || categoryFilter !== 'all' || sort !== 'new'),
+    onCycleSort: () => setSort((v) => (v === 'new' ? 'discount' : v === 'discount' ? 'price' : 'new')),
+    hasActiveFilters: Boolean(query || sourceFilter !== 'all' || categoryFilter !== 'all' || sort !== 'new'),
     onClearFilters: clearFilters,
     visibleDeals,
+    filteredCount: filteredDeals.length,
     savedMap,
     onToggleFav: toggleFav,
-    onOpenProduct: openProduct,
     onLoadMore: () => setVisibleCount((c) => c + 24),
     onOpenSettings: () => changeTab('settings'),
-    campaigns: snapshot?.campaigns,
-    akakceDeals: snapshot?.akakceDeals,
-    akakceDiscounts: snapshot?.akakceDiscounts,
-    epeyDeals: snapshot?.epeyDeals,
-    epeyTotal: snapshot?.epeyTotal,
   }
 
   const skyHeight = tab === 'radar' ? 'h-[360px] max-lg:landscape:h-[290px] lg:h-[460px]' : 'h-[172px] max-lg:landscape:h-[140px] lg:h-[190px]'
@@ -462,19 +421,11 @@ export default function App() {
 
             {tab === 'saved' && (
               <main className="animate-screen-in mx-auto w-full max-w-6xl px-4 pb-32 pt-1 lg:px-6 lg:pb-16 lg:pt-2">
-                <SkyTitle title="Kaydedilenler" subtitle="Beğendiğin fırsatları kalp ile sakla, fiyatı düşünce burada bul." />
+                <SkyTitle title="Kaydedilenler" subtitle="Beğendiğin fırsat ürünlerini kalp ile sakla, fiyatı düşünce burada bul." />
                 {savedDeals.length > 0 ? (
-                  <div className="mt-5 grid grid-cols-1 gap-3.5 sm:grid-cols-2 sm:gap-4 xl:grid-cols-3">
-                    {savedDeals.map(({ deal, product }) => (
-                      <DealCard
-                        key={deal.id}
-                        deal={deal}
-                        product={product}
-                        now={now.getTime()}
-                        onOpen={openProduct}
-                        saved
-                        onToggleSave={toggleFav}
-                      />
+                  <div className="mt-4 grid grid-cols-2 gap-2.5 sm:gap-3.5 lg:grid-cols-3 xl:grid-cols-4">
+                    {savedDeals.map((deal) => (
+                      <MarketDealCard key={deal.key} deal={deal} saved onToggleSave={toggleFav} />
                     ))}
                   </div>
                 ) : (
@@ -482,7 +433,7 @@ export default function App() {
                     className="mt-4"
                     icon={<Heart />}
                     title="Henüz kaydettiğin bir şey yok"
-                    description="Kartlardaki kalbe dokun; ürünler burada, güncel fiyatlarıyla seni bekler."
+                    description="Kartlardaki kalbe dokun; fırsat ürünleri burada seni bekler."
                     action={
                       <Button size="sm" trailing={<ArrowRight className="size-3.5" strokeWidth={2.5} />} onClick={() => changeTab('radar')}>
                         Fırsatlara göz at
@@ -1011,8 +962,8 @@ function SettingsTab({
             <ChevronRight className="size-4 text-ink" />
           </div>
           <p className="mt-3 border-t border-border pt-3 text-[11.5px] leading-relaxed text-ink">
-            9 pazar yerinin fiyatları taranır; geçmiş grafiği her taramada gerçek kayıtlarla büyür. “Gerçek fırsat” kararı
-            fiyat geçmişine ve Akakçe’deki tüm satıcıların kargo dahil fiyat karşılaştırmasına dayanır.
+            Fırsat ürünleri Akakçe (son yakalanan indirimler, sepette indirimle en ucuz) ve Epey (fırsat ürünler)
+            listelerinden ~15 dakikada bir canlı çekilir. Pazar yerleri ayrıca taranır; “Yenile” hemen tazeler.
           </p>
         </div>
       </div>

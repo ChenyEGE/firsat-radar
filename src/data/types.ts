@@ -167,6 +167,7 @@ export interface AkakceDiscount {
   code: string
   name: string
   brand: string
+  category?: string
   price: number | null
   image: string
   url: string

@@ -106,6 +106,70 @@ function slugToName(slug) {
     .join(' ')
 }
 
+/** Akakçe ürün URL'sindeki kategori bölümü: "/ekran-karti/en-ucuz-..." → "Ekran Kartı" */
+const SLUG_LABELS = {
+  'cep-telefonu': 'Cep Telefonu', 'ekran-karti': 'Ekran Kartı', 'bluetooth-kulaklik': 'Bluetooth Kulaklık',
+  'lego-parcali-bloklar': 'LEGO', 'robot-supurge': 'Robot Süpürge', 'filtre-kahve-makinesi': 'Filtre Kahve Makinesi',
+  'kopek-mamasi': 'Köpek Maması', 'kedi-mamasi': 'Kedi Maması', 'oyun-seti': 'Oyun Seti', 'lokma-takimi': 'Lokma Takımı',
+  'guvenlik-kamerasi': 'Güvenlik Kamerası', 'elektrikli-bisiklet': 'Elektrikli Bisiklet', 'aksiyon-kamera': 'Aksiyon Kamera',
+  'akim-korumali-priz': 'Akım Korumalı Priz', 'temizlik-seti': 'Temizlik Seti', 'yilbasi-agaci': 'Yılbaşı Ağacı',
+  'robotic-vacuum': 'Robot Süpürge', 'kahve-makinesi': 'Kahve Makinesi', 'kulaklik': 'Kulaklık', 'televizyon': 'Televizyon',
+  'laptop': 'Laptop', 'monitor': 'Monitör', 'tablet': 'Tablet', 'saat': 'Saat', 'kol-saati': 'Kol Saati', 'ayakkabi': 'Ayakkabı',
+  'spor-ayakkabi': 'Spor Ayakkabı', 'mont': 'Mont', 'ceket': 'Ceket', 'parfum': 'Parfüm', 'ruj': 'Ruj', 'bebek-bezi': 'Bebek Bezi',
+  'bisiklet': 'Bisiklet', 'cadir': 'Çadır', 'matkap': 'Matkap', 'drone': 'Drone', 'valiz': 'Valiz', 'tencere-seti': 'Tencere Seti',
+  'bicak': 'Bıçak', 'ses-sistemi': 'Ses Sistemi', 'sarj-aleti': 'Şarj Aleti', 'sarj-kablosu': 'Şarj Kablosu', 'powerbank': 'PowerBank',
+  'batarya': 'Batarya', 'dumbell': 'Dambıl', 'masa-lambasi': 'Masa Lambası', 'nevresim-takimi': 'Nevresim Takımı',
+}
+function categoryFromUrl(url) {
+  const m = String(url || '').match(/(?:akakce\.com)?\/([a-z0-9-]+)\/en-ucuz/i)
+  if (!m) return 'Diğer'
+  const slug = m[1]
+  if (SLUG_LABELS[slug]) return SLUG_LABELS[slug]
+  return slug
+    .split('-')
+    .map((p) => {
+      const w = SLUG_WORDS[p] || p
+      return w.charAt(0).toLocaleUpperCase('tr-TR') + w.slice(1)
+    })
+    .join(' ')
+}
+
+/** Türkçe karakteri düşmüş slug kelimeleri (sac → Saç, duzlestirici → Düzleştirici …) */
+const SLUG_WORDS = {
+  sac: 'saç', duzlestirici: 'düzleştirici', tasinabilir: 'taşınabilir', guc: 'güç', kaynagi: 'kaynağı', dambil: 'dambıl',
+  cikolata: 'çikolata', ceket: 'ceket', ayakkabi: 'ayakkabı', bebek: 'bebek', arabasi: 'arabası', mamasi: 'maması',
+  kahve: 'kahve', makinesi: 'makinesi', kulaklik: 'kulaklık', kulakligi: 'kulaklığı', supurge: 'süpürge', bisikleti: 'bisikleti',
+  cam: 'cam', sis: 'şiş', kupa: 'kupa', bardak: 'bardak', tava: 'tava', tencere: 'tencere', seti: 'seti', lambasi: 'lambası',
+  bilgisayar: 'bilgisayar', masaustu: 'masaüstü', dizustu: 'dizüstü', oyuncu: 'oyuncu', koltugu: 'koltuğu', klavye: 'klavye',
+  mouse: 'mouse', yazici: 'yazıcı', tarayici: 'tarayıcı', hoparlor: 'hoparlör', mikrofon: 'mikrofon', kamera: 'kamera',
+  saati: 'saati', gozlugu: 'gözlüğü', cantasi: 'çantası', cuzdan: 'cüzdan', kemer: 'kemer', gomlek: 'gömlek', pantolon: 'pantolon',
+  elbise: 'elbise', kazak: 'kazak', hirka: 'hırka', mont: 'mont', kaban: 'kaban', bot: 'bot', cizme: 'çizme', terlik: 'terlik',
+  corap: 'çorap', ic: 'iç', giyim: 'giyim', bakim: 'bakım', temizleyici: 'temizleyici', sampuan: 'şampuan', krem: 'krem',
+  serum: 'serum', maske: 'maske', parfum: 'parfüm', deodorant: 'deodorant', makyaj: 'makyaj', firca: 'fırça', tarak: 'tarak',
+  makasi: 'makası', trasi: 'tıraşı', takimi: 'takımı', yedek: 'yedek', yastik: 'yastık', yorgan: 'yorgan', nevresim: 'nevresim',
+  havlu: 'havlu', perde: 'perde', hali: 'halı', koltuk: 'koltuk', masa: 'masa', sandalye: 'sandalye', dolap: 'dolap',
+  buzdolabi: 'buzdolabı', firin: 'fırın', ocak: 'ocak', davlumbaz: 'davlumbaz', bulasik: 'bulaşık', camasir: 'çamaşır',
+  kurutma: 'kurutma', utu: 'ütü', elektrikli: 'elektrikli', su: 'su', isitici: 'ısıtıcı', sogutucu: 'soğutucu', vantilator: 'vantilatör',
+  isi: 'ısı', pompa: 'pompa', matkap: 'matkap', vidalama: 'vidalama', testere: 'testere', zimbalamasi: 'zımbalaması', boya: 'boya',
+  fircasi: 'fırçası', hortum: 'hortum', bahce: 'bahçe', cim: 'çim', bisiklet: 'bisiklet', scooter: 'scooter', kaykay: 'kaykay',
+  oyuncak: 'oyuncak', bebek: 'bebek', puzzle: 'puzzle', kitap: 'kitap', defter: 'defter', kalem: 'kalem', canta: 'çanta',
+  spor: 'spor', ayakkabisi: 'ayakkabısı', kosu: 'koşu', forma: 'forma', top: 'top', raket: 'raket', dambili: 'dambılı',
+  protein: 'protein', tozu: 'tozu', vitamin: 'vitamin', takviye: 'takviye', mama: 'mama', kum: 'kum', tasma: 'tasma',
+  oyun: 'oyun', kolu: 'kolu', konsol: 'konsol', ekran: 'ekran', kart: 'kart', islemci: 'işlemci', anakart: 'anakart',
+  bellek: 'bellek', disk: 'disk', modem: 'modem', router: 'router', switch: 'switch', kablo: 'kablo', adaptor: 'adaptör',
+  batarya: 'batarya', sarj: 'şarj', istasyonu: 'istasyonu', aleti: 'aleti', kablosu: 'kablosu', kilifi: 'kılıfı', kilif: 'kılıf',
+  ekran: 'ekran', koruyucu: 'koruyucu', film: 'film', cam: 'cam', stand: 'stand', tripod: 'tripod', isik: 'ışık',
+  aydinlatma: 'aydınlatma', avize: 'avize', aplik: 'aplik', abajur: 'abajur', saat: 'saat', duvar: 'duvar', resim: 'resim',
+  cerceve: 'çerçeve', ayna: 'ayna', sehpa: 'sehpa', kutu: 'kutu', saklama: 'saklama', düzenleyici: 'düzenleyici', duzenleyici: 'düzenleyici',
+  cop: 'çöp', kovasi: 'kovası', poseti: 'poşeti', sunger: 'sünger', bez: 'bez', deterjan: 'deterjan', yumusatici: 'yumuşatıcı',
+  kagit: 'kâğıt', havlu: 'havlu', islak: 'ıslak', mendil: 'mendil', dezenfektan: 'dezenfektan', sabun: 'sabun',
+  dis: 'diş', macunu: 'macunu', fircasi: 'fırçası', makinesi: 'makinesi', tras: 'tıraş', bicak: 'bıçak', seti: 'seti',
+  tepsisi: 'tepsisi', kasik: 'kaşık', catal: 'çatal', bicagi: 'bıçağı', rende: 'rende', dograyici: 'doğrayıcı', blender: 'blender',
+  mikser: 'mikser', tost: 'tost', waffle: 'waffle', izgara: 'ızgara', kek: 'kek', kaliplari: 'kalapları', tenceresi: 'tenceresi',
+  caydanlik: 'çaydanlık', cezve: 'cezve', termos: 'termos', matara: 'matara', tabak: 'tabak', kase: 'kase', kavanoz: 'kavanoz',
+  saklama: 'saklama', buzdolabi: 'buzdolabı', poseti: 'poşeti', folyo: 'folyo', strec: 'streç',
+}
+
 async function fetchJson(url, { timeoutMs = 12000, headers = {}, attempts = 3 } = {}) {
   let lastErr = null
   for (let i = 1; i <= attempts; i++) {
@@ -197,6 +261,7 @@ export async function fetchAkakceLastDiscounts() {
         code: String(p.code),
         name: cleanText(p.name),
         brand: p.make?.mkName || '',
+        category: categoryFromUrl(p.url),
         price: Number(p.price) || null,
         image: p.imageUrl || '',
         url: p.url || '',
@@ -322,7 +387,7 @@ export async function fetchEpeyDeals({ pages = 200, limit = 200 } = {}) {
         const out = []
         let next = 1
         const load = async (sayfa) => {
-          for (let attempt = 1; attempt <= 2; attempt++) {
+          for (let attempt = 1; attempt <= 4; attempt++) {
             try {
               const body = new URLSearchParams({ kategori_id, cerez, limit: String(limit), sayfa: String(sayfa) })
               const r = await fetch(url, {
@@ -334,7 +399,7 @@ export async function fetchEpeyDeals({ pages = 200, limit = 200 } = {}) {
             } catch {
               /* tekrar dene */
             }
-            await new Promise((res) => setTimeout(res, 500))
+            await new Promise((res) => setTimeout(res, 700))
           }
           return null
         }
@@ -345,7 +410,7 @@ export async function fetchEpeyDeals({ pages = 200, limit = 200 } = {}) {
             if (html) out.push(html)
           }
         }
-        await Promise.all(Array.from({ length: Math.min(3, Math.max(1, pageCount)) }, () => worker()))
+        await Promise.all(Array.from({ length: Math.min(2, Math.max(1, pageCount)) }, () => worker()))
         return out
       },
       { url: EPEY_LIST_URL, kategori_id: EPEY_KATEGORI_ID, cerez, limit, pageCount },
@@ -411,6 +476,7 @@ export function parseAkakceSepette(html) {
       code: String(p.code),
       name: cleanText(p.name),
       brand: p.mkName || '',
+      category: categoryFromUrl(p.url),
       price: Number(p.price) || null,
       image: absUrl(p.imageUrl, 'https://cdn.akakce.com'),
       url: absUrl(p.url, 'https://www.akakce.com'),
