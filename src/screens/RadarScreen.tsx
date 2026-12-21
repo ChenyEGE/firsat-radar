@@ -120,6 +120,7 @@ export interface RadarScreenProps {
   filteredCount: number
   savedMap: Set<string>
   onToggleFav: (key: string) => void
+  onOpenDeal: (key: string) => void
   onLoadMore: () => void
   onOpenSettings: () => void
 }
@@ -252,6 +253,7 @@ export function RadarList(props: RadarScreenProps) {
     filteredCount,
     savedMap,
     onToggleFav,
+    onOpenDeal,
     onLoadMore,
   } = props
 
@@ -381,6 +383,7 @@ export function RadarList(props: RadarScreenProps) {
                       deal={deal}
                       saved={savedMap.has(deal.key)}
                       onToggleSave={onToggleFav}
+                      onOpen={onOpenDeal}
                       compact={gridCols === 4}
                       large={gridCols === 1}
                     />

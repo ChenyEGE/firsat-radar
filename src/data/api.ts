@@ -105,9 +105,11 @@ export async function fetchEmbeddedState(): Promise<Snapshot> {
 
 /** GitHub'dan otomatik canlı görüntü (birden fazla kaynak dener) */
 export async function fetchRemoteState(): Promise<Snapshot> {
+  // Tüm kaynaklar paralel çekilir; en YENİ taramayı (lastScanAt) içeren kazanır.
+  // (GitHub Pages bazen birkaç dakika gecikebilir, raw ise CDN önbelleğinden eski kalabilir.)
   let lastErr: unknown = null
-  for (const base of REMOTE_BASES) {
-    const t = timeoutSignal(12_000)
+  const tries = REMOTE_BASES.map(async (base) => {
+    const t = timeoutSignal(15_000)
     try {
       const res = await fetch(`${base}/state.json?t=${Date.now()}`, { cache: 'no-store', signal: t.signal })
       if (!res.ok) throw new Error(`Canlı veri ${res.status}`)
@@ -124,14 +126,21 @@ export async function fetchRemoteState(): Promise<Snapshot> {
           fallback: false,
           remote: true,
         },
-      }
+      } as Snapshot
     } catch (err) {
       lastErr = err
+      throw err
     } finally {
       t.done()
     }
-  }
-  throw lastErr instanceof Error ? lastErr : new Error('Canlı veri kaynaklarına ulaşılamadı')
+  })
+  const results = await Promise.allSettled(tries)
+  const ok = results
+    .filter((r): r is PromiseFulfilledResult<Snapshot> => r.status === 'fulfilled')
+    .map((r) => r.value)
+  if (ok.length === 0) throw lastErr instanceof Error ? lastErr : new Error('Canlı veri kaynaklarına ulaşılamadı')
+  ok.sort((x, y) => (y.status.lastScanAt || 0) - (x.status.lastScanAt || 0))
+  return ok[0]
 }
 
 export interface LiveInfo {
@@ -143,21 +152,24 @@ export interface LiveInfo {
 
 /** Hafif canlı dosya: yeni düşüş var mı diye sık sık kontrol edilir (~5 KB) */
 export async function fetchLive(): Promise<LiveInfo | null> {
-  for (const base of REMOTE_BASES) {
+  // Paralel: en yeni lastScanAt değerine sahip kaynak seçilir
+  const tries = REMOTE_BASES.map(async (base) => {
+    const t = timeoutSignal(6000)
     try {
-      const t = timeoutSignal(8000)
-      try {
-        const res = await fetch(`${base}/live.json?t=${Date.now()}`, { cache: 'no-store', signal: t.signal })
-        if (!res.ok) continue
-        return (await res.json()) as LiveInfo
-      } finally {
-        t.done()
-      }
-    } catch {
-      /* sıradaki kaynağı dene */
+      const res = await fetch(`${base}/live.json?t=${Date.now()}`, { cache: 'no-store', signal: t.signal })
+      if (!res.ok) throw new Error(String(res.status))
+      return (await res.json()) as LiveInfo
+    } finally {
+      t.done()
     }
-  }
-  return null
+  })
+  const results = await Promise.allSettled(tries)
+  const ok = results
+    .filter((r): r is PromiseFulfilledResult<LiveInfo> => r.status === 'fulfilled' && Boolean(r.value))
+    .map((r) => r.value)
+  if (ok.length === 0) return null
+  ok.sort((x, y) => (y.lastScanAt || 0) - (x.lastScanAt || 0))
+  return ok[0]
 }
 
 export async function fetchState(): Promise<Snapshot> {

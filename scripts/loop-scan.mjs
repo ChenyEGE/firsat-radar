@@ -59,33 +59,43 @@ async function runScan(triggered = false) {
     lastCampaignsAt = Date.now()
     const cc = spawn(process.execPath, ['scripts/update-campaigns.mjs'], { cwd: root, stdio: 'inherit', env: process.env })
     cc.on('exit', (code) => {
-      if (code !== 0) log('kampanya hata kodu', code)
+      if (code !== 0) {
+        log('kampanya hata kodu', code)
+        return
+      }
+      // Kampanyalar güncellendi: yeni Akakçe/Epey fırsatlarını hemen yayınla
+      const e = spawnSync(process.execPath, ['scripts/export-mobile-data.mjs'], { cwd: root, stdio: 'inherit', env: process.env })
+      if (e.status === 0) publish()
+      log('kampanyalar yayınlandı')
     })
   }
   // Yavaş (tarayıcı gerektiren) pazar yerleri her 6 turda bir taranır; süre 75 sn ile sınırlı.
-  // Amaç: tarama turu ~1 dk içinde bitsin, döngü 2 dk'lık ritmi kaçırmasın.
-  const includeSlow = cycle % 6 === 1
+  // "Yenile" tetiklemesinde yalnızca hızlı pazar yerleri taranır ve süre 35 sn'ye sınırlanır
+  // (kullanıcı en kısa sürede taze sonucu görsün).
+  const includeSlow = !triggered && cycle % 6 === 1
   const markets = includeSlow ? MARKETPLACES : MARKETPLACES.filter((m) => !SLOW_MARKETS.has(m))
   const r = await scanAll(
     (evt) => log(`DÜŞÜŞ ${evt.productId} ${evt.oldPrice} → ${evt.price} (%${evt.discountPct})`),
     null,
-    { markets, maxMs: includeSlow ? 75_000 : 45_000 },
+    { markets, maxMs: triggered ? 35_000 : includeSlow ? 75_000 : 45_000 },
   )
   log(`tarama: ${r.found} ürün, ${r.failed} hata, ${Math.round(r.durationMs / 1000)} sn`)
   await exportMobileData()
   publish()
   log('yayınlandı', Math.round((Date.now() - t0) / 1000) + 'sn')
-  // Akakçe karşılaştırması yayından SONRA ayrı süreçte çalışır; yayını bloklamaz
-  const c = spawnSync(process.execPath, ['scripts/update-compares.mjs', process.env.COMPARE_BATCH || '6', '12000'], {
-    cwd: root,
-    stdio: 'inherit',
-    env: process.env,
-  })
-  if (c.status !== 0) log('compare hata kodu', c.status)
-  // update-compares sonrası veri değişmiş olabilir: yalnızca güncelleme varsa yeniden dışa aktar + yayınla
-  if (!/\b0\//.test(String(c.stdout || ''))) {
-    await exportMobileData()
-    publish()
+  // Akakçe karşılaştırması: tetiklenen turlarda atlanır; diğer turlarda 2 turda bir, kısa süreyle
+  if (!triggered && cycle % 2 === 0) {
+    const c = spawnSync(process.execPath, ['scripts/update-compares.mjs', process.env.COMPARE_BATCH || '6', '8000'], {
+      cwd: root,
+      stdio: 'inherit',
+      env: process.env,
+    })
+    if (c.status !== 0) log('compare hata kodu', c.status)
+    // update-compares sonrası veri değişmiş olabilir: yalnızca güncelleme varsa yeniden dışa aktar + yayınla
+    if (!/\b0\//.test(String(c.stdout || ''))) {
+      await exportMobileData()
+      publish()
+    }
   }
 }
 
@@ -174,7 +184,7 @@ async function main() {
       if (Date.now() >= nextScanAt) nextScanAt = Date.now()
     } else {
       // "Yenile" tetiklemesini hızlı yakala (ntfy yoklaması 2.5 sn'de bir)
-      await new Promise((r) => setTimeout(r, 2500))
+      await new Promise((r) => setTimeout(r, 2000))
     }
   }
   await closeEngineBrowser()

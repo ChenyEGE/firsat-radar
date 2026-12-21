@@ -17,7 +17,7 @@ import {
   Zap,
   type LucideIcon,
 } from 'lucide-react'
-import { formatNumber } from '@/data/types'
+import { formatNumber, productToDeal } from '@/data/types'
 import { getApiBase, setApiBase } from '@/data/api'
 import {
   REFRESH_OPTIONS,
@@ -45,6 +45,8 @@ import { useDayTheme } from '@/hooks/useDayTheme'
 import { useDealRadar } from '@/hooks/useDealRadar'
 import { FlashDeal } from '@/components/FlashDeal'
 import { ProductDetail } from '@/components/ProductDetail'
+import { DealDetail } from '@/components/DealDetail'
+import { DealCard } from '@/components/DealCard'
 import { RadarHeader, RadarList, type SortKey as RadarSortKey, type SourceFilter } from '@/screens/RadarScreen'
 import { MarketDealCard, fromAkakce, fromEpey, type UnifiedDeal } from '@/components/MarketDealCard'
 import { IntroSplash } from '@/components/Intro'
@@ -79,6 +81,7 @@ export default function App() {
   const [prefs, setPrefsState] = useState<Prefs>(() => getPrefs())
   const [tab, setTab] = useState<Tab>('radar')
   const [selectedId, setSelectedId] = useState<string | null>(null)
+  const [selectedDealKey, setSelectedDealKey] = useState<string | null>(null)
   const [sourceFilter, setSourceFilter] = useState<SourceFilter>('all')
   const [categoryFilter, setCategoryFilter] = useState<string>('all')
   const [sort, setSort] = useState<SortKey>('new')
@@ -233,15 +236,37 @@ export default function App() {
 
   const dealByKey = useMemo(() => new Map(unifiedDeals.map((d) => [d.key, d])), [unifiedDeals])
   const savedDeals = useMemo(() => favs.map((id) => dealByKey.get(id)).filter((d): d is UnifiedDeal => Boolean(d)), [favs, dealByKey])
+  // Pazar yeri ürünlerinden kaydedilenler (bildirim/ürün detayı üzerinden) ayrıca gösterilir
+  const savedMarketDeals = useMemo(
+    () =>
+      favs
+        .map((id) => productMap.get(id))
+        .filter((p): p is NonNullable<typeof p> => Boolean(p))
+        .map((product) => ({ deal: productToDeal(product), product })),
+    [favs, productMap],
+  )
   const savedMap = useMemo(() => new Set(favs), [favs])
 
   const activeProduct = active ? productMap.get(active.productId) : undefined
   const selectedProduct = selectedId ? productMap.get(selectedId) : undefined
+  const selectedDeal = selectedDealKey ? dealByKey.get(selectedDealKey) : undefined
 
   const openProduct = (productId: string) => {
+    setSelectedDealKey(null)
     setSelectedId(productId)
     window.scrollTo({ top: 0, behavior: 'smooth' })
   }
+
+  const openDeal = (key: string) => {
+    setSelectedId(null)
+    setSelectedDealKey(key)
+    window.scrollTo({ top: 0, behavior: 'smooth' })
+  }
+
+  const relatedDeals = useMemo(() => {
+    if (!selectedDeal) return []
+    return unifiedDeals.filter((d) => d.key !== selectedDeal.key && d.category === selectedDeal.category).slice(0, 4)
+  }, [selectedDeal, unifiedDeals])
 
   const clearFilters = () => {
     setSourceFilter('all')
@@ -259,6 +284,11 @@ export default function App() {
   useEffect(() => {
     const w = window as unknown as { firsatHandleBack?: () => string }
     w.firsatHandleBack = () => {
+      if (selectedDealKey) {
+        setSelectedDealKey(null)
+        window.scrollTo({ top: 0 })
+        return 'handled'
+      }
       if (selectedId) {
         setSelectedId(null)
         window.scrollTo({ top: 0 })
@@ -274,7 +304,7 @@ export default function App() {
     return () => {
       delete w.firsatHandleBack
     }
-  }, [selectedId, tab])
+  }, [selectedId, selectedDealKey, tab])
 
   const dateLine = new Intl.DateTimeFormat('tr-TR', { weekday: 'long', day: 'numeric', month: 'long' }).format(now)
   const userName = prefs.name || 'Ceyhan'
@@ -340,6 +370,7 @@ export default function App() {
     filteredCount: filteredDeals.length,
     savedMap,
     onToggleFav: toggleFav,
+    onOpenDeal: openDeal,
     onLoadMore: () => setVisibleCount((c) => c + 24),
     onOpenSettings: () => changeTab('settings'),
   }
@@ -363,6 +394,18 @@ export default function App() {
           onBack={() => setSelectedId(null)}
           saved={savedMap.has(selectedProduct.id)}
           onToggleSave={toggleFav}
+        />
+      ) : selectedDeal ? (
+        <DealDetail
+          deal={selectedDeal}
+          saved={savedMap.has(selectedDeal.key)}
+          onToggleSave={toggleFav}
+          onBack={() => {
+            setSelectedDealKey(null)
+            window.scrollTo({ top: 0 })
+          }}
+          related={relatedDeals}
+          onOpenRelated={openDeal}
         />
       ) : (
         <>
@@ -422,12 +465,26 @@ export default function App() {
             {tab === 'saved' && (
               <main className="animate-screen-in mx-auto w-full max-w-6xl px-4 pb-32 pt-1 lg:px-6 lg:pb-16 lg:pt-2">
                 <SkyTitle title="Kaydedilenler" subtitle="Beğendiğin fırsat ürünlerini kalp ile sakla, fiyatı düşünce burada bul." />
-                {savedDeals.length > 0 ? (
-                  <div className="mt-4 grid grid-cols-2 gap-2.5 sm:gap-3.5 lg:grid-cols-3 xl:grid-cols-4">
-                    {savedDeals.map((deal) => (
-                      <MarketDealCard key={deal.key} deal={deal} saved onToggleSave={toggleFav} />
-                    ))}
-                  </div>
+                {savedDeals.length + savedMarketDeals.length > 0 ? (
+                  <>
+                    {savedDeals.length > 0 && (
+                      <div className="mt-4 grid grid-cols-2 gap-2.5 sm:gap-3.5 lg:grid-cols-3 xl:grid-cols-4">
+                        {savedDeals.map((deal) => (
+                          <MarketDealCard key={deal.key} deal={deal} saved onToggleSave={toggleFav} onOpen={openDeal} />
+                        ))}
+                      </div>
+                    )}
+                    {savedMarketDeals.length > 0 && (
+                      <div className="mt-5">
+                        {savedDeals.length > 0 && <h3 className="mb-3 text-[15px] font-bold tracking-[-0.02em]">Pazar yerlerinden kaydedilenler</h3>}
+                        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-3.5 xl:grid-cols-3">
+                          {savedMarketDeals.map(({ deal, product }) => (
+                            <DealCard key={deal.id} deal={deal} product={product} now={now.getTime()} onOpen={openProduct} saved onToggleSave={toggleFav} />
+                          ))}
+                        </div>
+                      </div>
+                    )}
+                  </>
                 ) : (
                   <EmptyState
                     className="mt-4"

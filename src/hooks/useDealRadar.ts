@@ -300,10 +300,10 @@ export function useDealRadar() {
       // Sunucudaki sürekli döngüye "şimdi tara" sinyali gönder
       await requestRemoteScan()
       // Döngü tetiklemeyi ≤6 sn içinde alır, tarama ~15-40 sn, yayın ~5 sn → 3 dk beklemek yeterli
-      const deadline = Date.now() + 180_000
+      const deadline = Date.now() + 120_000
       let started = false
       while (Date.now() < deadline) {
-        await new Promise((r) => setTimeout(r, 3500))
+        await new Promise((r) => setTimeout(r, 2000))
         const live = await fetchLive()
         if (live && live.lastScanAt > before) {
           started = true

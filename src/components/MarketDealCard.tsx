@@ -114,7 +114,7 @@ export function trendHistory(deal: UnifiedDeal): PricePoint[] {
   const drop = Math.min(60, Math.max(0, deal.dropRatio)) / 100
   const start = drop > 0 ? price / (1 - drop) : price * 1.03
   const span = Math.max(price - start, price * 0.015)
-  const n = 10
+  const n = 24
   const pts: PricePoint[] = []
   for (let i = 0; i < n; i++) {
     const k = i / (n - 1)
@@ -155,13 +155,15 @@ export interface MarketDealCardProps {
   deal: UnifiedDeal
   saved: boolean
   onToggleSave: (key: string) => void
+  /** Karta dokununca uygulama içi ürün detayı açılır */
+  onOpen: (key: string) => void
   /** 4 sütun: yalnız görsel + fiyat + mini grafik */
   compact?: boolean
   /** 1 sütun: daha geniş grafik */
   large?: boolean
 }
 
-export function MarketDealCard({ deal, saved, onToggleSave, compact, large }: MarketDealCardProps) {
+export function MarketDealCard({ deal, saved, onToggleSave, onOpen, compact, large }: MarketDealCardProps) {
   const ribbon = RIBBON[deal.badgeKind]
   const isEpey = deal.source === 'epey'
   const trendW = compact ? 38 : large ? 92 : 58
@@ -170,10 +172,9 @@ export function MarketDealCard({ deal, saved, onToggleSave, compact, large }: Ma
   if (compact) {
     return (
       <div className="relative">
-        <a
-          href={deal.url}
-          target="_blank"
-          rel="noopener noreferrer"
+        <button
+          type="button"
+          onClick={() => onOpen(deal.key)}
           className={cn(
             'press ds-focus group flex w-full flex-col overflow-hidden rounded-[14px] bg-white p-1 text-left focus-visible:outline-none',
             isEpey ? 'ring-1 ring-[#e3d9b8]' : 'ring-1 ring-black/[0.08]',
@@ -207,7 +208,7 @@ export function MarketDealCard({ deal, saved, onToggleSave, compact, large }: Ma
               <TrendChart deal={deal} width={trendW} height={trendH} className="opacity-95" />
             </span>
           </div>
-        </a>
+        </button>
         <FavButton
           saved={saved}
           onToggle={() => onToggleSave(deal.key)}
@@ -222,10 +223,9 @@ export function MarketDealCard({ deal, saved, onToggleSave, compact, large }: Ma
   if (!isEpey) {
     return (
       <div className="relative">
-        <a
-          href={deal.url}
-          target="_blank"
-          rel="noopener noreferrer"
+        <button
+          type="button"
+          onClick={() => onOpen(deal.key)}
           className="press ds-focus group flex w-full flex-col overflow-hidden rounded-[14px] bg-white p-2.5 text-left shadow-[0_8px_20px_-16px_rgba(40,35,20,0.4)] ring-1 ring-black/[0.08] focus-visible:outline-none"
         >
           <div className="relative">
@@ -275,7 +275,7 @@ export function MarketDealCard({ deal, saved, onToggleSave, compact, large }: Ma
               <TrendChart deal={deal} width={trendW} height={trendH} className="mb-0.5" />
             </div>
           </div>
-        </a>
+        </button>
         <FavButton
           saved={saved}
           onToggle={() => onToggleSave(deal.key)}
@@ -289,10 +289,9 @@ export function MarketDealCard({ deal, saved, onToggleSave, compact, large }: Ma
   // ---------- Epey kartı (yüksek kontrast: siyah kalın ad + fiyat) ----------
   return (
     <div className="relative">
-      <a
-        href={deal.url}
-        target="_blank"
-        rel="noopener noreferrer"
+      <button
+        type="button"
+        onClick={() => onOpen(deal.key)}
         className="press ds-focus group flex w-full flex-col overflow-hidden rounded-[12px] border border-[#e0d5b0] bg-white p-2.5 text-left shadow-[0_8px_20px_-18px_rgba(60,50,20,0.35)] focus-visible:outline-none"
       >
         <div className="relative">
@@ -326,7 +325,7 @@ export function MarketDealCard({ deal, saved, onToggleSave, compact, large }: Ma
             <TrendChart deal={deal} width={trendW} height={trendH} className="mb-0.5" />
           </div>
         </div>
-      </a>
+      </button>
       <FavButton
         saved={saved}
         onToggle={() => onToggleSave(deal.key)}
