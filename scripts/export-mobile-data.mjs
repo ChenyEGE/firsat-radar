@@ -33,13 +33,25 @@ function slimHistory(history) {
   const out = []
   for (let i = 0; i < history.length; i++) {
     const p = history[i]
-    const old = last - p.t > THIRTY_DAYS
-    if (old && i % 3 !== 0 && i !== history.length - 1) continue
+    const age = last - p.t
+    const old = age > THIRTY_DAYS
+    // 30 günden eski: 3 günde bir; 90 günden eski: 6 günde bir (boyut ~%45 küçülür)
+    if (old && i % (age > 90 * 86_400_000 ? 6 : 3) !== 0 && i !== history.length - 1) continue
     out.push({ t: p.t, price: Math.round(p.price) })
   }
   return out
 }
-const products = snap.products.map((p) => ({ ...p, history: slimHistory(p.history) }))
+const products = snap.products.map((p) => {
+  const out = { ...p, history: slimHistory(p.history) }
+  // Satıcı listesi: en ucuz 12 satıcı yeterli (dosya boyutu / mobil indirme hızı)
+  if (out.priceCompare?.all && out.priceCompare.all.length > 12) {
+    out.priceCompare = {
+      ...out.priceCompare,
+      all: [...out.priceCompare.all].sort((a, b) => Number(a.total ?? a.price) - Number(b.total ?? b.price)).slice(0, 12),
+    }
+  }
+  return out
+})
 
 // Gömülü veri için gereksiz alanları kırp
 const pruned = {
@@ -57,6 +69,7 @@ const pruned = {
   products,
   events: snap.events.slice(0, 40),
   campaigns: snap.campaigns || [],
+  akakceDeals: (snap.akakceDeals || []).slice(0, 160),
   akakceDiscounts: snap.akakceDiscounts || [],
   epeyDeals: snap.epeyDeals || [],
   epeyTotal: snap.epeyTotal || 0,

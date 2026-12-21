@@ -161,6 +161,9 @@ export interface Campaign {
 /** Akakçe "Son Yakalanan İndirimler" (api6.akakce.com/home/lastDiscounts?v=v4) */
 export interface AkakceDiscount {
   id: string
+  source?: 'akakce'
+  /** 'son' = son yakalanan indirim, 'sepette' = sepette indirimle en ucuz */
+  tag?: 'son' | 'sepette'
   code: string
   name: string
   brand: string
@@ -196,6 +199,7 @@ export interface Snapshot {
   products: Product[]
   events: DropEvent[]
   campaigns?: Campaign[]
+  akakceDeals?: AkakceDiscount[]
   akakceDiscounts?: AkakceDiscount[]
   epeyDeals?: EpeyDeal[]
   epeyTotal?: number

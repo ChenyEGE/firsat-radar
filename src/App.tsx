@@ -379,6 +379,7 @@ export default function App() {
     onLoadMore: () => setVisibleCount((c) => c + 24),
     onOpenSettings: () => changeTab('settings'),
     campaigns: snapshot?.campaigns,
+    akakceDeals: snapshot?.akakceDeals,
     akakceDiscounts: snapshot?.akakceDiscounts,
     epeyDeals: snapshot?.epeyDeals,
     epeyTotal: snapshot?.epeyTotal,

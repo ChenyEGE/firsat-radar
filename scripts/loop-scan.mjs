@@ -8,7 +8,7 @@
  * Neden: GitHub'ın zamanlanmış (cron) tetikleyicisi güvenilir çalışmıyor; tek uzun
  * ömürlü job içinde döngü + kendini yeniden tetikleme ile 7/24 ~2 dk'lık taze veri sağlanır.
  */
-import { spawnSync } from 'node:child_process'
+import { spawn, spawnSync } from 'node:child_process'
 import { scanAll, closeEngineBrowser, MARKETPLACES } from '../server/engine.mjs'
 import { exportMobileData } from './export-mobile-data.mjs'
 import fs from 'node:fs'
@@ -53,38 +53,39 @@ let lastCampaignsAt = 0
 async function runScan() {
   const t0 = Date.now()
   cycle++
-  // Güncel kampanyalar (Akakçe api6 + Epey fırsat ürünler) her 15 dakikada bir tazelenir
+  // Güncel fırsat ürünleri (Akakçe + Epey) her 15 dakikada bir ARKA PLANDA tazelenir; taramayı bekletmez
   if (Date.now() - lastCampaignsAt > 15 * 60_000) {
-    const cc = spawnSync(process.execPath, ['scripts/update-campaigns.mjs', process.env.EPEY_PAGES || '3'], {
-      cwd: root,
-      stdio: 'inherit',
-      env: process.env,
+    lastCampaignsAt = Date.now()
+    const cc = spawn(process.execPath, ['scripts/update-campaigns.mjs'], { cwd: root, stdio: 'inherit', env: process.env })
+    cc.on('exit', (code) => {
+      if (code !== 0) log('kampanya hata kodu', code)
     })
-    if (cc.status !== 0) log('kampanya hata kodu', cc.status)
-    else lastCampaignsAt = Date.now()
   }
-  // Yavaş (tarayıcı gerektiren) pazar yerleri her 4 turda bir taranır; süre 95 sn ile sınırlı
-  const includeSlow = cycle % 4 === 1
+  // Yavaş (tarayıcı gerektiren) pazar yerleri her 6 turda bir taranır; süre 75 sn ile sınırlı.
+  // Amaç: tarama turu ~1 dk içinde bitsin, döngü 2 dk'lık ritmi kaçırmasın.
+  const includeSlow = cycle % 6 === 1
   const markets = includeSlow ? MARKETPLACES : MARKETPLACES.filter((m) => !SLOW_MARKETS.has(m))
   const r = await scanAll(
     (evt) => log(`DÜŞÜŞ ${evt.productId} ${evt.oldPrice} → ${evt.price} (%${evt.discountPct})`),
     null,
-    { markets, maxMs: includeSlow ? 95_000 : 60_000 },
+    { markets, maxMs: includeSlow ? 75_000 : 45_000 },
   )
   log(`tarama: ${r.found} ürün, ${r.failed} hata, ${Math.round(r.durationMs / 1000)} sn`)
   await exportMobileData()
   publish()
   log('yayınlandı', Math.round((Date.now() - t0) / 1000) + 'sn')
   // Akakçe karşılaştırması yayından SONRA ayrı süreçte çalışır; yayını bloklamaz
-  const c = spawnSync(process.execPath, ['scripts/update-compares.mjs', process.env.COMPARE_BATCH || '8', '25000'], {
+  const c = spawnSync(process.execPath, ['scripts/update-compares.mjs', process.env.COMPARE_BATCH || '6', '12000'], {
     cwd: root,
     stdio: 'inherit',
     env: process.env,
   })
   if (c.status !== 0) log('compare hata kodu', c.status)
-  // update-compares sonrası veri değişmiş olabilir: yeniden dışa aktar + yayınla
-  await exportMobileData()
-  publish()
+  // update-compares sonrası veri değişmiş olabilir: yalnızca güncelleme varsa yeniden dışa aktar + yayınla
+  if (!/\b0\//.test(String(c.stdout || ''))) {
+    await exportMobileData()
+    publish()
+  }
 }
 
 let lastNtfy = Math.floor(Date.now() / 1000)

@@ -278,9 +278,9 @@ function findChrome() {
  * 2. "Fırsat Ürünler" bağlantısına tıklanır (doğrudan goto 403 alır).
  * 3. İlk sayfa HTML'den, sonraki sayfalar POST /kat/listele/ ile çekilir.
  */
-export async function fetchEpeyDeals({ pages = 3, browser = null } = {}) {
-  const own = !browser
-  const b = browser || (await chromium.launch({ executablePath: findChrome(), headless: true, args: ['--disable-blink-features=AutomationControlled'] }))
+export async function fetchEpeyDeals({ pages = 200, limit = 200 } = {}) {
+  const own = true
+  const b = await chromium.launch({ executablePath: findChrome(), headless: true, args: ['--disable-blink-features=AutomationControlled'] })
   const ctx = await b.newContext({
     locale: 'tr-TR',
     userAgent: USER_AGENT,
@@ -299,15 +299,12 @@ export async function fetchEpeyDeals({ pages = 3, browser = null } = {}) {
   const seen = new Set()
   try {
     await page.goto(EPEY_HOME, { waitUntil: 'domcontentloaded', timeout: 30000 })
-    await page.waitForTimeout(1800)
+    await page.waitForTimeout(900)
     const link = page.locator('a[href*="firsat-urunler"]').first()
-    if ((await link.count()) > 0) {
-      await link.click({ noWaitAfter: true }).catch(() => {})
-    } else {
-      await page.goto(EPEY_DEALS, { waitUntil: 'domcontentloaded', timeout: 30000 })
-    }
+    if ((await link.count()) > 0) await link.click({ noWaitAfter: true }).catch(() => {})
+    else await page.goto(EPEY_DEALS, { waitUntil: 'domcontentloaded', timeout: 30000 })
     await page.waitForSelector('a.cell .fiyat', { timeout: 15000 }).catch(() => {})
-    await page.waitForTimeout(800)
+    await page.waitForTimeout(250)
     const first = await page.content()
     for (const it of parseEpeyCards(first)) {
       if (!seen.has(it.url)) {
@@ -315,35 +312,53 @@ export async function fetchEpeyDeals({ pages = 3, browser = null } = {}) {
         items.push(it)
       }
     }
+    const totalText = (first.match(/([\d.]+)\s*Arama Sonucu/) || [])[1] || ''
+    const total = Number(String(totalText).replace(/\./g, '')) || items.length
+    const pageCount = Number(pages) === 200 ? Math.min(60, Math.ceil(total / limit)) : Math.min(Number(pages), Math.ceil(total / limit))
     const cerez = (first.match(/cerez:'([^']+)'/) || [])[1] || ''
-    for (let sayfa = 2; sayfa <= pages; sayfa++) {
-      const res = await page.evaluate(
-        async ({ url, kategori_id, cerez, sayfa }) => {
-          const body = new URLSearchParams({ kategori_id, cerez, limit: '30', sayfa: String(sayfa) })
-          const r = await fetch(url, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8', 'X-Requested-With': 'XMLHttpRequest' },
-            body,
-          })
-          return { status: r.status, text: await r.text() }
-        },
-        { url: EPEY_LIST_URL, kategori_id: EPEY_KATEGORI_ID, cerez, sayfa },
-      )
-      if (res.status !== 200 || !res.text) break
-      const more = parseEpeyCards(res.text)
-      if (more.length === 0) break
-      let added = 0
-      for (const it of more) {
+    // Kalan sayfalar tek evaluate içinde, 3'erli paralel (her sayfa ~1.2 sn)
+    const htmls = await page.evaluate(
+      async ({ url, kategori_id, cerez, limit, pageCount }) => {
+        const out = []
+        let next = 1
+        const load = async (sayfa) => {
+          for (let attempt = 1; attempt <= 2; attempt++) {
+            try {
+              const body = new URLSearchParams({ kategori_id, cerez, limit: String(limit), sayfa: String(sayfa) })
+              const r = await fetch(url, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8', 'X-Requested-With': 'XMLHttpRequest' },
+                body,
+              })
+              if (r.status === 200) return await r.text()
+            } catch {
+              /* tekrar dene */
+            }
+            await new Promise((res) => setTimeout(res, 500))
+          }
+          return null
+        }
+        const worker = async () => {
+          while (next <= pageCount) {
+            const sayfa = next++
+            const html = await load(sayfa)
+            if (html) out.push(html)
+          }
+        }
+        await Promise.all(Array.from({ length: Math.min(3, Math.max(1, pageCount)) }, () => worker()))
+        return out
+      },
+      { url: EPEY_LIST_URL, kategori_id: EPEY_KATEGORI_ID, cerez, limit, pageCount },
+    )
+    for (const html of htmls || []) {
+      for (const it of parseEpeyCards(html)) {
         if (!seen.has(it.url)) {
           seen.add(it.url)
           items.push(it)
-          added++
         }
       }
-      if (added === 0) break
-      await page.waitForTimeout(600)
     }
-    return { items, totalText: (first.match(/([\d.]+)\s*Arama Sonucu/) || [])[1] || '' }
+    return { items, totalText, total }
   } finally {
     await page.close().catch(() => {})
     await ctx.close().catch(() => {})
@@ -351,10 +366,145 @@ export async function fetchEpeyDeals({ pages = 3, browser = null } = {}) {
   }
 }
 
-// ---------- depolama ----------
+// ---------- Akakçe fırsat ürünleri (sepette indirimle en ucuz + son yakalanan indirimler) ----------
+
+/** "//cdn..." → "https://cdn..." */
+function absUrl(u, base) {
+  if (!u) return ''
+  if (u.startsWith('//')) return 'https:' + u
+  if (u.startsWith('/')) return base + u
+  return u
+}
+
+/** Remix bağlamındaki productList.products dizisini bulur (sayfa HTML'ine gömülü JSON) */
+function findProductsArray(obj, depth = 0) {
+  if (!obj || depth > 8) return null
+  if (Array.isArray(obj.products) && obj.products.length && obj.products[0] && typeof obj.products[0].code !== 'undefined') return obj.products
+  if (typeof obj === 'object') {
+    for (const v of Object.values(obj)) {
+      const r = findProductsArray(v, depth + 1)
+      if (r) return r
+    }
+  }
+  return null
+}
+
+/** Akakçe "Sepette İndirimle En Ucuz" sayfasının HTML'ini ürünlere çevirir */
+export function parseAkakceSepette(html) {
+  const m = String(html || '').match(/window\.__remixContext = (\{[\s\S]*?\});?<\/script>/)
+  if (!m) return []
+  let ctx
+  try {
+    ctx = JSON.parse(m[1])
+  } catch {
+    return []
+  }
+  const list = findProductsArray(ctx)
+  if (!list) return []
+  const out = []
+  for (const p of list) {
+    if (!p || !p.code || !p.name || !p.price) continue
+    out.push({
+      id: `akakce:${p.code}`,
+      source: 'akakce',
+      tag: 'sepette',
+      code: String(p.code),
+      name: cleanText(p.name),
+      brand: p.mkName || '',
+      price: Number(p.price) || null,
+      image: absUrl(p.imageUrl, 'https://cdn.akakce.com'),
+      url: absUrl(p.url, 'https://www.akakce.com'),
+      dropRatio: Number(p.dropRatio) || 0,
+      sellerCount: Number(p.countOfPrices) || 0,
+      badge: p.dlBadge?.text || (p.dropRatio ? `% ${p.dropRatio} düştü` : ''),
+      badgeTone: p.dlBadge?.red ? '#F15249' : '#1F8A4C',
+      hasSpotCampaign: Boolean(p.dlBadge),
+      unitPrice: p.unitPrice || null,
+      unit: p.unit || '',
+    })
+  }
+  return out
+}
+
+/** Tek sayfa HTML'i düz fetch ile indir (Akakçe SSR sayfaları Cloudflare'siz, ~50-200 ms) */
+async function fetchText(url, { timeoutMs = 10000, attempts = 2 } = {}) {
+  let lastErr = null
+  for (let i = 1; i <= attempts; i++) {
+    const ctrl = new AbortController()
+    const timer = setTimeout(() => ctrl.abort(), timeoutMs)
+    try {
+      const res = await fetch(url, {
+        headers: {
+          Accept: 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',
+          'Accept-Language': 'tr-TR,tr;q=0.9',
+          'User-Agent': USER_AGENT,
+        },
+        signal: ctrl.signal,
+      })
+      if (!res.ok) throw new Error(`HTTP ${res.status}`)
+      return await res.text()
+    } catch (err) {
+      lastErr = new Error(`${err?.message || err}${err?.cause?.code ? ` (${err.cause.code})` : ''}`)
+      if (i < attempts) await new Promise((r) => setTimeout(r, 400))
+    } finally {
+      clearTimeout(timer)
+    }
+  }
+  throw lastErr
+}
+
+/** Akakçe "sepette indirimle en ucuz" fırsat ürünleri (sayfa başına 32 ürün, ?p=N) */
+export async function fetchAkakceSepette({ pages = 4 } = {}) {
+  const urls = Array.from({ length: pages }, (_, i) => `https://www.akakce.com/sepette-indirimle-en-ucuz/?p=${i + 1}`)
+  const out = []
+  const seen = new Set()
+  let cursor = 0
+  const worker = async () => {
+    while (cursor < urls.length) {
+      const u = urls[cursor++]
+      try {
+        const html = await fetchText(u)
+        for (const it of parseAkakceSepette(html)) {
+          if (!seen.has(it.code)) {
+            seen.add(it.code)
+            out.push(it)
+          }
+        }
+      } catch {
+        /* tek sayfa düşerse diğerleri devam eder */
+      }
+    }
+  }
+  await Promise.all(Array.from({ length: Math.min(3, urls.length) }, () => worker()))
+  return out
+}
+
+/**
+ * Akakçe fırsat ürünleri: "Son Yakalanan İndirimler" (api6 lastDiscounts, 24 ürün) +
+ * "Sepette İndirimle En Ucuz" sayfaları (dropRatio + "Sepette X TL ↓" rozeti).
+ */
+export async function fetchAkakceDeals({ pages = 4 } = {}) {
+  const [lastRes, sepRes] = await Promise.allSettled([fetchAkakceLastDiscounts(), fetchAkakceSepette({ pages })])
+  const out = []
+  const seen = new Set()
+  if (lastRes.status === 'fulfilled') {
+    for (const d of lastRes.value) {
+      out.push({ ...d, tag: 'son' })
+      seen.add(d.code)
+    }
+  }
+  if (sepRes.status === 'fulfilled') {
+    for (const d of sepRes.value) {
+      if (seen.has(d.code)) continue
+      seen.add(d.code)
+      out.push(d)
+    }
+  }
+  return out
+}
 
 export function emptyCampaigns() {
-  return { updatedAt: 0, campaigns: [], akakceDiscounts: [], epeyDeals: [], epeyTotal: 0, errors: [] }
+  return { updatedAt: 0, campaigns: [], akakceDeals: [], akakceDiscounts: [], epeyDeals: [], epeyTotal: 0, errors: [] }
 }
 
 export function loadCampaigns() {
@@ -379,11 +529,12 @@ export function saveCampaigns(data) {
  * Üç kaynağı paralel çeker, hata toleranslıdır: biri düşerse diğerleri yine kaydedilir.
  * Akakçe uçları ~1 sn; Epey gerçek tarayıcıyla ~10-15 sn.
  */
-export async function refreshCampaigns({ epeyPages = 3, includeEpey = true, now = Date.now() } = {}) {
+export async function refreshCampaigns({ epeyPages = 200, includeEpey = true, now = Date.now(), akakcePages = 4 } = {}) {
   const prev = loadCampaigns()
   const errors = []
-  const [campaignsRes, discountsRes, epeyRes] = await Promise.allSettled([
+  const [campaignsRes, dealsRes, lastRes, epeyRes] = await Promise.allSettled([
     fetchAkakceCampaigns(now),
+    fetchAkakceDeals({ pages: akakcePages }),
     fetchAkakceLastDiscounts(),
     includeEpey ? fetchEpeyDeals({ pages: epeyPages }) : Promise.resolve(null),
   ])
@@ -395,16 +546,19 @@ export async function refreshCampaigns({ epeyPages = 3, includeEpey = true, now 
     const msg = campaignsRes.status === 'rejected' ? String(campaignsRes.reason?.message || campaignsRes.reason) : 'boş yanıt'
     errors.push(`akakce/kampanya: ${msg}`)
   }
-  if (discountsRes.status === 'fulfilled' && discountsRes.value.length > 0) {
-    next.akakceDiscounts = discountsRes.value
+  if (dealsRes.status === 'fulfilled' && dealsRes.value.length > 0) {
+    next.akakceDeals = dealsRes.value
   } else {
-    const msg = discountsRes.status === 'rejected' ? String(discountsRes.reason?.message || discountsRes.reason) : 'boş yanıt'
-    errors.push(`akakce/son-indirimler: ${msg}`)
+    const msg = dealsRes.status === 'rejected' ? String(dealsRes.reason?.message || dealsRes.reason) : 'boş yanıt'
+    errors.push(`akakce/firsat: ${msg}`)
+  }
+  if (lastRes.status === 'fulfilled' && lastRes.value.length > 0) {
+    next.akakceDiscounts = lastRes.value
   }
   if (includeEpey) {
     if (epeyRes.status === 'fulfilled' && epeyRes.value && epeyRes.value.items.length > 0) {
       next.epeyDeals = epeyRes.value.items
-      next.epeyTotal = Number(String(epeyRes.value.totalText || '').replace(/\./g, '')) || epeyRes.value.items.length
+      next.epeyTotal = Number(epeyRes.value.total) || epeyRes.value.items.length
       next.epeyUpdatedAt = now
     } else {
       const msg = epeyRes.status === 'rejected' ? String(epeyRes.reason?.message || epeyRes.reason).slice(0, 120) : 'boş yanıt'

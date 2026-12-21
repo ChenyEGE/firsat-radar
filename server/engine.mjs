@@ -334,6 +334,7 @@ export function buildSnapshot(state, status = {}) {
     products,
     events,
     campaigns: camp.campaigns,
+    akakceDeals: camp.akakceDeals || camp.akakceDiscounts || [],
     akakceDiscounts: camp.akakceDiscounts,
     epeyDeals: camp.epeyDeals,
     epeyTotal: camp.epeyTotal,

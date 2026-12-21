@@ -104,6 +104,7 @@ export interface RadarScreenProps {
   onLoadMore: () => void
   onOpenSettings: () => void
   campaigns?: Campaign[]
+  akakceDeals?: AkakceDiscount[]
   akakceDiscounts?: AkakceDiscount[]
   epeyDeals?: EpeyDeal[]
   epeyTotal?: number
@@ -252,6 +253,7 @@ export function RadarList(props: RadarScreenProps) {
     onOpenProduct,
     onLoadMore,
     campaigns,
+    akakceDeals,
     akakceDiscounts,
     epeyDeals,
     epeyTotal,
@@ -299,10 +301,10 @@ export function RadarList(props: RadarScreenProps) {
 
         {snapshot && (
           <>
-            {((campaigns && campaigns.length > 0) || (epeyDeals && epeyDeals.length > 0) || (akakceDiscounts && akakceDiscounts.length > 0)) && (
+            {((campaigns && campaigns.length > 0) || ((akakceDeals || akakceDiscounts || []).length > 0) || (epeyDeals && epeyDeals.length > 0)) && (
               <CampaignsSection
                 campaigns={campaigns || []}
-                akakceDiscounts={akakceDiscounts || []}
+                akakceDeals={akakceDeals || akakceDiscounts || []}
                 epeyDeals={epeyDeals || []}
                 epeyTotal={epeyTotal || 0}
               />
