@@ -158,8 +158,30 @@ export interface Campaign {
   section?: string
 }
 
+/** Fırsat ürününün GERÇEK fiyat geçmişinden çıkarılan karar (server/deal-insights.mjs) */
+export interface DealInsight {
+  verdict: Verdict
+  /** Şişirme riski 0-100 (42 üzeri şüpheli) */
+  fakeScore: number
+  hook: string
+  /** Gerçek fiyat kaydı sayısı */
+  points: number
+  spanDays: number
+  low90: number
+  low180: number
+  median90: number
+  avg30: number
+  /** Son 20 gündeki en yüksek fiyat (indirim öncesi zirve) */
+  peak20: number
+  aboveLowPct: number
+  /** Gerçek fiyat geçmişi: [timestamp, fiyat] (artan sırada) */
+  history: [number, number][]
+  updatedAt: number
+}
+
 /** Akakçe "Son Yakalanan İndirimler" (api6.akakce.com/home/lastDiscounts?v=v4) */
 export interface AkakceDiscount {
+  insight?: DealInsight
   id: string
   source?: 'akakce'
   /** 'son' = son yakalanan indirim, 'sepette' = sepette indirimle en ucuz */
@@ -182,6 +204,7 @@ export interface AkakceDiscount {
 
 /** Epey "Fırsat Ürünler" (epey.com/firsat-urunler – Cloudflare, gerçek tarayıcı) */
 export interface EpeyDeal {
+  insight?: DealInsight
   id: string
   source: 'epey'
   name: string

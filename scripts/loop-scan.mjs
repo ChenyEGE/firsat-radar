@@ -31,18 +31,56 @@ function git(args) {
   return r.status === 0
 }
 
+/** Aynı anda iki arka plan işi (kampanya + fiyat geçmişi) yayınlamasın diye basit kilitleme */
+function withPublishLock(fn) {
+  const lockFile = path.join(GH_PAGES_DIR, '.publish.lock')
+  const start = Date.now()
+  let fd = null
+  for (let i = 0; i < 120 && fd === null; i++) {
+    try {
+      fd = fs.openSync(lockFile, 'wx')
+    } catch {
+      // Bayat kilit (30 sn'den eski) temizlenir
+      try {
+        if (Date.now() - fs.statSync(lockFile).mtimeMs > 30_000) fs.unlinkSync(lockFile)
+      } catch {
+        /* ignore */
+      }
+      Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 400)
+    }
+  }
+  try {
+    return fn()
+  } finally {
+    if (fd !== null) {
+      try {
+        fs.closeSync(fd)
+      } catch {
+        /* ignore */
+      }
+      try {
+        fs.unlinkSync(lockFile)
+      } catch {
+        /* ignore */
+      }
+    }
+  }
+}
+
 /** public/data içeriğini gh-pages dalına tek commit olarak yayınlar (amend + force push) */
 function publish() {
-  const src = path.join(root, 'public', 'data')
-  for (const f of ['state.json', 'live.json']) {
-    const from = path.join(src, f)
-    if (fs.existsSync(from)) fs.copyFileSync(from, path.join(GH_PAGES_DIR, f))
-  }
-  if (!git(['add', '-A'])) return
-  const st = spawnSync('git', ['status', '--porcelain'], { cwd: GH_PAGES_DIR, encoding: 'utf8' }).stdout.trim()
-  if (!st) return
-  git(['commit', '--amend', '-m', `data ${new Date().toISOString()}`])
-  if (git(['push', '-f', 'origin', 'HEAD:gh-pages'])) log('gh-pages güncellendi')
+  return withPublishLock(() => {
+    const src = path.join(root, 'public', 'data')
+    for (const f of ['state.json', 'live.json']) {
+      const from = path.join(src, f)
+      if (fs.existsSync(from)) fs.copyFileSync(from, path.join(GH_PAGES_DIR, f))
+    }
+    if (!git(['add', '-A'])) return
+    const st = spawnSync('git', ['status', '--porcelain'], { cwd: GH_PAGES_DIR, encoding: 'utf8' }).stdout.trim()
+    if (!st) return
+    git(['commit', '--amend', '-m', `data ${new Date().toISOString()}`])
+    if (git(['push', '-f', 'origin', 'HEAD:gh-pages'])) log('gh-pages güncellendi')
+  })
 }
 
 let cycle = 0
@@ -83,6 +121,21 @@ async function runScan(triggered = false) {
   await exportMobileData()
   publish()
   log('yayınlandı', Math.round((Date.now() - t0) / 1000) + 'sn')
+  // Fırsat ürünlerinin gerçek fiyat geçmişi + kararı arka planda tazelenir (her turda 30 ürün)
+  const ins = spawn(process.execPath, ['scripts/update-insights.mjs', process.env.INSIGHTS_BATCH || '30'], { cwd: root, stdio: 'inherit', env: process.env })
+  ins.on('exit', async (code) => {
+    if (code !== 0) {
+      log('insight hata kodu', code)
+      return
+    }
+    try {
+      await exportMobileData()
+      publish()
+      log('fiyat geçmişi yayınlandı')
+    } catch (e) {
+      log('insight yayın hata:', String(e).slice(0, 80))
+    }
+  })
   // Akakçe karşılaştırması: tetiklenen turlarda atlanır; diğer turlarda 2 turda bir, kısa süreyle
   if (!triggered && cycle % 2 === 0) {
     const c = spawnSync(process.execPath, ['scripts/update-compares.mjs', process.env.COMPARE_BATCH || '6', '8000'], {

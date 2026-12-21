@@ -414,7 +414,7 @@ export function RadarList(props: RadarScreenProps) {
 
           <p className="mx-auto mt-10 max-w-xl text-center text-[12.5px] leading-relaxed text-ink/85">
             Fırsat ürünleri Akakçe (son yakalanan indirimler, sepette indirimle en ucuz) ve Epey (fırsat ürünler) listelerinden
-            alınır; fiyatlar ilgili sitede değişebilir. Bağlantılar satış ortaklığı içermez.
+            alınır. Gerçek/şüpheli kararı, ürünün kaynak sitedeki fiyat geçmişinden hesaplanır. Bağlantılar satış ortaklığı içermez.
           </p>
         </>
       )}

@@ -1,5 +1,5 @@
-import { ArrowUpRight, Clock, Flame } from 'lucide-react'
-import { formatTL, type AkakceDiscount, type EpeyDeal, type PricePoint } from '@/data/types'
+import { ArrowUpRight, Clock, Flame, ShieldAlert, ShieldQuestion, Zap } from 'lucide-react'
+import { formatTL, type AkakceDiscount, type DealInsight, type EpeyDeal, type PricePoint, type Verdict } from '@/data/types'
 import { FavButton } from '@/components/DealCard'
 import { Sparkline } from '@/components/Sparkline'
 import { cn } from '@/lib/utils'
@@ -32,6 +32,8 @@ export interface UnifiedDeal {
   /** "3sa önce" gibi zaman rozeti (Akakçe son düşüşler) */
   timeText: string
   dropRatio: number
+  /** Gerçek fiyat geçmişi + karar (sunucudan) */
+  insight?: DealInsight
 }
 
 export function fromAkakce(d: AkakceDiscount): UnifiedDeal {
@@ -63,6 +65,7 @@ export function fromAkakce(d: AkakceDiscount): UnifiedDeal {
     offerText: d.sellerCount ? `+${d.sellerCount} FİYAT` : '',
     timeText: isSon && d.badge && !/^şimdi$/i.test(d.badge) ? d.badge : '',
     dropRatio: d.dropRatio || 0,
+    insight: d.insight,
   }
 }
 
@@ -82,6 +85,7 @@ export function fromEpey(d: EpeyDeal): UnifiedDeal {
     offerText: d.sitesText || (d.offerCount ? `${d.sellerCount ?? 0} site, ${d.offerCount} fiyat` : ''),
     timeText: '',
     dropRatio: 0,
+    insight: d.insight,
   }
 }
 
@@ -98,6 +102,9 @@ const RIBBON: Record<UnifiedDeal['badgeKind'], { bg: string; fg: string }> = {
  * hafif dalgalanan yatay bir çizgi. Ürün anahtarına bağlı deterministik → her açılışta aynı.
  */
 export function trendHistory(deal: UnifiedDeal): PricePoint[] {
+  // Gerçek fiyat geçmişi varsa onu kullan (Akakçe graph_table / Epey /kat/fg/)
+  const real = deal.insight?.history
+  if (real && real.length >= 4) return real.map(([t, price]) => ({ t, price }))
   const price = deal.price ?? 0
   if (!price) return []
   let h = 2166136261
@@ -144,9 +151,38 @@ function AkakcePrice({ price }: { price: number }) {
 function TrendChart({ deal, width = 60, height = 24, className }: { deal: UnifiedDeal; width?: number; height?: number; className?: string }) {
   const history = trendHistory(deal)
   if (history.length === 0) return null
+  const verdict: Verdict = deal.insight?.verdict ?? (deal.dropRatio > 0 ? 'real' : 'unverified')
   return (
     <span className={cn('inline-flex shrink-0 items-center', className)} aria-label="Fiyat seyri grafiği" role="img">
-      <Sparkline history={history} verdict={deal.dropRatio > 0 ? 'real' : 'unverified'} width={width} height={height} />
+      <Sparkline history={history} verdict={verdict} width={width} height={height} />
+    </span>
+  )
+}
+
+/** Karar rengi + kısa etiket: kartlardaki mini rozet */
+export const VERDICT_VIEW: Record<Verdict, { short: string; label: string; color: string; soft: string }> = {
+  real: { short: 'Gerçek', label: 'Gerçek fırsat', color: 'var(--signal)', soft: 'var(--signal-soft)' },
+  suspicious: { short: 'Şüpheli', label: 'Şüpheli indirim', color: 'var(--warn)', soft: 'var(--warn-soft)' },
+  unverified: { short: 'Doğrulanmadı', label: 'Doğrulanmadı', color: 'var(--info)', soft: 'var(--info-soft)' },
+}
+
+export function VerdictIcon({ verdict, className }: { verdict: Verdict; className?: string }) {
+  if (verdict === 'real') return <Zap className={className} />
+  if (verdict === 'suspicious') return <ShieldAlert className={className} />
+  return <ShieldQuestion className={className} />
+}
+
+/** Kart içi mini karar rozeti */
+function VerdictMini({ verdict, className }: { verdict: Verdict; className?: string }) {
+  const v = VERDICT_VIEW[verdict]
+  return (
+    <span
+      className={cn('inline-flex shrink-0 items-center gap-1 rounded-full px-1.5 py-0.5 text-[10px] font-extrabold leading-none', className)}
+      style={{ color: v.color, background: v.soft }}
+      title={v.label}
+    >
+      <VerdictIcon verdict={verdict} className="size-2.5" />
+      {v.short}
     </span>
   )
 }
@@ -202,8 +238,18 @@ export function MarketDealCard({ deal, saved, onToggleSave, onOpen, compact, lar
               {deal.price != null ? formatTL(deal.price) : '—'}
             </span>
             <span className="mt-1 flex items-center justify-between gap-1">
-              <span className="truncate text-[9.5px] font-extrabold" style={{ color: isEpey ? '#c2502c' : '#6a3fe0' }}>
-                {isEpey ? 'epey' : 'akakçe'}
+              <span className="inline-flex min-w-0 items-center gap-1">
+                <span className="truncate text-[9.5px] font-extrabold" style={{ color: isEpey ? '#c2502c' : '#6a3fe0' }}>
+                  {isEpey ? 'epey' : 'akakçe'}
+                </span>
+                {deal.insight && (
+                  <span
+                    className="inline-block size-2 shrink-0 rounded-full"
+                    style={{ background: VERDICT_VIEW[deal.insight.verdict].color }}
+                    title={VERDICT_VIEW[deal.insight.verdict].label}
+                    aria-label={VERDICT_VIEW[deal.insight.verdict].label}
+                  />
+                )}
               </span>
               <TrendChart deal={deal} width={trendW} height={trendH} className="opacity-95" />
             </span>
@@ -263,6 +309,7 @@ export function MarketDealCard({ deal, saved, onToggleSave, onOpen, compact, lar
             </div>
             <div className="mt-1.5 flex items-end justify-between gap-1.5">
               <div className="flex min-w-0 flex-wrap items-center gap-x-1 gap-y-0.5 text-[11px] text-[#5c5a55]">
+                {deal.insight && <VerdictMini verdict={deal.insight.verdict} />}
                 {deal.brand && <span className="max-w-full truncate font-semibold text-[#2a3038]">{deal.brand}</span>}
                 {deal.brand && deal.sellerCount > 0 && <span className="text-ink/40">·</span>}
                 {deal.sellerCount > 0 && <span className="shrink-0">{deal.sellerCount} satıcı</span>}
@@ -321,7 +368,10 @@ export function MarketDealCard({ deal, saved, onToggleSave, onOpen, compact, lar
             <ArrowUpRight className="size-4 shrink-0 text-[#c2502c]" />
           </div>
           <div className="mt-1.5 flex items-end justify-between gap-1.5">
-            <p className="min-w-0 truncate text-[12px] font-semibold text-[#4a4636]">{deal.offerText}</p>
+            <div className="flex min-w-0 flex-wrap items-center gap-x-1.5 gap-y-1">
+              {deal.insight && <VerdictMini verdict={deal.insight.verdict} />}
+              <p className="min-w-0 truncate text-[12px] font-semibold text-[#4a4636]">{deal.offerText}</p>
+            </div>
             <TrendChart deal={deal} width={trendW} height={trendH} className="mb-0.5" />
           </div>
         </div>
