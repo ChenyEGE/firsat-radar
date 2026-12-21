@@ -382,6 +382,7 @@ export function RadarList(props: RadarScreenProps) {
                       saved={savedMap.has(deal.key)}
                       onToggleSave={onToggleFav}
                       compact={gridCols === 4}
+                      large={gridCols === 1}
                     />
                   ))}
                 </div>
