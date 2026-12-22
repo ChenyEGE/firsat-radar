@@ -263,7 +263,8 @@ export async function fetchAkakceLastDiscounts() {
         brand: p.make?.mkName || '',
         category: categoryFromUrl(p.url),
         price: Number(p.price) || null,
-        image: p.imageUrl || '',
+        image: upgradeImage('akakce', p.imageUrl || ''),
+        imageSmall: p.imageUrl || '',
         url: p.url || '',
         dropRatio: Number(p.dropRatio) || 0,
         sellerCount: Number(p.countOfPrices) || 0,
@@ -300,7 +301,7 @@ export function parseEpeyCards(html) {
       name,
       category: cleanText(a.querySelector('.kategori_adi')?.textContent),
       price,
-      image: imgEl?.getAttribute('src') || imgEl?.getAttribute('data-src') || '',
+      image: upgradeImage('epey', imgEl?.getAttribute('src') || imgEl?.getAttribute('data-src') || ''),
       url: href,
       sellerCount: sm ? Number(sm[1]) : null,
       offerCount: sm ? Number(sm[2]) : null,
@@ -308,6 +309,19 @@ export function parseEpeyCards(html) {
     })
   }
   return out
+}
+
+/**
+ * Net görsel: kaynak siteler liste sayfalarında küçük (bulanık) varyant veriyor.
+ *  Epey  : /ID/k_xxx.jpg (küçük)  → /ID/b_xxx.jpg (büyük)   (~150 KB)
+ *  Akakçe: /x/marka/xxx.jpg (küçük) → /z/marka/xxx.jpg (büyük)
+ * Küçük varyant her zaman yedek olarak saklanır (imageSmall).
+ */
+export function upgradeImage(source, url) {
+  const u = String(url || '')
+  if (!u) return u
+  if (source === 'epey') return u.replace('/k_', '/b_')
+  return u.replace(/\/x\//, '/z/')
 }
 
 function findChrome() {
@@ -478,7 +492,8 @@ export function parseAkakceSepette(html) {
       brand: p.mkName || '',
       category: categoryFromUrl(p.url),
       price: Number(p.price) || null,
-      image: absUrl(p.imageUrl, 'https://cdn.akakce.com'),
+      image: upgradeImage('akakce', absUrl(p.imageUrl, 'https://cdn.akakce.com')),
+      imageSmall: absUrl(p.imageUrl, 'https://cdn.akakce.com'),
       url: absUrl(p.url, 'https://www.akakce.com'),
       dropRatio: Number(p.dropRatio) || 0,
       sellerCount: Number(p.countOfPrices) || 0,
@@ -606,14 +621,27 @@ export async function refreshCampaigns({ epeyPages = 200, includeEpey = true, no
   ])
 
   const next = { ...prev, updatedAt: now, errors }
+  // İlk görülme zamanı: ürün "ne zaman geldi" bilgisi her kartta gösterilebilsin
+  const prevSeen = new Map()
+  for (const list of [prev.akakceDeals, prev.epeyDeals, prev.campaigns]) {
+    for (const d of list || []) if (d && d.id && d.firstSeenAt) prevSeen.set(d.id, d.firstSeenAt)
+  }
+  const stamp = (list) => (list || []).map((d) => ({ ...d, firstSeenAt: prevSeen.get(d.id) || now }))
+  // Kısmi çekim koruması: yeni listede olmayan eski ürünler korunur (Akakçe sayfası geçici düşerse ürünler kaybolmaz)
+  const merge = (freshList, prevList) => {
+    const seen = new Set((freshList || []).map((d) => d.id))
+    const list = [...(freshList || []), ...(prevList || []).filter((d) => d && !seen.has(d.id))]
+    return stamp(list)
+  }
+
   if (campaignsRes.status === 'fulfilled' && campaignsRes.value.length > 0) {
-    next.campaigns = campaignsRes.value
+    next.campaigns = stamp(campaignsRes.value)
   } else {
     const msg = campaignsRes.status === 'rejected' ? String(campaignsRes.reason?.message || campaignsRes.reason) : 'boş yanıt'
     errors.push(`akakce/kampanya: ${msg}`)
   }
   if (dealsRes.status === 'fulfilled' && dealsRes.value.length > 0) {
-    next.akakceDeals = dealsRes.value
+    next.akakceDeals = merge(dealsRes.value, prev.akakceDeals)
   } else {
     const msg = dealsRes.status === 'rejected' ? String(dealsRes.reason?.message || dealsRes.reason) : 'boş yanıt'
     errors.push(`akakce/firsat: ${msg}`)
@@ -623,7 +651,7 @@ export async function refreshCampaigns({ epeyPages = 200, includeEpey = true, no
   }
   if (includeEpey) {
     if (epeyRes.status === 'fulfilled' && epeyRes.value && epeyRes.value.items.length > 0) {
-      next.epeyDeals = epeyRes.value.items
+      next.epeyDeals = merge(epeyRes.value.items, prev.epeyDeals)
       next.epeyTotal = Number(epeyRes.value.total) || epeyRes.value.items.length
       next.epeyUpdatedAt = now
     } else {

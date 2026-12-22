@@ -83,8 +83,9 @@ export default function App() {
   const [selectedId, setSelectedId] = useState<string | null>(null)
   const [selectedDealKey, setSelectedDealKey] = useState<string | null>(null)
   const [sourceFilter, setSourceFilter] = useState<SourceFilter>('all')
-  const [categoryFilter, setCategoryFilter] = useState<string>('all')
-  const [sort, setSort] = useState<SortKey>('new')
+  // Çoklu kategori seçimi: boş = tümü
+  const [categoryFilter, setCategoryFilter] = useState<string[]>([])
+  const [sort, setSort] = useState<SortKey>('newDrop')
   const [query, setQuery] = useState('')
   const [visibleCount, setVisibleCount] = useState(24)
   const [gridCols, setGridColsState] = useState<GridCols>(() => getGridCols())
@@ -118,9 +119,15 @@ export default function App() {
     const onFav = () => setFavs(getFavs())
     const onOpen = (e: Event) => {
       const id = (e as CustomEvent<{ productId?: string }>).detail?.productId
-      if (id) {
-        setTab('radar')
+      if (!id) return
+      setTab('radar')
+      // Akakçe/Epey fırsat ürünü ise uygulama içi Fırsat Detayı, pazar yeri ürünü ise Ürün Detayı açılır
+      if (id.startsWith('akakce:') || id.startsWith('epey:')) {
+        setSelectedDealKey(id)
+        setSelectedId(null)
+      } else {
         setSelectedId(id)
+        setSelectedDealKey(null)
       }
     }
     const onFocus = () => setPerm(notificationPermission())
@@ -196,18 +203,6 @@ export default function App() {
     return out
   }, [snapshot])
 
-  // Son indirimler: son 48 saatte fiyatı düşen fırsat ürünleri (en çok düşen önce)
-  const recentDeals = useMemo<UnifiedDeal[]>(() => {
-    const nowMs = Date.now()
-    return unifiedDeals
-      .filter((d) => d.insight?.droppedAt && nowMs - d.insight.droppedAt < 48 * 3600_000 && (d.insight.lastDropPct ?? 0) >= 3)
-      .sort((a, b) => {
-        const dp = (b.insight?.lastDropPct ?? 0) - (a.insight?.lastDropPct ?? 0)
-        return dp !== 0 ? dp : (b.insight?.droppedAt ?? 0) - (a.insight?.droppedAt ?? 0)
-      })
-      .slice(0, 12)
-  }, [unifiedDeals])
-
   const counts = useMemo(() => {
     let akakce = 0
     let epey = 0
@@ -218,30 +213,55 @@ export default function App() {
     return { all: akakce + epey, akakce, epey }
   }, [unifiedDeals])
 
-  // Kategori karoları / çipleri: en çok ürünü olan 16 kategori
+  // Kategori karoları / çipleri: tüm ana kategoriler (ürün sayısına göre)
   const dealCategories = useMemo(() => {
     const m = new Map<string, number>()
     for (const d of unifiedDeals) m.set(d.category, (m.get(d.category) || 0) + 1)
     return [...m.entries()]
+      .filter(([c, n]) => c !== 'Diğer' || n > 0)
       .sort((x, y) => y[1] - x[1] || x[0].localeCompare(y[0], 'tr'))
-      .slice(0, 16)
       .map(([c]) => c)
+  }, [unifiedDeals])
+
+  const dealCategoryCounts = useMemo(() => {
+    const m: Record<string, number> = {}
+    for (const d of unifiedDeals) m[d.category] = (m[d.category] || 0) + 1
+    return m
   }, [unifiedDeals])
 
   const filteredDeals = useMemo(() => {
     const q = query.trim().toLocaleLowerCase('tr-TR')
     const list = unifiedDeals.filter((d) => {
       if (sourceFilter !== 'all' && d.source !== sourceFilter) return false
-      if (categoryFilter !== 'all' && d.category !== categoryFilter) return false
+      if (categoryFilter.length > 0 && !categoryFilter.includes(d.category)) return false
       if (q) {
-        const hay = `${d.name} ${d.brand} ${d.category} ${d.source === 'akakce' ? 'akakce akakçe' : 'epey'}`.toLocaleLowerCase('tr-TR')
+        const hay = `${d.name} ${d.brand} ${d.subCategory} ${d.category} ${d.source === 'akakce' ? 'akakce akakçe' : 'epey'}`.toLocaleLowerCase('tr-TR')
         if (!hay.includes(q)) return false
       }
       return true
     })
-    if (sort === 'price') return [...list].sort((x, y) => (x.price ?? Number.MAX_SAFE_INTEGER) - (y.price ?? Number.MAX_SAFE_INTEGER))
-    if (sort === 'discount') return [...list].sort((x, y) => y.dropRatio - x.dropRatio)
-    return list
+    const arr = [...list]
+    const dropTl = (d: UnifiedDeal) => Math.max(0, (d.insight?.peak30 ?? d.price ?? 0) - (d.price ?? 0))
+    if (sort === 'price') arr.sort((x, y) => (x.price ?? Number.MAX_SAFE_INTEGER) - (y.price ?? Number.MAX_SAFE_INTEGER))
+    else if (sort === 'discount') arr.sort((x, y) => y.dropRatio - x.dropRatio)
+    else if (sort === 'dropAmount') arr.sort((x, y) => dropTl(y) - dropTl(x))
+    else if (sort === 'real')
+      arr.sort((x, y) => {
+        const rank = (d: UnifiedDeal) => (d.insight?.verdict === 'real' ? 2 : d.insight?.verdict === 'unverified' ? 1 : 0)
+        return rank(y) - rank(x) || y.dropRatio - x.dropRatio
+      })
+    else
+      arr.sort((x, y) => {
+        // En yeni düşenler: son düşüş zamanı → eklenme zamanı → indirim oranı
+        const t = (b: UnifiedDeal, a: UnifiedDeal) => (b.insight?.droppedAt || 0) - (a.insight?.droppedAt || 0)
+        const dt = (y.insight?.droppedAt || 0) - (x.insight?.droppedAt || 0)
+        if (dt !== 0) return dt
+        const lt = (y.listedAt || 0) - (x.listedAt || 0)
+        if (lt !== 0) return lt
+        void t
+        return y.dropRatio - x.dropRatio
+      })
+    return arr
   }, [unifiedDeals, sourceFilter, categoryFilter, query, sort])
 
   const visibleDeals = useMemo(() => filteredDeals.slice(0, visibleCount), [filteredDeals, visibleCount])
@@ -282,9 +302,17 @@ export default function App() {
 
   const clearFilters = () => {
     setSourceFilter('all')
-    setCategoryFilter('all')
+    setCategoryFilter([])
     setQuery('')
-    setSort('new')
+    setSort('newDrop')
+  }
+
+  const toggleCategory = (cat: string) => {
+    if (cat === 'all') {
+      setCategoryFilter([])
+      return
+    }
+    setCategoryFilter((cur) => (cur.includes(cat) ? cur.filter((c) => c !== cat) : [...cur, cat]))
   }
 
   const changeTab = (next: Tab) => {
@@ -363,8 +391,9 @@ export default function App() {
     query,
     onQueryChange: setQuery,
     categoryFilter,
-    onCategoryChange: setCategoryFilter,
+    onCategoryChange: toggleCategory,
     categories: dealCategories,
+    categoryCounts: dealCategoryCounts,
     sourceFilter,
     onSourceChange: setSourceFilter,
     counts,
@@ -375,11 +404,10 @@ export default function App() {
       setGridColsState(next)
     },
     sort,
-    onCycleSort: () => setSort((v) => (v === 'new' ? 'discount' : v === 'discount' ? 'price' : 'new')),
-    hasActiveFilters: Boolean(query || sourceFilter !== 'all' || categoryFilter !== 'all' || sort !== 'new'),
+    onSortChange: setSort,
+    hasActiveFilters: Boolean(query || sourceFilter !== 'all' || categoryFilter.length > 0 || sort !== 'newDrop'),
     onClearFilters: clearFilters,
     visibleDeals,
-    recentDeals,
     filteredCount: filteredDeals.length,
     savedMap,
     onToggleFav: toggleFav,
@@ -721,9 +749,9 @@ function AlertsTab({
             <Switch checked={n.enabled} onChange={(v) => onChange({ enabled: v })} label="Arka plan bildirimleri" />
           </SettingRow>
           <p className="border-t border-border pt-3 text-[12px] leading-relaxed text-ink">
-            Sunucu verisi GitHub'da ~2 dakikada bir taranıp güncellenir. Telefon arka planda {prefs.refreshMin} dakika aralıkla
-            kontrol eder; aşağıdaki eşikleri geçen <strong className="font-semibold text-foreground">yeni</strong> fiyat
-            düşüşleri için bildirim gönderir. İlk kurulumda geçmiş fırsatlar için bildirim atılmaz.
+            Akakçe ve Epey fırsat ürünleri GitHub'da ~2 dakikada bir tazelenir. Telefon arka planda {prefs.refreshMin} dakika
+            aralıkla kontrol eder; aşağıdaki eşikleri geçen <strong className="font-semibold text-foreground">yeni</strong> fiyat
+            düşüşleri için bildirim gönderir. Aynı düşüş için tekrar bildirim atılmaz. İlk kurulumda geçmiş düşüşler bildirilmez.
           </p>
         </div>
 
@@ -810,7 +838,7 @@ function AlertsTab({
             <p className="text-[14.5px] font-bold">Test bildirimi</p>
             <p className="mt-0.5 text-[12px] leading-relaxed text-ink">
               {native
-                ? 'Telefon bildirimini ve bildirim sesini hemen dene.'
+                ? 'Akakçe/Epey’de yeni bir fiyat düşüşü gibi telefon bildirimini ve sesini hemen dene.'
                 : 'APK’da sistem bildirimi olarak gelir; tarayıcıda izin varsa masaüstü bildirimi dener.'}
             </p>
           </div>

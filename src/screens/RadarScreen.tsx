@@ -1,92 +1,73 @@
 import type { ReactNode } from 'react'
+import { useState } from 'react'
 import {
   ArrowRight,
   Baby,
-  BatteryCharging,
-  Cable,
+  Check,
+  Clock,
   Columns2,
-  CookingPot,
-  Footprints,
+  Dumbbell,
   Grid2x2,
-  Headphones,
+  Home,
   Lamp,
   LayoutGrid,
   Laptop,
-  Monitor,
-  Plug,
-  PlugZap,
+  PawPrint,
   RefreshCw,
   Search,
   Shirt,
+  ShoppingBasket,
   SlidersHorizontal,
   Smartphone,
-  TrendingDown,
-  Speaker,
   Sparkles,
   Tag as TagIcon,
-  Tent,
-  Tv,
-  Utensils,
-  Watch,
+  TrendingDown,
   X,
   type LucideIcon,
 } from 'lucide-react'
 import { formatNumber, type ScanStatus, type Snapshot } from '@/data/types'
 import type { GridCols } from '@/data/prefs'
-import { MarketDealCard, VERDICT_VIEW, type UnifiedDeal } from '@/components/MarketDealCard'
-import { Button, EmptyState, SectionHeader, Segmented } from '@/components/kit'
+import { MarketDealCard, type UnifiedDeal } from '@/components/MarketDealCard'
+import { BottomSheet, Button, EmptyState, SectionHeader, Segmented } from '@/components/kit'
 import { DealSkeleton, LoadingScreen } from '@/components/Intro'
 import { cn } from '@/lib/utils'
 
-/** Fırsat ürünü kategorileri için ikon (bilinmeyenlerde etiket ikonu) */
-const DEAL_CATEGORY_ICONS: Record<string, LucideIcon> = {
-  Televizyon: Tv,
-  Kulaklık: Headphones,
-  'Bluetooth Kulaklık': Headphones,
-  'Cep Telefonu': Smartphone,
-  Laptop: Laptop,
-  Tablet: Smartphone,
-  'Kol Saati': Watch,
-  Saat: Watch,
-  Ayakkabı: Footprints,
-  'Spor Ayakkabı': Footprints,
-  Mont: Shirt,
-  Ceket: Shirt,
-  Gömlek: Shirt,
-  'Bebek Arabası': Baby,
-  'Bebek Bezi': Baby,
-  'Bebek Maması': Baby,
-  Parfüm: Sparkles,
-  Ruj: Sparkles,
-  'Saç Düzleştirici': Sparkles,
-  'Robot Süpürge': Sparkles,
-  'Kahve Makinesi': Sparkles,
-  Batarya: BatteryCharging,
-  'Şarj Kablosu': Cable,
-  'Şarj Aleti': PlugZap,
-  Dönüştürücü: Plug,
-  'Tencere ve Tava': CookingPot,
-  Bıçak: Utensils,
-  'Ses Sistemi': Speaker,
-  Çadır: Tent,
-  Monitör: Monitor,
-  Lamba: Lamp,
-  PowerBank: BatteryCharging,
-  'Klavye ve Mouse': Laptop,
-  Mouse: Laptop,
-  Klavye: Laptop,
+/** Ana kategori ikonları (kategori adı → ikon) */
+const CATEGORY_ICONS: Record<string, LucideIcon> = {
+  Elektronik: Smartphone,
+  'Bilgisayar & Oyun': Laptop,
+  'Ev & Yaşam': Home,
+  'Moda & Aksesuar': Shirt,
+  'Kozmetik & Bakım': Sparkles,
+  'Spor & Outdoor': Dumbbell,
+  Bebek: Baby,
+  'Oyuncak & Hobi': Sparkles,
+  Süpermarket: ShoppingBasket,
+  'Evcil Hayvan': PawPrint,
+  'Yapı Market & Oto': Lamp,
+  'Kitap & Ofis': TagIcon,
+  Diğer: TagIcon,
 }
 
 export function dealCategoryIcon(cat: string): LucideIcon {
-  return DEAL_CATEGORY_ICONS[cat] ?? TagIcon
+  return CATEGORY_ICONS[cat] ?? TagIcon
 }
 
-export const SORT_LABEL: Record<SortKey, string> = {
-  new: 'En yeni',
-  discount: 'En yüksek indirim',
-  price: 'En düşük fiyat',
-}
-export type SortKey = 'new' | 'discount' | 'price'
+export type SortKey = 'newDrop' | 'discount' | 'dropAmount' | 'price' | 'real'
+
+export const SORT_OPTIONS: { key: SortKey; label: string; hint: string; icon: LucideIcon }[] = [
+  { key: 'newDrop', label: 'En yeni düşenler', hint: 'Fiyatı en son düşenler üstte (bugün, dün, …)', icon: Clock },
+  { key: 'discount', label: 'En yüksek indirim', hint: 'İndirim oranı yüksekten düşüğe (%)', icon: TrendingDown },
+  { key: 'dropAmount', label: 'En çok düşen (TL)', hint: 'Fiyatı en çok düşenler üstte (₺)', icon: TrendingDown },
+  { key: 'price', label: 'En düşük fiyat', hint: 'Ucuzdan pahalıya', icon: TagIcon },
+  { key: 'real', label: 'Gerçek fırsatlar önce', hint: 'Gerçek fırsatlar üstte, şüpheliler altta', icon: Sparkles },
+]
+
+export const SORT_LABEL: Record<SortKey, string> = Object.fromEntries(SORT_OPTIONS.map((o) => [o.key, o.label])) as Record<
+  SortKey,
+  string
+>
+
 export type SourceFilter = 'all' | 'akakce' | 'epey'
 
 export interface RadarScreenProps {
@@ -105,21 +86,22 @@ export interface RadarScreenProps {
   onRefresh: () => void
   query: string
   onQueryChange: (v: string) => void
-  categoryFilter: string
-  onCategoryChange: (v: string) => void
+  /** Seçili ana kategoriler (çoklu seçim; boş = tümü) */
+  categoryFilter: string[]
+  /** Kategori seç/kaldır; 'all' seçimi temizler */
+  onCategoryChange: (cat: string) => void
   categories: string[]
+  categoryCounts: Record<string, number>
   sourceFilter: SourceFilter
   onSourceChange: (v: SourceFilter) => void
   counts: { all: number; akakce: number; epey: number }
   gridCols: GridCols
   onCycleGrid: () => void
   sort: SortKey
-  onCycleSort: () => void
+  onSortChange: (s: SortKey) => void
   hasActiveFilters: boolean
   onClearFilters: () => void
   visibleDeals: UnifiedDeal[]
-  /** Son 48 saatte fiyatı düşen fırsat ürünleri (ana ekran şeridi) */
-  recentDeals?: UnifiedDeal[]
   filteredCount: number
   savedMap: Set<string>
   onToggleFav: (key: string) => void
@@ -128,7 +110,7 @@ export interface RadarScreenProps {
   onOpenSettings: () => void
 }
 
-/** Ana ekran üst başlığı (bant içinde): selamlama, arama, kategori karoları. */
+/** Ana ekran üst başlığı (bant içinde): selamlama, arama, kategori karoları (çoklu seçim). */
 export function RadarHeader(props: RadarScreenProps) {
   const {
     dateLine,
@@ -144,6 +126,7 @@ export function RadarHeader(props: RadarScreenProps) {
     categoryFilter,
     onCategoryChange,
     categories,
+    categoryCounts,
     onOpenSettings,
   } = props
 
@@ -214,16 +197,23 @@ export function RadarHeader(props: RadarScreenProps) {
           </button>
         </div>
 
-        {/* Kategori karoları */}
-        <div className="no-scrollbar -mx-4 mt-3.5 flex gap-2 overflow-x-auto px-4 pb-1 lg:mx-0 lg:flex-wrap lg:px-0" role="tablist" aria-label="Kategoriler">
-          <CategoryTile icon={LayoutGrid} label="Tümü" active={categoryFilter === 'all'} onClick={() => onCategoryChange('all')} />
+        {/* Kategori karoları (çoklu seçim) */}
+        <div className="no-scrollbar -mx-4 mt-3.5 flex gap-2 overflow-x-auto px-4 pb-1 lg:mx-0 lg:flex-wrap lg:px-0" role="group" aria-label="Kategoriler (birden fazla seçilebilir)">
+          <CategoryTile
+            icon={LayoutGrid}
+            label="Tümü"
+            count={Object.values(categoryCounts).reduce((a, b) => a + b, 0)}
+            active={categoryFilter.length === 0}
+            onClick={() => onCategoryChange('all')}
+          />
           {categories.map((cat) => (
             <CategoryTile
               key={cat}
               icon={dealCategoryIcon(cat)}
               label={cat}
-              active={categoryFilter === cat}
-              onClick={() => onCategoryChange(categoryFilter === cat ? 'all' : cat)}
+              count={categoryCounts[cat] || 0}
+              active={categoryFilter.includes(cat)}
+              onClick={() => onCategoryChange(cat)}
             />
           ))}
         </div>
@@ -232,7 +222,7 @@ export function RadarHeader(props: RadarScreenProps) {
   )
 }
 
-/** "Tüm fırsatlar" — Akakçe ve Epey fırsat ürünleri tek listede (sitelerin kart düzeniyle). */
+/** "Tüm fırsatlar" — Akakçe ve Epey fırsat ürünleri tek listede; sıralama popup ile seçilir. */
 export function RadarList(props: RadarScreenProps) {
   const {
     snapshot,
@@ -247,13 +237,13 @@ export function RadarList(props: RadarScreenProps) {
     gridCols,
     onCycleGrid,
     sort,
-    onCycleSort,
+    onSortChange,
     categoryFilter,
     onCategoryChange,
+    categoryCounts,
     hasActiveFilters,
     onClearFilters,
     visibleDeals,
-    recentDeals = [],
     filteredCount,
     savedMap,
     onToggleFav,
@@ -261,6 +251,8 @@ export function RadarList(props: RadarScreenProps) {
     onLoadMore,
   } = props
 
+  const [sortOpen, setSortOpen] = useState(false)
+  const [catOpen, setCatOpen] = useState(false)
   const GridIcon = gridCols === 1 ? LayoutGrid : gridCols === 2 ? Columns2 : Grid2x2
   const gridLabel = gridCols === 1 ? '1 sıra' : gridCols === 2 ? '2 sütun' : '4 sütun'
 
@@ -303,46 +295,6 @@ export function RadarList(props: RadarScreenProps) {
 
       {snapshot && (
         <>
-          {recentDeals.length > 0 && (
-            <section className="mb-6" aria-label="Son indirimler">
-              <div className="flex items-end justify-between gap-3">
-                <div className="min-w-0">
-                  <h2 className="flex items-center gap-2 text-[18px] font-bold leading-tight tracking-[-0.035em] text-foreground lg:text-[21px]">
-                    <TrendingDown className="size-[18px] text-coral" />
-                    Son indirimler
-                  </h2>
-                  <p className="mt-0.5 truncate text-[11.5px] text-ink">Son 48 saatte fiyatı düşen fırsat ürünleri · en çok düşen önce</p>
-                </div>
-                <span className="shrink-0 rounded-full bg-coral/10 px-2.5 py-1 text-[11.5px] font-bold text-coral">{recentDeals.length} ürün</span>
-              </div>
-              <div className="no-scrollbar -mx-4 mt-3 flex gap-2.5 overflow-x-auto px-4 pb-2 lg:mx-0 lg:grid lg:grid-cols-4 lg:overflow-visible lg:px-0">
-                {recentDeals.map((deal) => {
-                  const v = deal.insight ? VERDICT_VIEW[deal.insight.verdict] : null
-                  const todayStart = new Date().setHours(0, 0, 0, 0)
-                  const when = deal.droppedAt ? (deal.droppedAt >= todayStart ? 'Bugün' : 'Dün') : ''
-                  const pct = deal.insight?.lastDropPct ? '%' + deal.insight.lastDropPct : ''
-                  return (
-                    <div key={deal.key} className="w-[172px] shrink-0 lg:w-auto">
-                      {when && (
-                        <div className="mb-1.5 flex items-center gap-1.5 px-0.5">
-                          <span className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full bg-[#ffe9e9] px-2.5 py-1 text-[11px] font-extrabold leading-none text-[#c93a3a]">
-                            <TrendingDown className="size-3.5 shrink-0" /> {pct} düştü
-                          </span>
-                          <span className="text-[11px] font-bold text-ink">{when}</span>
-                          {v && (
-                            <span className="ml-auto rounded-full px-1.5 py-0.5 text-[10px] font-extrabold leading-none" style={{ color: v.color, background: v.soft }}>
-                              {v.short}
-                            </span>
-                          )}
-                        </div>
-                      )}
-                      <MarketDealCard deal={deal} saved={savedMap.has(deal.key)} onToggleSave={onToggleFav} onOpen={onOpenDeal} />
-                    </div>
-                  )
-                })}
-              </div>
-            </section>
-          )}
           <section id="tum-firsatlar" className="scroll-mt-20" aria-label="Tüm fırsatlar">
             <SectionHeader
               title="Tüm fırsatlar"
@@ -365,10 +317,10 @@ export function RadarList(props: RadarScreenProps) {
                     variant="outline"
                     className="h-10 px-4 text-[13px]"
                     icon={<SlidersHorizontal className="size-4" />}
-                    onClick={onCycleSort}
+                    onClick={() => setSortOpen(true)}
                     aria-label={`Sıralamayı değiştir (şu an: ${SORT_LABEL[sort]})`}
                   >
-                    <span className="hidden sm:inline">{SORT_LABEL[sort]}</span>
+                    Sırala<span className="hidden md:inline">: {SORT_LABEL[sort]}</span>
                   </Button>
                 </>
               }
@@ -382,33 +334,64 @@ export function RadarList(props: RadarScreenProps) {
               onChange={onSourceChange}
               options={[
                 { value: 'all', label: <CountLabel count={counts.all}>Tümü</CountLabel> },
-                { value: 'akakce', label: <CountLabel count={counts.akakce}>Akakçe</CountLabel>, color: '#c98a00' },
-                { value: 'epey', label: <CountLabel count={counts.epey}>Epey</CountLabel>, color: '#d96142' },
+                { value: 'akakce', label: <CountLabel count={counts.akakce}>Akakçe</CountLabel>, color: '#6a3fe0' },
+                { value: 'epey', label: <CountLabel count={counts.epey}>Epey</CountLabel>, color: '#c2502c' },
               ]}
             />
 
-            {/* Kategori çipleri */}
+            {/* Kategori çipleri (çoklu seçim) */}
             {props.categories.length > 0 && (
-              <div className="no-scrollbar -mx-4 mt-2.5 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:px-0" role="group" aria-label="Kategori filtresi">
-                <MarketChip active={categoryFilter === 'all'} onClick={() => onCategoryChange('all')}>
+              <div className="no-scrollbar -mx-4 mt-2.5 flex items-center gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:px-0" role="group" aria-label="Kategori filtresi (birden fazla seçilebilir)">
+                <MarketChip active={categoryFilter.length === 0} onClick={() => onCategoryChange('all')}>
                   Tüm kategoriler
                 </MarketChip>
-                {props.categories.map((cat) => (
-                  <MarketChip key={cat} active={categoryFilter === cat} onClick={() => onCategoryChange(categoryFilter === cat ? 'all' : cat)}>
-                    {cat}
-                  </MarketChip>
-                ))}
+                {props.categories.map((cat) => {
+                  const active = categoryFilter.includes(cat)
+                  return (
+                    <MarketChip key={cat} active={active} onClick={() => onCategoryChange(cat)}>
+                      {active && <Check className="size-3.5 shrink-0" strokeWidth={3} />}
+                      {cat}
+                      <span className={cn('rounded-full px-1.5 py-0.5 text-[10.5px] font-bold', active ? 'bg-background/20' : 'bg-surface text-ink')}>
+                        {formatNumber(categoryCounts[cat] || 0)}
+                      </span>
+                    </MarketChip>
+                  )
+                })}
+                {props.categories.length > 5 && (
+                  <button
+                    type="button"
+                    onClick={() => setCatOpen(true)}
+                    className="press ds-focus inline-flex min-h-11 shrink-0 items-center gap-1 rounded-full bg-coral/10 px-4 py-2 text-[13px] font-bold text-coral"
+                  >
+                    Tüm kategoriler ({props.categories.length})
+                  </button>
+                )}
               </div>
             )}
 
-            {hasActiveFilters && (
-              <button
-                type="button"
-                onClick={onClearFilters}
-                className="press ds-focus mt-2.5 inline-flex min-h-9 items-center gap-1.5 rounded-full bg-coral/10 px-3.5 py-1.5 text-[12px] font-bold text-coral"
-              >
-                <X className="size-3.5" /> Filtreleri temizle
-              </button>
+            {(categoryFilter.length > 0 || hasActiveFilters) && (
+              <div className="mt-2.5 flex flex-wrap items-center gap-2">
+                {categoryFilter.map((cat) => (
+                  <button
+                    key={cat}
+                    type="button"
+                    onClick={() => onCategoryChange(cat)}
+                    className="press ds-focus inline-flex items-center gap-1.5 rounded-full bg-coral/10 px-3 py-1.5 text-[12px] font-bold text-coral"
+                    aria-label={`${cat} kategorisini kaldır`}
+                  >
+                    {cat} <X className="size-3.5" />
+                  </button>
+                ))}
+                {hasActiveFilters && (
+                  <button
+                    type="button"
+                    onClick={onClearFilters}
+                    className="press ds-focus inline-flex min-h-9 items-center gap-1.5 rounded-full bg-surface px-3.5 py-1.5 text-[12px] font-bold text-ink ring-1 ring-border"
+                  >
+                    <X className="size-3.5" /> Filtreleri temizle
+                  </button>
+                )}
+              </div>
             )}
 
             {visibleDeals.length > 0 ? (
@@ -460,6 +443,97 @@ export function RadarList(props: RadarScreenProps) {
             Fırsat ürünleri Akakçe (son yakalanan indirimler, sepette indirimle en ucuz) ve Epey (fırsat ürünler) listelerinden
             alınır. Gerçek/şüpheli kararı, ürünün kaynak sitedeki fiyat geçmişinden hesaplanır. Bağlantılar satış ortaklığı içermez.
           </p>
+
+          {/* Sıralama seçimi (popup) */}
+          <BottomSheet
+            open={sortOpen}
+            onClose={() => setSortOpen(false)}
+            title="Sıralama"
+            description="Fırsat ürünleri nasıl sıralansın?"
+          >
+            <div className="space-y-2 pb-2" role="radiogroup" aria-label="Sıralama seçenekleri">
+              {SORT_OPTIONS.map((o) => {
+                const active = sort === o.key
+                const Icon = o.icon
+                return (
+                  <button
+                    key={o.key}
+                    type="button"
+                    role="radio"
+                    aria-checked={active}
+                    onClick={() => {
+                      onSortChange(o.key)
+                      setSortOpen(false)
+                    }}
+                    className={cn(
+                      'press ds-focus flex w-full items-center gap-3 rounded-[18px] p-3 text-left focus-visible:outline-none',
+                      active ? 'bg-coral/10 ring-2 ring-coral' : 'bg-surface',
+                    )}
+                  >
+                    <span
+                      className={cn(
+                        'flex size-10 shrink-0 items-center justify-center rounded-full',
+                        active ? 'bg-coral text-coral-foreground' : 'bg-card text-ink ring-1 ring-border',
+                      )}
+                    >
+                      <Icon className="size-5" />
+                    </span>
+                    <span className="min-w-0 flex-1">
+                      <span className={cn('block text-[15px] font-bold leading-tight', active ? 'text-coral' : 'text-foreground')}>{o.label}</span>
+                      <span className="mt-0.5 block text-[12px] text-ink">{o.hint}</span>
+                    </span>
+                    {active && <Check className="size-5 shrink-0 text-coral" strokeWidth={3} />}
+                  </button>
+                )
+              })}
+            </div>
+          </BottomSheet>
+
+          {/* Tüm kategoriler (popup, çoklu seçim) */}
+          <BottomSheet
+            open={catOpen}
+            onClose={() => setCatOpen(false)}
+            title="Kategoriler"
+            description="Birden fazla kategori seçebilirsin. Seçili kategoriler birden gösterilir."
+            footer={
+              <>
+                <Button size="sm" variant="outline" className="h-11 px-4" onClick={() => onCategoryChange('all')}>
+                  Tümünü temizle
+                </Button>
+                <Button size="sm" className="h-11 px-5" onClick={() => setCatOpen(false)}>
+                  Tamam
+                </Button>
+              </>
+            }
+          >
+            <div className="grid grid-cols-2 gap-2 pb-2">
+              {props.categories.map((cat) => {
+                const active = categoryFilter.includes(cat)
+                const Icon = dealCategoryIcon(cat)
+                return (
+                  <button
+                    key={cat}
+                    type="button"
+                    onClick={() => onCategoryChange(cat)}
+                    aria-pressed={active}
+                    className={cn(
+                      'press ds-focus flex items-center gap-2.5 rounded-[16px] p-2.5 text-left focus-visible:outline-none',
+                      active ? 'bg-coral/10 ring-2 ring-coral' : 'bg-surface ring-1 ring-border',
+                    )}
+                  >
+                    <span className={cn('flex size-9 shrink-0 items-center justify-center rounded-full', active ? 'bg-coral text-coral-foreground' : 'bg-card text-ink ring-1 ring-border')}>
+                      <Icon className="size-[18px]" />
+                    </span>
+                    <span className="min-w-0 flex-1">
+                      <span className="block truncate text-[13px] font-bold leading-tight text-foreground">{cat}</span>
+                      <span className="text-[11px] text-ink">{formatNumber(categoryCounts[cat] || 0)} ürün</span>
+                    </span>
+                    {active && <Check className="size-4 shrink-0 text-coral" strokeWidth={3} />}
+                  </button>
+                )
+              })}
+            </div>
+          </BottomSheet>
         </>
       )}
     </main>
@@ -475,18 +549,35 @@ function CountLabel({ count, children }: { count: number; children: ReactNode })
   )
 }
 
-function CategoryTile({ icon: Icon, label, active, onClick }: { icon: LucideIcon; label: string; active: boolean; onClick: () => void }) {
+function CategoryTile({
+  icon: Icon,
+  label,
+  count,
+  active,
+  onClick,
+}: {
+  icon: LucideIcon
+  label: string
+  count?: number
+  active: boolean
+  onClick: () => void
+}) {
   return (
-    <button
+        <button
       type="button"
-      role="tab"
-      aria-selected={active}
+      aria-pressed={active}
       onClick={onClick}
       data-active={active}
-      className="sky-tile press ds-focus flex h-[74px] w-[78px] shrink-0 flex-col items-center justify-center gap-1.5 rounded-[20px] px-1 text-center lg:h-[80px] lg:w-[84px]"
+      className="sky-tile press ds-focus relative flex h-[78px] w-[82px] shrink-0 flex-col items-center justify-center gap-1 rounded-[20px] px-1 text-center lg:h-[84px] lg:w-[88px]"
     >
+      {active && (
+        <span className="absolute right-1.5 top-1.5 flex size-4 items-center justify-center rounded-full bg-coral text-white">
+          <Check className="size-2.5" strokeWidth={3.5} />
+        </span>
+      )}
       <Icon className="size-[24px]" strokeWidth={2.1} />
-      <span className="line-clamp-1 w-full text-[11.5px] font-bold leading-none tracking-[-0.01em]">{label}</span>
+      <span className="line-clamp-1 w-full px-0.5 text-[11px] font-bold leading-none tracking-[-0.01em]">{label}</span>
+      {typeof count === 'number' && <span className="text-[9.5px] font-semibold leading-none opacity-70">{formatNumber(count)}</span>}
     </button>
   )
 }

@@ -1,5 +1,6 @@
 import { ArrowUpRight, Clock, Flame, ShieldAlert, ShieldQuestion, Zap } from 'lucide-react'
 import { formatTL, type AkakceDiscount, type DealInsight, type EpeyDeal, type PricePoint, type Verdict } from '@/data/types'
+import { mainCategory } from '@/data/categories'
 import { FavButton } from '@/components/DealCard'
 import { Sparkline } from '@/components/Sparkline'
 import { cn } from '@/lib/utils'
@@ -11,7 +12,7 @@ import { cn } from '@/lib/utils'
  * Tek bakışta kaynak: görselin sol üstünde HER KARTTA sabit renkli kaynak etiketi
  *   [akakçe] = mor (#6a3fe0) · [epey] = kiremit (#c2502c)
  * Tek bakışta indirim: yanında yeşil [%12 indirim] etiketi (gerçek fiyat geçmişindeki
- *   30 gün zirvesine göre — Akakçe ve Epey için ortak) + karta özel şerit
+ *   son 30 günün tipik (medyan) fiyatına göre — Akakçe ve Epey için ortak) + karta özel şerit
  *   ("Sepette 200 TL ↓" mor, "8.871 TL kaçtı!" kırmızı).
  * Sağ altta gerçek fiyat geçmişinden mini grafik (Sparkline), altta karar rozeti.
  */
@@ -26,14 +27,19 @@ export interface UnifiedDeal {
   badge: string
   /** 'discount' = yeşil düşüş, 'red' = "kaçtı", 'sepette' = mor sepette indirim */
   badgeKind: 'discount' | 'sepette' | 'red' | 'none'
+  /** Ana kategori (Elektronik, Ev & Yaşam…) — karolar ve filtreler bunu kullanır */
   category: string
+  /** Kaynak sitenin alt kategorisi (Televizyon, Kulaklık…) — kartta küçük yazı */
+  subCategory: string
+  /** İlk kez listeye girdiği zaman (ilk görülme) */
+  listedAt: number
   brand: string
   sellerCount: number
   /** "+22 FİYAT" (Akakçe) / "7 site, 8 fiyat" (Epey) */
   offerText: string
   /** "3sa önce" gibi zaman rozeti (Akakçe son düşüşler) */
   timeText: string
-  /** İndirim oranı (%) — 30 gün zirvesine göre, iki kaynakta da gerçek geçmişten */
+  /** İndirim oranı (%) — son 30 günün tipik (medyan) fiyatına göre, iki kaynakta da gerçek geçmişten */
   dropRatio: number
   /** Fiyatın en son düştüğü gün (ms) */
   droppedAt: number | null
@@ -65,7 +71,9 @@ export function fromAkakce(d: AkakceDiscount): UnifiedDeal {
     url: d.url,
     badge,
     badgeKind,
-    category: d.category || 'Diğer',
+    category: mainCategory(d.category),
+    subCategory: d.category || 'Diğer',
+    listedAt: d.firstSeenAt || 0,
     brand: d.brand || '',
     sellerCount: d.sellerCount || 0,
     offerText: d.sellerCount ? `+${d.sellerCount} FİYAT` : '',
@@ -87,7 +95,9 @@ export function fromEpey(d: EpeyDeal): UnifiedDeal {
     url: d.url,
     badge: '',
     badgeKind: 'none',
-    category: d.category || 'Diğer',
+    category: mainCategory(d.category),
+    subCategory: d.category || 'Diğer',
+    listedAt: d.firstSeenAt || 0,
     brand: '',
     sellerCount: d.sellerCount || 0,
     offerText: d.sitesText || (d.offerCount ? `${d.sellerCount ?? 0} site, ${d.offerCount} fiyat` : ''),
@@ -109,6 +119,29 @@ const RIBBON: Record<UnifiedDeal['badgeKind'], { bg: string; fg: string }> = {
   discount: { bg: '#e3f4ec', fg: '#177a43' },
   red: { bg: '#ffe9e9', fg: '#c93a3a' },
   none: { bg: '#f1ece3', fg: '#4f4b44' },
+}
+
+const DAY_MS = 86_400_000
+
+/** "En son ne zaman düştü / eklendi" etiketi — HER kartta gösterilir */
+export function timeLabel(deal: UnifiedDeal, now = Date.now()): string {
+  const droppedAt = deal.insight?.droppedAt
+  if (droppedAt) {
+    const today = new Date(now).setHours(0, 0, 0, 0)
+    const d = new Date(droppedAt).setHours(0, 0, 0, 0)
+    const diff = Math.round((today - d) / DAY_MS)
+    if (diff <= 0) return 'Bugün düştü'
+    if (diff === 1) return 'Dün düştü'
+    return `${diff} gün önce düştü`
+  }
+  const at = deal.listedAt
+  if (!at) return ''
+  const min = Math.floor((now - at) / 60_000)
+  if (min < 1) return 'az önce eklendi'
+  if (min < 60) return `${min} dk önce eklendi`
+  const h = Math.floor(min / 60)
+  if (h < 24) return `${h} sa önce eklendi`
+  return `${Math.floor(h / 24)} gün önce eklendi`
 }
 
 /**
@@ -143,6 +176,23 @@ export function trendHistory(deal: UnifiedDeal): PricePoint[] {
     pts.push({ t: i, price: Math.max(0.01, base + noise) })
   }
   return pts
+}
+
+/** Görsel yüklenemezse küçük varyanta düşer: /z/ → /x/ (Akakçe), /b_ → /k_ (Epey) */
+export function fallbackImage(src: string) {
+  if (src.includes('/z/')) return src.replace('/z/', '/x/')
+  if (src.includes('/b_')) return src.replace('/b_', '/k_')
+  return ''
+}
+export function onImageError(e: React.SyntheticEvent<HTMLImageElement>) {
+  const img = e.currentTarget
+  const fb = fallbackImage(img.src)
+  if (fb && img.dataset.fb !== '1') {
+    img.dataset.fb = '1'
+    img.src = fb
+    return
+  }
+  img.style.visibility = 'hidden'
 }
 
 /** Akakçe fiyatı: "1.499,00 TL" — kuruş kısmı küçük yazılır (site görünümü) */
@@ -225,7 +275,7 @@ function DiscountPill({ pct, small }: { pct: number; small?: boolean }) {
         'inline-flex items-center rounded-full bg-[#dff3e8] font-extrabold leading-none text-[#0f6f3c] ring-1 ring-[#b7e2cb]',
         small ? 'px-1.5 py-1 text-[8.5px] whitespace-nowrap' : 'px-2 py-1.5 text-[10.5px] whitespace-nowrap',
       )}
-      title="Son 30 günün en yüksek fiyatına göre indirim"
+      title="Son 30 günün tipik fiyatına göre indirim"
     >
       %{pct}{small ? '' : ' indirim'}
     </span>
@@ -266,7 +316,7 @@ export function MarketDealCard({ deal, saved, onToggleSave, onOpen, compact, lar
           <div className="relative">
             <div className="tile-soft flex aspect-square w-full items-center justify-center overflow-hidden rounded-[10px] bg-white">
               {deal.image ? (
-                <img src={deal.image} alt="" loading="lazy" referrerPolicy="no-referrer" className="size-full object-contain p-1" />
+                <img src={deal.image} alt="" loading="lazy" referrerPolicy="no-referrer" onError={onImageError} className="size-full object-contain p-1" />
               ) : (
                 <Flame className="size-6 text-coral" />
               )}
@@ -280,6 +330,7 @@ export function MarketDealCard({ deal, saved, onToggleSave, onOpen, compact, lar
             <span className="block truncate text-[12.5px] font-extrabold leading-none text-[#12161c] tnum">
               {deal.price != null ? formatTL(deal.price) : '—'}
             </span>
+            <span className="mt-0.5 block truncate text-[9px] font-bold text-ink">{timeLabel(deal)}</span>
             <span className="mt-1 flex items-center justify-between gap-1">
               <span className="inline-flex min-w-0 items-center gap-1">
                 {deal.insight && (
@@ -318,13 +369,7 @@ export function MarketDealCard({ deal, saved, onToggleSave, onOpen, compact, lar
           <div className="relative">
             <div className="tile-soft flex aspect-square w-full items-center justify-center overflow-hidden rounded-[10px] bg-white">
               {deal.image ? (
-                <img
-                  src={deal.image}
-                  alt=""
-                  loading="lazy"
-                  referrerPolicy="no-referrer"
-                  className="size-full object-contain p-2 transition-transform duration-500 group-hover:scale-[1.04]"
-                />
+                <img src={deal.image} alt="" loading="lazy" referrerPolicy="no-referrer" onError={onImageError} className="size-full object-contain p-2 transition-transform duration-500 group-hover:scale-[1.04]" />
               ) : (
                 <Flame className="size-8 text-coral" />
               )}
@@ -351,15 +396,21 @@ export function MarketDealCard({ deal, saved, onToggleSave, onOpen, compact, lar
               {deal.offerText && <span className="pb-0.5 shrink-0 text-[10px] font-bold text-[#1675d5]">{deal.offerText}</span>}
             </div>
             <div className="mt-1.5 flex items-end justify-between gap-1.5">
-              <div className="flex min-w-0 flex-wrap items-center gap-x-1 gap-y-0.5 text-[11px] text-[#5c5a55]">
-                {deal.insight && <VerdictMini verdict={deal.insight.verdict} />}
-                {deal.brand && <span className="max-w-full truncate font-semibold text-[#2a3038]">{deal.brand}</span>}
-                {deal.brand && deal.sellerCount > 0 && <span className="text-ink/40">·</span>}
-                {deal.sellerCount > 0 && <span className="shrink-0">{deal.sellerCount} satıcı</span>}
-                {deal.timeText && (
-                  <span className="inline-flex shrink-0 items-center gap-1">
-                    <Clock className="size-3" /> {deal.timeText}
-                  </span>
+              <div className="min-w-0 flex-1">
+                <div className="flex min-w-0 flex-wrap items-center gap-x-1.5 gap-y-1 text-[11px] text-[#5c5a55]">
+                  {deal.insight && <VerdictMini verdict={deal.insight.verdict} />}
+                  {timeLabel(deal) && (
+                    <span className="inline-flex shrink-0 items-center gap-1 font-semibold text-[#3a3f45]">
+                      <Clock className="size-3" /> {timeLabel(deal)}
+                    </span>
+                  )}
+                </div>
+                {(deal.brand || deal.sellerCount > 0) && (
+                  <p className="mt-1 truncate text-[10.5px] text-[#5c5a55]">
+                    {deal.brand && <span className="font-semibold text-[#2a3038]">{deal.brand}</span>}
+                    {deal.brand && deal.sellerCount > 0 && <span className="text-ink/40"> · </span>}
+                    {deal.sellerCount > 0 && <span>{deal.sellerCount} satıcı</span>}
+                  </p>
                 )}
               </div>
               <TrendChart deal={deal} width={trendW} height={trendH} className="mb-0.5" />
@@ -388,13 +439,7 @@ export function MarketDealCard({ deal, saved, onToggleSave, onOpen, compact, lar
         <div className="relative">
           <div className="tile-soft flex aspect-square w-full items-center justify-center overflow-hidden bg-white">
             {deal.image ? (
-              <img
-                src={deal.image}
-                alt=""
-                loading="lazy"
-                referrerPolicy="no-referrer"
-                className="size-full object-contain p-2 transition-transform duration-500 group-hover:scale-[1.04]"
-              />
+              <img src={deal.image} alt="" loading="lazy" referrerPolicy="no-referrer" onError={onImageError} className="size-full object-contain p-2 transition-transform duration-500 group-hover:scale-[1.04]" />
             ) : (
               <Flame className="size-8 text-coral" />
             )}
@@ -406,7 +451,7 @@ export function MarketDealCard({ deal, saved, onToggleSave, onOpen, compact, lar
         </div>
 
         <div className="flex flex-1 flex-col px-0.5 pt-2.5">
-          <p className="truncate text-[12px] font-semibold text-[#4a4636]">{deal.category}</p>
+          <p className="truncate text-[12px] font-semibold text-[#4a4636]">{deal.subCategory}</p>
           <h3 className="mt-0.5 line-clamp-2 min-h-[2.5em] text-[14.5px] font-bold leading-[1.25] text-[#11151b]">{deal.name}</h3>
           <div className="mt-1.5 flex items-baseline justify-between gap-1.5">
             <span className="text-[18px] font-extrabold leading-none tracking-[-0.02em] text-[#0c1015] tnum">
@@ -415,9 +460,16 @@ export function MarketDealCard({ deal, saved, onToggleSave, onOpen, compact, lar
             <ArrowUpRight className="size-4 shrink-0 text-[#c2502c]" />
           </div>
           <div className="mt-1.5 flex items-end justify-between gap-1.5">
-            <div className="flex min-w-0 flex-wrap items-center gap-x-1.5 gap-y-1">
-              {deal.insight && <VerdictMini verdict={deal.insight.verdict} />}
-              <p className="min-w-0 truncate text-[12px] font-semibold text-[#4a4636]">{deal.offerText}</p>
+            <div className="min-w-0 flex-1">
+              <div className="flex min-w-0 flex-wrap items-center gap-x-1.5 gap-y-1">
+                {deal.insight && <VerdictMini verdict={deal.insight.verdict} />}
+                {timeLabel(deal) && (
+                  <span className="inline-flex shrink-0 items-center gap-1 text-[11px] font-semibold text-[#3a3f45]">
+                    <Clock className="size-3" /> {timeLabel(deal)}
+                  </span>
+                )}
+              </div>
+              {deal.offerText && <p className="mt-1 truncate text-[11.5px] font-semibold text-[#4a4636]">{deal.offerText}</p>}
             </div>
             <TrendChart deal={deal} width={trendW} height={trendH} className="mb-0.5" />
           </div>

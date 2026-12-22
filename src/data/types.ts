@@ -174,9 +174,9 @@ export interface DealInsight {
   /** Son 20 gündeki en yüksek fiyat (indirim öncesi zirve) */
   peak20: number
   aboveLowPct: number
-  /** Son 30 günün en yüksek fiyatı (indirim oranının referansı) */
+  /** Son 30 günün tipik (medyan) fiyatı — indirim oranının referansı */
   peak30?: number
-  /** Son 30 gün zirvesine göre indirim yüzdesi (ör. %32 indirim) */
+  /** Son 30 günün tipik (medyan) fiyatına göre indirim yüzdesi (ör. %32 indirim) */
   dropPct?: number
   /** Fiyatın en son düştüğü gün (gün başı, ms) — "Son indirimler" için */
   droppedAt?: number | null
@@ -190,6 +190,8 @@ export interface DealInsight {
 /** Akakçe "Son Yakalanan İndirimler" (api6.akakce.com/home/lastDiscounts?v=v4) */
 export interface AkakceDiscount {
   insight?: DealInsight
+  /** İlk kez listeye girdiği zaman */
+  firstSeenAt?: number
   id: string
   source?: 'akakce'
   /** 'son' = son yakalanan indirim, 'sepette' = sepette indirimle en ucuz */
@@ -213,6 +215,7 @@ export interface AkakceDiscount {
 /** Epey "Fırsat Ürünler" (epey.com/firsat-urunler – Cloudflare, gerçek tarayıcı) */
 export interface EpeyDeal {
   insight?: DealInsight
+  firstSeenAt?: number
   id: string
   source: 'epey'
   name: string

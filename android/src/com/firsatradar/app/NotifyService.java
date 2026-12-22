@@ -256,15 +256,75 @@ public class NotifyService extends Service {
         String liveRaw = getLive();
         if (liveRaw == null) return;
         JSONObject live = new JSONObject(liveRaw);
-        JSONArray events = live.optJSONArray("events");
-        if (events == null) return;
 
+        // Filtre eşikleri
+        int minDiscount = prefs.getInt("minDiscount", 15);
+        boolean onlyReal = prefs.getBoolean("onlyReal", true);
+        int minDrop = prefs.getInt("minDrop", 0);
+
+        // Yeni kaynak: Akakçe / Epey fırsat ürünlerinde YENİ fiyat düşüşleri (live.json → dealDrops).
+        // Her düşüşün benzersiz damgası (id) vardır; aynı düşüş bir kez bildirilir.
+        JSONArray dealDrops = live.optJSONArray("dealDrops");
+        if (dealDrops != null) {
+            SharedPreferences dropsStatus = getSharedPreferences("firsat_notify_drops", Context.MODE_PRIVATE);
+            Set<String> seen = dropsStatus.getStringSet("seenDrops", null);
+            boolean firstRun = seen == null;
+            Set<String> seenNow = new HashSet<>();
+            if (seen != null) seenNow.addAll(seen);
+            List<JSONObject> fresh = new ArrayList<>();
+            for (int i = 0; i < dealDrops.length(); i++) {
+                JSONObject ev = dealDrops.optJSONObject(i);
+                if (ev == null) continue;
+                String id = ev.optString("id", "");
+                if (id.isEmpty()) continue;
+                if (!seenNow.contains(id)) {
+                    fresh.add(ev);
+                    seenNow.add(id);
+                }
+            }
+            if (firstRun) {
+                // İlk çalıştırmada mevcut düşüşler "görülmüş" sayılır; geçmiş bildirim yağmuru olmaz
+                trimSeen(dropsStatus, "seenDrops", seenNow);
+                return;
+            }
+            if (fresh.isEmpty()) {
+                trimSeen(dropsStatus, "seenDrops", seenNow);
+                return;
+            }
+            // En yeni düşüşler önce
+            java.util.Collections.sort(fresh, new java.util.Comparator<JSONObject>() {
+                @Override
+                public int compare(JSONObject x, JSONObject y) {
+                    return Long.compare(y.optLong("droppedAt", 0), x.optLong("droppedAt", 0));
+                }
+            });
+            int posted = 0;
+            for (int i = 0; i < fresh.size() && posted < 3; i++) {
+                JSONObject ev = fresh.get(i);
+                int pct = ev.optInt("pct", 0);
+                double price = ev.optDouble("price", 0);
+                double oldPrice = ev.optDouble("oldPrice", 0);
+                double drop = oldPrice - price;
+                String verdict = ev.optString("verdict", "");
+                if (pct < minDiscount) continue;
+                if (drop < minDrop) continue;
+                if (onlyReal && !"real".equals(verdict)) continue;
+                postDeal(this, ev.optString("key", ""), ev.optString("name", "Ürün"), ev.optString("source", ""),
+                        ev.optString("category", ""), price, oldPrice, pct, verdict, (int) Math.round(drop));
+                posted++;
+            }
+            trimSeen(dropsStatus, "seenDrops", seenNow);
+            return;
+        }
+
+        // Eski (yedek) yol: pazar yeri düşüş olayları — yalnızca dealDrops yoksa çalışır
+        JSONArray events = live.optJSONArray("events");
+        if (events == null || events.length() == 0) return;
         SharedPreferences status = getSharedPreferences("firsat_notify", Context.MODE_PRIVATE);
         Set<String> seen = status.getStringSet("seenEvents", null);
         boolean firstRun = seen == null;
         Set<String> seenNow = new HashSet<>();
         if (seen != null) seenNow.addAll(seen);
-
         List<JSONObject> fresh = new ArrayList<>();
         for (int i = 0; i < events.length(); i++) {
             JSONObject ev = events.optJSONObject(i);
@@ -276,22 +336,14 @@ public class NotifyService extends Service {
                 seenNow.add(id);
             }
         }
-
-        // İlk çalıştırmada mevcut olaylar "görülmüş" sayılır; geçmiş bildirim yağmuru olmaz
         if (firstRun) {
-            trimSeen(status, seenNow);
+            trimSeen(status, "seenEvents", seenNow);
             return;
         }
         if (fresh.isEmpty()) {
-            trimSeen(status, seenNow);
+            trimSeen(status, "seenEvents", seenNow);
             return;
         }
-
-        // Filtre eşikleri
-        int minDiscount = prefs.getInt("minDiscount", 15);
-        boolean onlyReal = prefs.getBoolean("onlyReal", true);
-        int minDrop = prefs.getInt("minDrop", 0);
-
         JSONObject productIndex = null;
         String stateRaw = getState();
         if (stateRaw != null) {
@@ -309,7 +361,6 @@ public class NotifyService extends Service {
             } catch (Exception ignored) {
             }
         }
-
         int posted = 0;
         for (int i = fresh.size() - 1; i >= 0 && posted < 3; i--) {
             JSONObject ev = fresh.get(i);
@@ -329,20 +380,20 @@ public class NotifyService extends Service {
             postDeal(this, pid, name, market, cat, price, oldPrice, pct, verdict, (int) Math.round(drop));
             posted++;
         }
-        trimSeen(status, seenNow);
+        trimSeen(status, "seenEvents", seenNow);
     }
 
-    private static void trimSeen(SharedPreferences status, Set<String> ids) {
-        // Sınırsız büyümeyi önle: 300'den fazlaysa kaba kırpma (rastgele tutarlılık yeterli)
+    private static void trimSeen(SharedPreferences status, String key, Set<String> ids) {
+        // Sınırsız büyümeyi önle: 400'den fazlaysa kaba kırpma
         Set<String> out = ids;
-        if (ids.size() > 300) {
+        if (ids.size() > 400) {
             out = new HashSet<>();
             int n = 0;
             for (String s : ids) {
-                if (n++ < 300) out.add(s);
+                if (n++ < 400) out.add(s);
             }
         }
-        status.edit().putStringSet("seenEvents", out).apply();
+        status.edit().putStringSet(key, out).apply();
     }
 
     private static String marketName(String m) {
@@ -355,6 +406,8 @@ public class NotifyService extends Service {
         if ("defacto".equals(m)) return "DeFacto";
         if ("pttavm".equals(m)) return "PttAVM";
         if ("teknosa".equals(m)) return "Teknosa";
+        if ("akakce".equals(m)) return "Akakçe";
+        if ("epey".equals(m)) return "Epey";
         return m;
     }
 

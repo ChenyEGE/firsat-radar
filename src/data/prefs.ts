@@ -73,8 +73,8 @@ export function saveFavs(ids: string[]) {
 
 export const DEFAULT_NOTIFY: NotifyConfig = {
   enabled: true,
-  minDiscount: 15,
-  onlyReal: true,
+  minDiscount: 10,
+  onlyReal: false,
   minDrop: 0,
   sound: true,
   island: true,

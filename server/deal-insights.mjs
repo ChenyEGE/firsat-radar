@@ -334,9 +334,11 @@ export function buildInsight(history, currentPrice, now = Date.now()) {
  *  - lastDropPct: o günkü düşüş yüzdesi
  */
 function deriveDropFields(pts, current, now) {
+  // Son 30 günün MEDYANI referans alınır (tek günlük veri hatası/asıri zirve indirimi şişirmesin)
   const last30 = pts.filter((p) => p.t >= now - 30 * DAY).map((p) => p.price)
-  const peak30 = last30.length ? Math.max(...last30) : current
-  const dropPct = peak30 > current * 1.01 ? Math.round((1 - current / peak30) * 100) : 0
+  const med30 = median(last30.length ? last30 : [current])
+  const peak30 = med30
+  const dropPct = peak30 > current * 1.03 ? Math.min(95, Math.round((1 - current / peak30) * 100)) : 0
   let droppedAt = null
   let lastDropPct = 0
   for (let i = pts.length - 1; i > 0; i--) {

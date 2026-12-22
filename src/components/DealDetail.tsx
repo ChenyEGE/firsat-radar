@@ -18,7 +18,7 @@ import {
   Zap,
 } from 'lucide-react'
 import { formatTL, type Verdict } from '@/data/types'
-import { MarketDealCard, trendHistory, VERDICT_VIEW, type UnifiedDeal } from '@/components/MarketDealCard'
+import { MarketDealCard, trendHistory, VERDICT_VIEW, onImageError, type UnifiedDeal } from '@/components/MarketDealCard'
 import { IconButton } from '@/components/kit'
 import { cn } from '@/lib/utils'
 
@@ -197,7 +197,7 @@ export function DealDetail({ deal, saved, onToggleSave, onBack, related = [], on
             <div className="relative">
               <div className="tile-soft flex aspect-square w-full items-center justify-center overflow-hidden rounded-[18px] bg-white">
                 {deal.image ? (
-                  <img src={deal.image} alt={deal.name} referrerPolicy="no-referrer" className="size-full object-contain p-6 sm:p-10" />
+                  <img src={deal.image} alt={deal.name} referrerPolicy="no-referrer" onError={onImageError} className="size-full object-contain p-6 sm:p-10" />
                 ) : (
                   <Flame className="size-16 text-coral" />
                 )}
@@ -424,7 +424,7 @@ export function DealDetail({ deal, saved, onToggleSave, onBack, related = [], on
             <InfoTile label="Satıcı" value={deal.sellerCount > 0 ? `${deal.sellerCount} satıcı` : '—'} icon={<Store className="size-3.5" />} />
             <InfoTile label="Teklif" value={deal.offerText ? deal.offerText.replace(/^\+/, '') : '—'} icon={<Tag className="size-3.5" />} />
             {deal.timeText && <InfoTile label="Düşüş zamanı" value={deal.timeText} icon={<Clock className="size-3.5" />} />}
-            {drop && <InfoTile label="30 gün zirvesine göre indirim" value={`%${deal.dropRatio}`} icon={<TrendingDown className="size-3.5" />} tone="success" />}
+            {drop && <InfoTile label="30 gün tipik fiyatına göre indirim" value={`%${deal.dropRatio}`} icon={<TrendingDown className="size-3.5" />} tone="success" />}
             {oldPrice != null && oldPrice > (deal.price ?? 0) * 1.005 && (
               <InfoTile label="Önceki fiyat" value={formatTL(oldPrice)} icon={<CalendarClock className="size-3.5" />} />
             )}

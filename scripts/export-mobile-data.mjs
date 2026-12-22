@@ -7,6 +7,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { buildSnapshot, loadState, QUERIES, MARKETPLACES } from '../server/engine.mjs'
+import { loadRecentDrops } from '../server/deal-drops.mjs'
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const outDir = path.join(root, 'public', 'data')
@@ -54,10 +55,13 @@ const products = snap.products.map((p) => {
 })
 
 // Gömülü veri için gereksiz alanları kırp
+const generatedAt = Date.now()
 const pruned = {
-  generatedAt: Date.now(),
+  generatedAt,
   status: {
     ...snap.status,
+    // Bu akışta her veri turu bir "tarama" sayılır (kampanya + geçmiş + düşüşler)
+    lastScanAt: generatedAt,
     scanning: false,
     progress: '',
     nextScanAt: 0,
@@ -67,8 +71,9 @@ const pruned = {
     marketplaces: MARKETPLACES,
   },
   products,
-  events: snap.events.slice(0, 40),
+  events: [],
   campaigns: snap.campaigns || [],
+  dealDrops: loadRecentDrops(),
   akakceDeals: (snap.akakceDeals || []).slice(0, 160),
   akakceDiscounts: snap.akakceDiscounts || [],
   epeyDeals: snap.epeyDeals || [],
@@ -86,7 +91,9 @@ const live = {
   generatedAt: pruned.generatedAt,
   lastScanAt: pruned.status.lastScanAt,
   scanCount: pruned.status.scanCount,
-  events: pruned.events.slice(0, 30),
+  // Bildirimler artık pazar yeri olaylarından değil, Akakçe/Epey'de YENİ düşen fiyatlardan gelir
+  events: [],
+  dealDrops: pruned.dealDrops,
 }
 fs.writeFileSync(liveFile, JSON.stringify(live))
 
