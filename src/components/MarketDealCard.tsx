@@ -123,24 +123,34 @@ const RIBBON: Record<UnifiedDeal['badgeKind'], { bg: string; fg: string }> = {
 
 const DAY_MS = 86_400_000
 
-/** "En son ne zaman düştü / eklendi" etiketi — HER kartta gösterilir */
+/**
+ * "En son ne zaman düştü" etiketi — HER kartta gösterilir.
+ * Göreli ifadeler: "şimdi düştü" · "12 dakika önce düştü" · "4 saat önce düştü" ·
+ * "1 gün önce düştü" · "2 gün önce düştü" …
+ * (Düşüş günü kaynaktan gün başı olarak gelir; bugünkü düşüşler için saat/dakika
+ *  bilgisi ürünün listeye giriş zamanıyla yaklaşık hesaplanır.)
+ */
 export function timeLabel(deal: UnifiedDeal, now = Date.now()): string {
   const droppedAt = deal.insight?.droppedAt
   if (droppedAt) {
-    const today = new Date(now).setHours(0, 0, 0, 0)
-    const d = new Date(droppedAt).setHours(0, 0, 0, 0)
-    const diff = Math.round((today - d) / DAY_MS)
-    if (diff <= 0) return 'Bugün düştü'
-    if (diff === 1) return 'Dün düştü'
-    return `${diff} gün önce düştü`
+    const todayStart = new Date(now).setHours(0, 0, 0, 0)
+    const dropDay = new Date(droppedAt).setHours(0, 0, 0, 0)
+    const dayDiff = Math.round((todayStart - dropDay) / DAY_MS)
+    if (dayDiff >= 1) return `${dayDiff} gün önce düştü`
+    // Bugünün düşüşü: listeye giriş zamanına göre dakika/saat; yoksa gün başından bu yana geçen saat
+    const since = deal.listedAt && deal.listedAt > droppedAt ? Math.max(0, now - deal.listedAt) : Math.max(0, now - droppedAt)
+    const mins = Math.floor(since / 60_000)
+    if (mins < 1) return 'şimdi düştü'
+    if (mins < 60) return `${mins} dakika önce düştü`
+    return `${Math.floor(mins / 60)} saat önce düştü`
   }
   const at = deal.listedAt
   if (!at) return ''
   const min = Math.floor((now - at) / 60_000)
-  if (min < 1) return 'az önce eklendi'
-  if (min < 60) return `${min} dk önce eklendi`
+  if (min < 1) return 'şimdi eklendi'
+  if (min < 60) return `${min} dakika önce eklendi`
   const h = Math.floor(min / 60)
-  if (h < 24) return `${h} sa önce eklendi`
+  if (h < 24) return `${h} saat önce eklendi`
   return `${Math.floor(h / 24)} gün önce eklendi`
 }
 

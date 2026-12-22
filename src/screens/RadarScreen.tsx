@@ -1,9 +1,10 @@
 import type { ReactNode } from 'react'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import {
   ArrowRight,
   Baby,
   Check,
+  ChevronRight,
   Clock,
   Columns2,
   Dumbbell,
@@ -28,6 +29,7 @@ import {
 import { formatNumber, type ScanStatus, type Snapshot } from '@/data/types'
 import type { GridCols } from '@/data/prefs'
 import { MarketDealCard, type UnifiedDeal } from '@/components/MarketDealCard'
+import { MASCOT_TIPS, Radcik } from '@/components/Radcik'
 import { BottomSheet, Button, EmptyState, SectionHeader, Segmented } from '@/components/kit'
 import { DealSkeleton, LoadingScreen } from '@/components/Intro'
 import { cn } from '@/lib/utils'
@@ -130,10 +132,17 @@ export function RadarHeader(props: RadarScreenProps) {
     onOpenSettings,
   } = props
 
+  const [catOpen, setCatOpen] = useState(false)
+
   const scrollToList = () => {
     ;(document.activeElement as HTMLElement | null)?.blur()
     document.getElementById('tum-firsatlar')?.scrollIntoView({ behavior: 'smooth', block: 'start', inline: 'nearest' })
   }
+
+  // Tek satır kompakt çipler: en çok ürünü olan 4 kategori + seçili diğerleri; tam liste alttan açılan pencerede
+  const topCats = categories.slice(0, 4)
+  const chipCats = [...topCats, ...categoryFilter.filter((c) => !topCats.includes(c))]
+  const allCount = Object.values(categoryCounts).reduce((a, b) => a + b, 0)
 
   return (
     <>
@@ -197,26 +206,97 @@ export function RadarHeader(props: RadarScreenProps) {
           </button>
         </div>
 
-        {/* Kategori karoları (çoklu seçim) */}
-        <div className="no-scrollbar -mx-4 mt-3.5 flex gap-2 overflow-x-auto px-4 pb-1 lg:mx-0 lg:flex-wrap lg:px-0" role="group" aria-label="Kategoriler (birden fazla seçilebilir)">
-          <CategoryTile
-            icon={LayoutGrid}
-            label="Tümü"
-            count={Object.values(categoryCounts).reduce((a, b) => a + b, 0)}
-            active={categoryFilter.length === 0}
-            onClick={() => onCategoryChange('all')}
-          />
-          {categories.map((cat) => (
-            <CategoryTile
-              key={cat}
-              icon={dealCategoryIcon(cat)}
-              label={cat}
-              count={categoryCounts[cat] || 0}
-              active={categoryFilter.includes(cat)}
-              onClick={() => onCategoryChange(cat)}
-            />
-          ))}
+        {/* Kategori çipleri — tek satır, kompakt (çoklu seçim; tam liste pencerede) */}
+        <div className="no-scrollbar -mx-4 mt-3 flex items-center gap-1.5 overflow-x-auto px-4 pb-1 lg:mx-0 lg:px-0" role="group" aria-label="Kategoriler (birden fazla seçilebilir)">
+          <SkyChip active={categoryFilter.length === 0} onClick={() => onCategoryChange('all')}>
+            <LayoutGrid className="size-4 shrink-0" />
+            Tümü
+          </SkyChip>
+          {chipCats.map((cat) => {
+            const Icon = dealCategoryIcon(cat)
+            const active = categoryFilter.includes(cat)
+            return (
+              <SkyChip key={cat} active={active} onClick={() => onCategoryChange(cat)}>
+                {active ? <Check className="size-4 shrink-0" strokeWidth={3} /> : <Icon className="size-4 shrink-0" />}
+                {cat}
+              </SkyChip>
+            )
+          })}
+          <button
+            type="button"
+            onClick={() => setCatOpen(true)}
+            className="press ds-focus inline-flex h-9 shrink-0 items-center gap-1 rounded-full bg-coral px-3.5 text-[12.5px] font-bold leading-none text-coral-foreground shadow-[0_8px_16px_-8px_color-mix(in_srgb,var(--coral)_85%,transparent)]"
+            aria-label={`Tüm kategorileri aç${categoryFilter.length ? ` (${categoryFilter.length} seçili)` : ''}`}
+          >
+            Kategoriler{categoryFilter.length > 0 ? ` · ${categoryFilter.length}` : ''}
+            <ChevronRight className="size-4 shrink-0" strokeWidth={2.6} />
+          </button>
         </div>
+
+        {/* Kategoriler penceresi (çoklu seçim) */}
+        <BottomSheet
+          open={catOpen}
+          onClose={() => setCatOpen(false)}
+          wide
+          title="Kategoriler"
+          description="Birden fazla kategori seçebilirsin — seçtiklerinin ürünleri birlikte listelenir."
+          footer={
+            <>
+              <Button size="sm" variant="outline" className="h-11 px-4" onClick={() => onCategoryChange('all')}>
+                Tümünü temizle
+              </Button>
+              <Button size="sm" className="h-11 px-5" onClick={() => setCatOpen(false)}>
+                Tamam{categoryFilter.length ? ` · ${formatNumber(categoryFilter.reduce((a, c) => a + (categoryCounts[c] || 0), 0))} ürün` : ''}
+              </Button>
+            </>
+          }
+        >
+          <div className="flex flex-col gap-2 pb-2">
+            <button
+              type="button"
+              onClick={() => onCategoryChange('all')}
+              aria-pressed={categoryFilter.length === 0}
+              className={cn(
+                'press ds-focus flex w-full items-center gap-2.5 rounded-[16px] p-2.5 text-left focus-visible:outline-none',
+                categoryFilter.length === 0 ? 'bg-coral/10 ring-2 ring-coral' : 'bg-surface ring-1 ring-border',
+              )}
+            >
+              <span className={cn('flex size-9 shrink-0 items-center justify-center rounded-full', categoryFilter.length === 0 ? 'bg-coral text-coral-foreground' : 'bg-card text-ink ring-1 ring-border')}>
+                <LayoutGrid className="size-[18px]" />
+              </span>
+              <span className="min-w-0 flex-1">
+                <span className="block text-[13px] font-bold leading-tight text-foreground">Tüm kategoriler</span>
+                <span className="text-[11px] text-ink">{formatNumber(allCount)} ürün</span>
+              </span>
+              {categoryFilter.length === 0 && <Check className="size-4 shrink-0 text-coral" strokeWidth={3} />}
+            </button>
+            {categories.map((cat) => {
+              const active = categoryFilter.includes(cat)
+              const Icon = dealCategoryIcon(cat)
+              return (
+                <button
+                  key={cat}
+                  type="button"
+                  onClick={() => onCategoryChange(cat)}
+                  aria-pressed={active}
+                  className={cn(
+                    'press ds-focus flex items-center gap-2.5 rounded-[16px] p-2.5 text-left focus-visible:outline-none',
+                    active ? 'bg-coral/10 ring-2 ring-coral' : 'bg-surface ring-1 ring-border',
+                  )}
+                >
+                  <span className={cn('flex size-9 shrink-0 items-center justify-center rounded-full', active ? 'bg-coral text-coral-foreground' : 'bg-card text-ink ring-1 ring-border')}>
+                    <Icon className="size-[18px]" />
+                  </span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block text-[14px] font-bold leading-tight text-foreground">{cat}</span>
+                    <span className="text-[11.5px] text-ink">{formatNumber(categoryCounts[cat] || 0)} ürün</span>
+                  </span>
+                  {active && <Check className="size-4 shrink-0 text-coral" strokeWidth={3} />}
+                </button>
+              )
+            })}
+          </div>
+        </BottomSheet>
       </header>
     </>
   )
@@ -240,7 +320,6 @@ export function RadarList(props: RadarScreenProps) {
     onSortChange,
     categoryFilter,
     onCategoryChange,
-    categoryCounts,
     hasActiveFilters,
     onClearFilters,
     visibleDeals,
@@ -252,7 +331,6 @@ export function RadarList(props: RadarScreenProps) {
   } = props
 
   const [sortOpen, setSortOpen] = useState(false)
-  const [catOpen, setCatOpen] = useState(false)
   const GridIcon = gridCols === 1 ? LayoutGrid : gridCols === 2 ? Columns2 : Grid2x2
   const gridLabel = gridCols === 1 ? '1 sıra' : gridCols === 2 ? '2 sütun' : '4 sütun'
 
@@ -295,6 +373,7 @@ export function RadarList(props: RadarScreenProps) {
 
       {snapshot && (
         <>
+          <MascotTipBar />
           <section id="tum-firsatlar" className="scroll-mt-20" aria-label="Tüm fırsatlar">
             <SectionHeader
               title="Tüm fırsatlar"
@@ -338,36 +417,6 @@ export function RadarList(props: RadarScreenProps) {
                 { value: 'epey', label: <CountLabel count={counts.epey}>Epey</CountLabel>, color: '#c2502c' },
               ]}
             />
-
-            {/* Kategori çipleri (çoklu seçim) */}
-            {props.categories.length > 0 && (
-              <div className="no-scrollbar -mx-4 mt-2.5 flex items-center gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:px-0" role="group" aria-label="Kategori filtresi (birden fazla seçilebilir)">
-                <MarketChip active={categoryFilter.length === 0} onClick={() => onCategoryChange('all')}>
-                  Tüm kategoriler
-                </MarketChip>
-                {props.categories.map((cat) => {
-                  const active = categoryFilter.includes(cat)
-                  return (
-                    <MarketChip key={cat} active={active} onClick={() => onCategoryChange(cat)}>
-                      {active && <Check className="size-3.5 shrink-0" strokeWidth={3} />}
-                      {cat}
-                      <span className={cn('rounded-full px-1.5 py-0.5 text-[10.5px] font-bold', active ? 'bg-background/20' : 'bg-surface text-ink')}>
-                        {formatNumber(categoryCounts[cat] || 0)}
-                      </span>
-                    </MarketChip>
-                  )
-                })}
-                {props.categories.length > 5 && (
-                  <button
-                    type="button"
-                    onClick={() => setCatOpen(true)}
-                    className="press ds-focus inline-flex min-h-11 shrink-0 items-center gap-1 rounded-full bg-coral/10 px-4 py-2 text-[13px] font-bold text-coral"
-                  >
-                    Tüm kategoriler ({props.categories.length})
-                  </button>
-                )}
-              </div>
-            )}
 
             {(categoryFilter.length > 0 || hasActiveFilters) && (
               <div className="mt-2.5 flex flex-wrap items-center gap-2">
@@ -489,51 +538,6 @@ export function RadarList(props: RadarScreenProps) {
             </div>
           </BottomSheet>
 
-          {/* Tüm kategoriler (popup, çoklu seçim) */}
-          <BottomSheet
-            open={catOpen}
-            onClose={() => setCatOpen(false)}
-            title="Kategoriler"
-            description="Birden fazla kategori seçebilirsin. Seçili kategoriler birden gösterilir."
-            footer={
-              <>
-                <Button size="sm" variant="outline" className="h-11 px-4" onClick={() => onCategoryChange('all')}>
-                  Tümünü temizle
-                </Button>
-                <Button size="sm" className="h-11 px-5" onClick={() => setCatOpen(false)}>
-                  Tamam
-                </Button>
-              </>
-            }
-          >
-            <div className="grid grid-cols-2 gap-2 pb-2">
-              {props.categories.map((cat) => {
-                const active = categoryFilter.includes(cat)
-                const Icon = dealCategoryIcon(cat)
-                return (
-                  <button
-                    key={cat}
-                    type="button"
-                    onClick={() => onCategoryChange(cat)}
-                    aria-pressed={active}
-                    className={cn(
-                      'press ds-focus flex items-center gap-2.5 rounded-[16px] p-2.5 text-left focus-visible:outline-none',
-                      active ? 'bg-coral/10 ring-2 ring-coral' : 'bg-surface ring-1 ring-border',
-                    )}
-                  >
-                    <span className={cn('flex size-9 shrink-0 items-center justify-center rounded-full', active ? 'bg-coral text-coral-foreground' : 'bg-card text-ink ring-1 ring-border')}>
-                      <Icon className="size-[18px]" />
-                    </span>
-                    <span className="min-w-0 flex-1">
-                      <span className="block truncate text-[13px] font-bold leading-tight text-foreground">{cat}</span>
-                      <span className="text-[11px] text-ink">{formatNumber(categoryCounts[cat] || 0)} ürün</span>
-                    </span>
-                    {active && <Check className="size-4 shrink-0 text-coral" strokeWidth={3} />}
-                  </button>
-                )
-              })}
-            </div>
-          </BottomSheet>
         </>
       )}
     </main>
@@ -549,51 +553,70 @@ function CountLabel({ count, children }: { count: number; children: ReactNode })
   )
 }
 
-function CategoryTile({
-  icon: Icon,
-  label,
-  count,
-  active,
-  onClick,
-}: {
-  icon: LucideIcon
-  label: string
-  count?: number
-  active: boolean
-  onClick: () => void
-}) {
+/** Ana ekran maskot ipucu: Radarcık tek satırda bir ipucu fısıldar; X ile kalıcı kapatılır. */
+function MascotTipBar() {
+  const [hidden, setHidden] = useState(() => {
+    try {
+      return localStorage.getItem('firsat.mascotTip') === 'off'
+    } catch {
+      return false
+    }
+  })
+  const [idx, setIdx] = useState(0)
+  useEffect(() => {
+    if (hidden) return
+    const rot = setInterval(() => setIdx((i) => (i + 1) % MASCOT_TIPS.length), 7000)
+    // Bu oturumda 24 sn sonra kendiliğinden gizlenir (kalıcı kapatma değil)
+    const stop = setTimeout(() => setHidden(true), 24_000)
+    return () => {
+      clearInterval(rot)
+      clearTimeout(stop)
+    }
+  }, [hidden])
+  if (hidden) return null
+  const tip = MASCOT_TIPS[idx % MASCOT_TIPS.length]
+  const dismiss = () => {
+    try {
+      localStorage.setItem('firsat.mascotTip', 'off')
+    } catch {
+      /* ignore */
+    }
+    setHidden(true)
+  }
   return (
-        <button
-      type="button"
-      aria-pressed={active}
-      onClick={onClick}
-      data-active={active}
-      className="sky-tile press ds-focus relative flex h-[78px] w-[82px] shrink-0 flex-col items-center justify-center gap-1 rounded-[20px] px-1 text-center lg:h-[84px] lg:w-[88px]"
-    >
-      {active && (
-        <span className="absolute right-1.5 top-1.5 flex size-4 items-center justify-center rounded-full bg-coral text-white">
-          <Check className="size-2.5" strokeWidth={3.5} />
-        </span>
-      )}
-      <Icon className="size-[24px]" strokeWidth={2.1} />
-      <span className="line-clamp-1 w-full px-0.5 text-[11px] font-bold leading-none tracking-[-0.01em]">{label}</span>
-      {typeof count === 'number' && <span className="text-[9.5px] font-semibold leading-none opacity-70">{formatNumber(count)}</span>}
-    </button>
+    <div className="animate-rise mb-3 flex items-center gap-2 rounded-[18px] border border-border bg-card py-1.5 pl-1.5 pr-2 shadow-[var(--shadow-card)]">
+      <Radcik pose="calm" size={46} className="shrink-0" />
+      <p key={idx} className="animate-fade-in min-w-0 flex-1 text-[12px] font-semibold leading-snug text-foreground">
+        <span className="mr-1 text-coral">Radarcık:</span>
+        {tip.text}
+      </p>
+      <button
+        type="button"
+        onClick={dismiss}
+        aria-label="İpucunu kapat"
+        className="press ds-focus flex size-9 shrink-0 items-center justify-center rounded-full text-ink hover:bg-surface"
+      >
+        <X className="size-4" />
+      </button>
+    </div>
   )
 }
 
-function MarketChip({ active, onClick, children }: { active: boolean; onClick: () => void; children: ReactNode }) {
+function SkyChip({ active, onClick, children }: { active: boolean; onClick: () => void; children: ReactNode }) {
   return (
     <button
       type="button"
-      onClick={onClick}
       aria-pressed={active}
+      onClick={onClick}
       className={cn(
-        'press ds-focus inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-full px-4 py-2 text-[13.5px] font-bold leading-none transition-colors',
-        active ? 'bg-foreground text-background' : 'bg-card text-foreground ring-1 ring-border',
+        'press ds-focus inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full border px-3.5 text-[12.5px] font-bold leading-none transition-colors',
+        active
+          ? 'border-transparent bg-white text-coral shadow-[0_8px_16px_-8px_rgba(0,0,0,0.45)]'
+          : 'border-white/20 bg-white/[0.13] text-white hover:bg-white/20',
       )}
     >
       {children}
     </button>
   )
 }
+

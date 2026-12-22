@@ -20,6 +20,7 @@ import {
 import { formatTL, type Verdict } from '@/data/types'
 import { MarketDealCard, trendHistory, VERDICT_VIEW, onImageError, type UnifiedDeal } from '@/components/MarketDealCard'
 import { IconButton } from '@/components/kit'
+import { Radcik, type RadcikPose } from '@/components/Radcik'
 import { cn } from '@/lib/utils'
 
 interface DealDetailProps {
@@ -302,6 +303,25 @@ export function DealDetail({ deal, saved, onToggleSave, onBack, related = [], on
             <p className="mt-3 rounded-[14px] px-3 py-2.5 text-[12.5px] font-bold leading-snug" style={{ color: vv.color, background: vv.soft }}>
               {(insight?.hook || 'Karar için fiyat geçmişi bekleniyor') + (insight && verdict === 'real' && deal.price != null ? ` · ${formatTL(deal.price)}` : '')}
             </p>
+
+            {/* Radarcık'ın karar yorumu */}
+            <div className="mt-3.5 flex items-center gap-2 rounded-[16px] bg-surface p-2 pr-3">
+              <Radcik
+                pose={(!insight ? 'scan' : verdict === 'real' ? 'happy' : 'think') as RadcikPose}
+                size={52}
+                className="shrink-0"
+              />
+              <p className="min-w-0 text-[12px] font-semibold leading-snug text-foreground">
+                <span className="mr-1 text-coral">Radarcık:</span>
+                {!insight
+                  ? 'Fiyat geçmişini çekiyorum, birazdan kararı söyleyeceğim…'
+                  : verdict === 'real'
+                    ? 'Bu fiyat son 90 günün dibinde — bence gerçek fırsat, kaçırma!'
+                    : verdict === 'unverified'
+                      ? 'Yeterli fiyat geçmişi yok; biraz daha tarama lazım. Emin olmadan alma.'
+                      : 'Acele etme; fiyat şişirilmiş ya da başka yerde daha ucuz olabilir.'}
+              </p>
+            </div>
 
             <h3 className="mt-4 text-[13.5px] font-bold tracking-[-0.01em]">Neden bu karar?</h3>
             <p className="mt-1 text-[12.5px] leading-relaxed text-foreground/85">{reason}</p>

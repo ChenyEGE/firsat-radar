@@ -50,7 +50,8 @@ import { DealCard } from '@/components/DealCard'
 import { RadarHeader, RadarList, type SortKey as RadarSortKey, type SourceFilter } from '@/screens/RadarScreen'
 import { MarketDealCard, fromAkakce, fromEpey, type UnifiedDeal } from '@/components/MarketDealCard'
 import { IntroSplash } from '@/components/Intro'
-import { Button, EmptyState, Switch } from '@/components/kit'
+import { Radcik } from '@/components/Radcik'
+import { Button, Switch } from '@/components/kit'
 import { cn } from '@/lib/utils'
 
 type SortKey = RadarSortKey
@@ -416,7 +417,7 @@ export default function App() {
     onOpenSettings: () => changeTab('settings'),
   }
 
-  const skyHeight = tab === 'radar' ? 'h-[360px] max-lg:landscape:h-[290px] lg:h-[460px]' : 'h-[172px] max-lg:landscape:h-[140px] lg:h-[190px]'
+  const skyHeight = tab === 'radar' ? 'h-[316px] max-lg:landscape:h-[248px] lg:h-[368px]' : 'h-[172px] max-lg:landscape:h-[140px] lg:h-[190px]'
 
   return (
     <div className="relative min-h-svh">
@@ -527,17 +528,19 @@ export default function App() {
                     )}
                   </>
                 ) : (
-                  <EmptyState
-                    className="mt-4"
-                    icon={<Heart />}
-                    title="Henüz kaydettiğin bir şey yok"
-                    description="Kartlardaki kalbe dokun; fırsat ürünleri burada seni bekler."
-                    action={
-                      <Button size="sm" trailing={<ArrowRight className="size-3.5" strokeWidth={2.5} />} onClick={() => changeTab('radar')}>
-                        Fırsatlara göz at
-                      </Button>
-                    }
-                  />
+                  <div className="ios-card animate-rise mt-4 flex flex-col items-center rounded-[24px] px-6 pb-8 pt-6 text-center">
+                    <div className="relative flex items-end gap-2">
+                      <span className="mb-3 inline-block rounded-[16px] rounded-br-[4px] border border-border bg-surface px-3.5 py-2.5 text-left text-[12.5px] font-semibold leading-snug text-foreground">
+                        Kaydettiğin bir şey yok — kartlardaki <span className="text-coral">kalbe</span> dokun, ben tutayım!
+                      </span>
+                      <Radcik pose="happy" size={82} className="shrink-0" />
+                    </div>
+                    <h3 className="mt-4 text-[17px] font-bold tracking-[-0.02em]">Henüz kaydettiğin bir şey yok</h3>
+                    <p className="mt-1.5 max-w-sm text-[13px] leading-relaxed text-ink">Beğendiğin fırsat ürünlerini kalp ile sakla; fiyatı düşünce burada bulursun.</p>
+                    <Button size="sm" className="mt-4" trailing={<ArrowRight className="size-3.5" strokeWidth={2.5} />} onClick={() => changeTab('radar')}>
+                      Fırsatlara göz at
+                    </Button>
+                  </div>
                 )}
               </main>
             )}
@@ -1049,8 +1052,8 @@ function SettingsTab({
         <div className="ios-card rounded-[26px] p-4">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
-              <span className="flex size-11 items-center justify-center rounded-[15px] bg-coral text-coral-foreground">
-                <Radar className="size-5" />
+              <span className="flex size-11 items-center justify-center rounded-[15px] bg-card ring-1 ring-border">
+                <Radcik size={38} animated={false} pose="happy" />
               </span>
               <div>
                 <p className="text-[14.5px] font-bold">Fırsat Radarı</p>

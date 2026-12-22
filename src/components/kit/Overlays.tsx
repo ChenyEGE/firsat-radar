@@ -11,13 +11,15 @@ export interface BottomSheetProps {
   children?: ReactNode
   /** Alt kısımda sabit kalan aksiyonlar */
   footer?: ReactNode
+  /** Daha geniş panel (uzun liste pencereleri için) */
+  wide?: boolean
 }
 
 /**
  * Alttan açılan sayfa: karartma + yukarı kayan panel, Escape / karartmaya dokunma ile kapanır.
  * Görsel olarak WebView içinde çalışır; gövde kaydırması açıkken kilitlenir.
  */
-export function BottomSheet({ open, onClose, title, description, children, footer }: BottomSheetProps) {
+export function BottomSheet({ open, onClose, title, description, children, footer, wide }: BottomSheetProps) {
   const panelRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
@@ -48,7 +50,7 @@ export function BottomSheet({ open, onClose, title, description, children, foote
       <div
         ref={panelRef}
         tabIndex={-1}
-        className="animate-sheet-up ds-focus relative flex max-h-[86svh] w-full max-w-[560px] flex-col rounded-t-[28px] bg-card shadow-[var(--shadow-sheet)] outline-none ring-1 ring-border"
+        className={`animate-sheet-up ds-focus relative flex max-h-[86svh] w-full ${wide ? 'max-w-[640px]' : 'max-w-[560px]'} flex-col rounded-t-[28px] bg-card shadow-[var(--shadow-sheet)] outline-none ring-1 ring-border`}
         style={{ paddingBottom: 'var(--safe-bottom)' }}
       >
         <div className="mx-auto mt-2.5 h-1 w-10 shrink-0 rounded-full bg-ink/30" aria-hidden />
